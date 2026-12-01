@@ -20,7 +20,9 @@ import os
 import re
 from typing import Any, Callable, Dict, List, Optional
 
-from .communication import _get, _get_profile, calcular_avisos, communication_agent as formatador, raios_da_busca
+from .communication import (
+    _get, _get_profile, calcular_avisos, communication_agent as formatador, incluir_resumo, raios_da_busca,
+)
 from .state import AgentState
 
 MAX_LUGARES = 3
@@ -36,7 +38,9 @@ REGRAS (inviolaveis)
 4. Os `avisos` sao obrigatorios: incorpore cada um ao texto com clareza, sem minimizar. Para o aviso de raio use a palavra
    "raio"; para o de horario use a palavra "horário".
 5. Tom conforme `perfil`: "helena" = calmo e simples, frases curtas; "carla" = objetivo e direto; "neutro" = cordial.
-6. Seja breve (ate ~150 palavras no total, alem dos links). Nao faca perguntas e nao prometa nada que o sistema nao fez."""
+6. Comece DIRETO no primeiro lugar. Nao escreva saudacao, introducao, resumo nem descricao do pedido ou da busca:
+   o sistema ja abre a resposta dizendo o que entendeu do pedido.
+7. Seja breve (ate ~150 palavras no total, alem dos links). Nao faca perguntas e nao prometa nada que o sistema nao fez."""
 
 _RE_URL = re.compile(r"https?://[^\s)\]>\"']+")
 _RE_KM = re.compile(r"(\d+(?:[.,]\d+)?)\s*km", re.I)
@@ -140,7 +144,8 @@ class CommunicationAgent:
             texto = (msg.content or "").strip()
             problema = verificar(texto, fatos) or ""
             if not problema:
-                return {"final_response": texto, "note": f"comunicacao llm ({getattr(self.llm, 'model', '?')}); tentativas={tentativa}"}
+                # O resumo do pedido entra depois da verificacao: e do codigo, o modelo nao o altera.
+                return {"final_response": incluir_resumo(texto, state), "note": f"comunicacao llm ({getattr(self.llm, 'model', '?')}); tentativas={tentativa}"}
             mensagens += [{"role": "assistant", "content": texto},
                           {"role": "user", "content": f"Reprovado na verificacao: {problema}. Reescreva a resposta inteira respeitando as regras."}]
         return self._fallback(state, f"texto reprovado: {problema[:60]}")

@@ -53,6 +53,65 @@ def raios_da_busca(state):
 _TURNOS = {"manha": "manhã", "sabado": "sábado"}
 
 
+# Nomes falaveis das categorias da base (places.categoria).
+_CATEGORIAS = {
+    "restaurant": "restaurante", "fast_food": "lanchonete", "park": "parque", "bakery": "padaria", "bar": "bar",
+    "pitch": "quadra ou campo esportivo", "fitness_centre": "academia", "sports_centre": "centro esportivo",
+    "cafe": "café", "pub": "pub", "mall": "shopping", "playground": "parquinho", "ice_cream": "sorveteria",
+    "community_centre": "centro comunitário", "theatre": "teatro", "library": "biblioteca",
+    "arts_centre": "centro cultural", "attraction": "atração turística", "museum": "museu", "garden": "jardim",
+    "stadium": "estádio", "nature_reserve": "reserva natural", "viewpoint": "mirante", "cinema": "cinema",
+    "water_park": "parque aquático", "food_court": "praça de alimentação", "gallery": "galeria",
+    "bowling_alley": "boliche", "zoo": "zoológico", "biergarten": "cervejaria ao ar livre", "aquarium": "aquário",
+}
+
+
+def _km(valor):
+    return f"{valor:g}".replace(".", ",")
+
+
+def _horario_pedido(state):
+    temporal = _get(state.get("structured_request"), "temporal_constraints", {})
+    turno = _get(temporal, "preferred_time_slot")
+    return " ".join(x for x in (_TURNOS.get(turno, turno), _get(temporal, "specific_hours")) if x)
+
+
+def resumo_do_pedido(state):
+    """O que o sistema entendeu do pedido, ou None quando nao houve busca.
+
+    Escrito em codigo a partir do `structured_request`: se a voz foi transcrita errado ou o pedido mal
+    interpretado (ex.: o raio se perdeu), a pessoa consegue perceber, mesmo so ouvindo.
+    """
+    pedido = state.get("structured_request")
+    if pedido is None or state.get("error") or state.get("search_response") is None:
+        return None
+    if any(_get(pedido, c) for c in ("out_of_scope", "impossible_criteria", "clarification_needed")):
+        return None
+
+    tipos = [_CATEGORIAS.get(c, c.replace("_", " ")) for c in (_get(pedido, "target_amenities", []) or [])]
+    espacial = _get(pedido, "spatial_constraints", {})
+    regiao = _get(espacial, "target_region")
+    frases = [f"Entendi seu pedido assim: {', '.join(tipos) or 'tipo de lugar não definido'}."]
+    frases.append(
+        f"Região: {regiao}." if regiao else "Região não informada; a referência é o centro de Brasília."
+    )
+    raio = _num(_get(espacial, "max_radius_km"))
+    if raio:
+        frases.append(f"Distância máxima: {_km(raio)} km.")
+    if _get(_get(pedido, "accessibility_requirements", {}), "wheelchair_required", False):
+        frases.append("Com acesso para cadeira de rodas.")
+    horario = _horario_pedido(state)
+    if horario:
+        frases.append(f"Horário: {horario}.")
+    return " ".join(frases)
+
+
+def incluir_resumo(texto, state):
+    """Abre a resposta com o resumo do pedido, quando houve busca."""
+    resumo = resumo_do_pedido(state)
+    return f"{resumo}\n\n{texto}" if resumo else texto
+
+
 def calcular_avisos(state, evidencias):
     """Avisos obrigatorios sobre os lugares apresentados (`evidencias`, na ordem em que aparecem).
 
@@ -63,16 +122,14 @@ def calcular_avisos(state, evidencias):
     filtros = _get(state.get("search_response"), "applied_filters", {})
     if _get(filtros, "expanded_once", False) or (pedido and aplicado and aplicado > pedido):
         texto = (
-            f"O raio da busca foi ampliado de {pedido:g} km para {aplicado:g} km porque não havia resultados "
+            f"O raio da busca foi ampliado de {_km(pedido)} km para {_km(aplicado)} km porque não havia resultados "
             "suficientes no raio pedido, então os lugares podem estar mais longe do que o desejado."
             if pedido and aplicado
             else "O raio da busca foi ampliado porque não havia resultados suficientes."
         )
         avisos.append({"tipo": "raio", "texto": texto})
 
-    temporal = _get(state.get("structured_request"), "temporal_constraints", {})
-    turno = _get(temporal, "preferred_time_slot")
-    horario = " ".join(x for x in (_TURNOS.get(turno, turno), _get(temporal, "specific_hours")) if x)
+    horario = _horario_pedido(state)
     if horario:
         sem_horario = [
             _get(e, "place_name") for e in evidencias
@@ -88,6 +145,13 @@ def calcular_avisos(state, evidencias):
 
 
 def communication_agent(state):
+    """Apresenta recomendações auditadas, abrindo com o que foi entendido do pedido."""
+    saida = _formatar(state)
+    saida["final_response"] = incluir_resumo(saida["final_response"], state)
+    return saida
+
+
+def _formatar(state):
     """Apresenta recomendações auditadas e justificadas por evidências."""
 
     # Desvios sem recomendacao: falha anterior e pedido que nao chegou a ser interpretado.

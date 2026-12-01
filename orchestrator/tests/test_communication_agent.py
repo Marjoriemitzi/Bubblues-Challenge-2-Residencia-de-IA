@@ -3,6 +3,7 @@
 import pytest
 
 from orchestrator.communication_agent import CommunicationAgent, criar_comunicacao, montar_fatos, verificar
+from orchestrator.communication import resumo_do_pedido
 from orchestrator.llm_client import LLMError
 from orchestrator.llm_fake import LLMFalso, texto
 
@@ -31,7 +32,7 @@ BOA = f"Cafe Alfa fica a 1.23 km e e acessivel. {LINK1}\nCafe Beta, a 2.5 km, ab
 def test_resposta_fundamentada_passa():
     llm = LLMFalso(texto(BOA))
     r = CommunicationAgent(llm)(estado())
-    assert r["final_response"] == BOA and "tentativas=1" in r["note"]
+    assert r["final_response"].endswith("\n\n" + BOA) and "tentativas=1" in r["note"]
     assert "Cafe Alfa" in llm.mensagens_recebidas[0][1]["content"]  # o modelo recebe so os fatos
 
 
@@ -39,7 +40,7 @@ def test_url_inventada_e_rejeitada_e_o_modelo_corrige():
     ruim = BOA + " Veja tambem https://exemplo.com/x"
     llm = LLMFalso(texto(ruim), texto(BOA))
     r = CommunicationAgent(llm)(estado())
-    assert r["final_response"] == BOA and "tentativas=2" in r["note"]
+    assert r["final_response"].endswith("\n\n" + BOA) and "tentativas=2" in r["note"]
     assert "URL que nao esta" in llm.mensagens_recebidas[1][-1]["content"]
 
 
@@ -158,3 +159,76 @@ def test_reserva_nao_repete_os_avisos():
 
     assert r["final_response"].count("Avisos:") == 1
     assert r["final_response"].count("O raio da busca foi ampliado") == 1
+
+
+# ------------------------------------------------------------------ confirmacao do que foi entendido
+
+def pedido_com_busca(**espacial):
+    s = estado()
+    s["structured_request"].update(target_amenities=["cafe"], accessibility_requirements={"wheelchair_required": False})
+    s["structured_request"]["spatial_constraints"] = {"target_region": "Lago Norte", "max_radius_km": 3.0, **espacial}
+    return s
+
+
+ABERTURA = "Entendi seu pedido assim: café. Região: Lago Norte. Distância máxima: 3 km."
+
+
+@pytest.mark.parametrize("llm", [LLMFalso(texto(BOA)), LLMFalso(LLMError("fora do ar"))])
+def test_resposta_abre_com_o_que_foi_entendido_com_e_sem_llm(llm):
+    from orchestrator.communication import communication_agent
+
+    for resposta in (CommunicationAgent(llm)(pedido_com_busca())["final_response"],
+                     communication_agent(pedido_com_busca())["final_response"]):
+        assert resposta.startswith(ABERTURA + "\n\n") and resposta.count("Entendi seu pedido") == 1
+
+
+def test_confirmacao_aparece_quando_a_busca_nao_encontra_nada():
+    s = pedido_com_busca(max_radius_km=1.0)
+    s["evidence_records"] = []
+
+    resposta = CommunicationAgent(LLMFalso())(s)["final_response"]
+
+    assert "Distância máxima: 1 km." in resposta and "evidências suficientes" in resposta
+
+
+def test_confirmacao_mostra_acessibilidade_horario_e_falta_de_regiao():
+    s = pedido_com_busca(target_region=None, max_radius_km=1.5)
+    s["structured_request"].update(target_amenities=["park", "ice_cream"],
+                                   accessibility_requirements={"wheelchair_required": True},
+                                   temporal_constraints={"preferred_time_slot": "manha", "specific_hours": None})
+
+    assert resumo_do_pedido(s) == (
+        "Entendi seu pedido assim: parque, sorveteria. Região não informada; a referência é o centro de Brasília. "
+        "Distância máxima: 1,5 km. Com acesso para cadeira de rodas. Horário: manhã."
+    )
+
+
+@pytest.mark.parametrize("mudanca", [
+    {"out_of_scope": True, "out_of_scope_reason": "frete"},
+    {"impossible_criteria": True, "impossible_criteria_reason": "Narnia"},
+    {"clarification_needed": "Prefere tranquilo?"},
+])
+def test_sem_busca_nao_ha_confirmacao(mudanca):
+    s = pedido_com_busca()
+    s["structured_request"].update(mudanca)
+
+    assert "Entendi seu pedido" not in CommunicationAgent(LLMFalso())(s)["final_response"]
+
+
+@pytest.mark.parametrize("estado_sem_busca", [
+    {},
+    {**pedido_com_busca(), "error": "retrieval: TimeoutError"},
+    {**pedido_com_busca(), "search_response": None},
+])
+def test_falha_ou_ausencia_de_busca_nao_confirma_nada(estado_sem_busca):
+    assert resumo_do_pedido(estado_sem_busca) is None
+
+
+def test_aviso_e_confirmacao_usam_o_mesmo_formato_de_km():
+    from orchestrator.communication import communication_agent
+
+    s = pedido_com_busca(max_radius_km=1.5)
+    s["search_response"]["applied_filters"] = {"radius_km": 3.0, "expanded_once": True}
+    resposta = communication_agent(s)["final_response"]
+
+    assert "Distância máxima: 1,5 km." in resposta and "ampliado de 1,5 km para 3 km" in resposta
