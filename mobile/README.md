@@ -46,7 +46,40 @@ npm run typecheck
 
 ## Build para Distribuição (EAS Build)
 
+O projeto possui perfis configurados em `eas.json`:
+
+- **`development`**: Development Client interno (`http://localhost:8000/api` e simulador iOS).
+- **`preview`**: gera `.apk` instalável diretamente no Android (ideal para testes de campo e apresentação) e build de simulador no iOS.
+- **`production`**: gera `.aab` (Google Play) e `.ipa` (App Store).
+
+### 1. Autenticação e vínculo do projeto Expo
+
+Antes do primeiro build na nuvem, faça login na conta Expo e vincule o projeto para gerar o `extra.eas.projectId` em `app.json`:
+
 ```bash
-npx eas-cli build --platform android
-npx eas-cli build --platform ios
+npx eas-cli login
+npx eas-cli init
+```
+
+> **Importante:** atualize `EXPO_PUBLIC_API_BASE_URL` nos perfis `preview` e `production` em `eas.json` (ou via EAS Environment Variables / Secrets) para a URL HTTPS real do backend antes de gerar o binário.
+
+### 2. Comandos de build e submissão
+
+```bash
+# Gerar APK Android instalável (perfil preview)
+npm run build:android:preview
+
+# Gerar APK Android localmente (requer Android SDK / macOS ou Linux)
+npm run build:android:local
+
+# Gerar build iOS de simulador (perfil preview)
+npm run build:ios:preview
+
+# Gerar builds de produção para as lojas (.aab / .ipa)
+npm run build:android:prod
+npm run build:ios:prod
+
+# Enviar builds de produção para Google Play / App Store Connect
+npm run submit:android
+npm run submit:ios
 ```

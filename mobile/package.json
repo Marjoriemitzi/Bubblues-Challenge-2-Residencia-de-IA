@@ -29,7 +29,16 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "config:check": "expo config --type public",
+    "export:check": "expo export --platform ios --platform android --output-dir .expo-export-check",
+    "build:android:preview": "npx --yes eas-cli build --platform android --profile preview",
+    "build:android:local": "npx --yes eas-cli build --platform android --profile preview --local",
+    "build:android:prod": "npx --yes eas-cli build --platform android --profile production",
+    "build:ios:preview": "npx --yes eas-cli build --platform ios --profile preview",
+    "build:ios:prod": "npx --yes eas-cli build --platform ios --profile production",
+    "submit:android": "npx --yes eas-cli submit --platform android --profile production",
+    "submit:ios": "npx --yes eas-cli submit --platform ios --profile production"
   },
   "private": true
 }
