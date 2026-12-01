@@ -6,9 +6,8 @@ Cadeia de provedores com degradacao graciosa (RNF03 - acessibilidade):
   2. Fallback local/offline:
      - `gTTS` (se instalado e com rede);
      - `pyttsx3` (se instalado);
-     - `say` nativo do macOS (verificando que o arquivo gerado contem frames reais);
-     - Gerador deterministico WAV em Python puro (`offline_wav`), garantindo
-       arquivo de audio valido mesmo em ambientes headless/CI sem rede.
+     - `say` nativo do macOS (verificando que o arquivo gerado contem frames reais).
+Sem nenhuma voz disponivel, o resultado e `success=False` (`provider="unavailable"`) e a resposta segue so em texto.
 
 Nada do texto livre original do usuario (`raw_query`) e usado para nomear
 arquivos ou registrar logs (RNF02).
@@ -16,11 +15,9 @@ arquivos ou registrar logs (RNF02).
 
 from __future__ import annotations
 
-import math
 import os
 import re
 import shutil
-import struct
 import subprocess
 import tempfile
 import wave
@@ -150,29 +147,6 @@ def _wav_has_audio_frames(path: Path) -> bool:
             return wf.getnframes() > 0 and wf.getframerate() > 0
     except Exception:
         return False
-
-
-def _generate_offline_wav(target_path: Path, spoken_text: str) -> None:
-    """Gera arquivo WAV PCM valido (sinal acustico suave) sem dependencias externas."""
-    sample_rate = 22050
-    # Duracao proporcional curta (entre 0.6s e 1.8s) para sinalizar retorno em audio
-    duration_sec = min(1.8, max(0.6, len(spoken_text) / 250.0))
-    total_frames = int(sample_rate * duration_sec)
-    amplitude = 6000
-    freq_hz = 440.0
-
-    with wave.open(str(target_path), "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sample_rate)
-        frames = bytearray()
-        for i in range(total_frames):
-            t = i / sample_rate
-            # Envelope suave de fade-in/fade-out para evitar cliques
-            env = min(1.0, i / (sample_rate * 0.05), (total_frames - i) / (sample_rate * 0.08))
-            sample = int(amplitude * env * math.sin(2.0 * math.pi * freq_hz * t))
-            frames.extend(struct.pack("<h", sample))
-        wf.writeframes(bytes(frames))
 
 
 class AudioSynthesizer:
@@ -410,6 +384,7 @@ class AudioSynthesizer:
                 return self._synthesize_openai(spoken_text, openai_target, voice_openai, speed_openai)
             except Exception as exc:
                 openai_error = f"{type(exc).__name__}: {exc}"
+                openai_target.unlink(missing_ok=True)  # nao deixa arquivo parcial ou vazio
 
         if not self.enable_local_fallback:
             return AudioSynthesisResult(
@@ -433,32 +408,14 @@ class AudioSynthesizer:
                     res.error = f"Fallback acionado apos falha OpenAI TTS ({openai_error})"
                 return res
 
-        # Ultimo recurso offline deterministico (WAV PCM valido sem dependencias)
-        wav_target = base_path.with_suffix(".wav")
-        try:
-            _generate_offline_wav(wav_target, spoken_text)
-            return AudioSynthesisResult(
-                enabled=True,
-                success=True,
-                provider="offline_wav",
-                file_path=str(wav_target),
-                audio_format="wav",
-                voice="sintese_local",
-                model="pcm_wav_fallback",
-                speed=1.0,
-                size_bytes=wav_target.stat().st_size,
-                text_spoken=spoken_text,
-                fallback_used=True,
-                error=openai_error,
-            )
-        except Exception as exc:
-            return AudioSynthesisResult(
-                enabled=True,
-                success=False,
-                provider="error",
-                text_spoken=spoken_text,
-                error=f"Falha total na sintese de audio: {type(exc).__name__}",
-            )
+        # Sem voz disponivel: falha explicita. Um som sem fala nao conta como audio (RNF03).
+        return AudioSynthesisResult(
+            enabled=True,
+            success=False,
+            provider="unavailable",
+            text_spoken=spoken_text,
+            error="; ".join(x for x in ("Nenhuma voz disponivel para sintese de audio", openai_error) if x),
+        )
 
 
 def audio_habilitado_por_ambiente() -> bool:

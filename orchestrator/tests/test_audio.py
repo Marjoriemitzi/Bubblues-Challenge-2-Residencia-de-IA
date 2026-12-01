@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import wave
+import sys
 from pathlib import Path
 
 import pytest
 
-from orchestrator.audio import AudioSynthesizer, com_audio, prepare_text_for_speech, select_voice_for_profile
+from orchestrator.audio import AudioSynthesisResult, AudioSynthesizer, com_audio, prepare_text_for_speech, select_voice_for_profile
 from orchestrator.communication import communication_agent
 from orchestrator.communication_agent import CommunicationAgent
 from orchestrator.graph import build_graph, run
@@ -89,22 +89,51 @@ def test_audio_synthesizer_openai_tts_mock(tmp_path):
     assert fake_client.speech_endpoint.calls[0]["model"] == "tts-1"
 
 
-def test_audio_synthesizer_falls_back_locally_when_openai_fails(tmp_path):
-    failing_client = _FakeOpenAIClient(fail=True)
-    synth = AudioSynthesizer(output_dir=tmp_path, client=failing_client)
+def _sem_voz_local(monkeypatch):
+    """Ambiente sem gTTS, sem pyttsx3 e sem o comando `say` (ex.: servidor Linux)."""
+    monkeypatch.setitem(sys.modules, "gtts", None)
+    monkeypatch.setitem(sys.modules, "pyttsx3", None)
+    monkeypatch.setattr("orchestrator.audio.shutil.which", lambda nome: None)
+    for variavel in ("TTS_API_KEY", "OPENAI_API_KEY", "LLM_API_KEY"):
+        monkeypatch.delenv(variavel, raising=False)
 
-    res = synth.synthesize("Locais verificados na Asa Sul.", request_id="req-fallback", profile="neutro")
 
-    assert res.success is True
-    assert res.fallback_used is True
-    assert res.provider in ("gtts", "pyttsx3", "macos_say", "offline_wav")
-    assert res.file_path is not None
-    out_file = Path(res.file_path)
-    assert out_file.exists()
-    assert res.size_bytes > 0
-    if res.audio_format == "wav":
-        with wave.open(str(out_file), "rb") as wf:
-            assert wf.getnframes() > 0
+def test_audio_synthesizer_falls_back_to_local_voice_when_openai_fails(tmp_path, monkeypatch):
+    def say_falso(self, texto_falado, base, voz, ritmo):
+        alvo = base.with_suffix(".wav")
+        alvo.write_bytes(b"VOZ")
+        return AudioSynthesisResult(success=True, provider="macos_say", file_path=str(alvo), size_bytes=3,
+                                    fallback_used=True)
+
+    _sem_voz_local(monkeypatch)
+    monkeypatch.setattr(AudioSynthesizer, "_synthesize_macos_say", say_falso)
+    synth = AudioSynthesizer(output_dir=tmp_path, client=_FakeOpenAIClient(fail=True))
+
+    res = synth.synthesize("Locais verificados na Asa Sul.", request_id="req-fallback")
+
+    assert res.success is True and res.provider == "macos_say" and res.fallback_used
+    assert "timeout simulado" in res.error
+
+
+@pytest.mark.parametrize("cliente", [None, _FakeOpenAIClient(fail=True), _FakeOpenAIClient(payload=b"")])
+def test_sem_voz_disponivel_a_falha_e_explicita(tmp_path, monkeypatch, cliente):
+    _sem_voz_local(monkeypatch)
+
+    res = AudioSynthesizer(output_dir=tmp_path, client=cliente).synthesize("Recomendo o Café X.", request_id="req-mudo")
+
+    assert res.success is False and res.provider == "unavailable"
+    assert res.file_path is None and res.size_bytes == 0 and "Nenhuma voz" in res.error
+    assert list(tmp_path.iterdir()) == []  # nem bipe, nem arquivo parcial
+
+
+def test_sem_voz_o_grafo_ainda_entrega_o_texto(tmp_path, monkeypatch):
+    _sem_voz_local(monkeypatch)
+    agente = com_audio(lambda s: {"final_response": "resposta boa"}, AudioSynthesizer(output_dir=tmp_path), habilitado=True)
+
+    estado = run(build_graph(stub_nlu(), stub_retrieval, agente), "x", "req-mudo")
+
+    assert estado["final_response"] == "resposta boa" and not estado.get("error")
+    assert estado["audio_output"]["success"] is False
 
 
 def test_audio_synthesizer_disabled(tmp_path):
