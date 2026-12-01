@@ -34,9 +34,35 @@ DEFAULT_AUDIO_FORMAT = "mp3"
 _RE_MARKDOWN_DECORATION = re.compile(r"[*_`#]+")
 _RE_MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)]+)\)")
 _RE_PAREN_URL = re.compile(r"\(\s*https?://[^)\s]+\s*\)")
-_RE_URL = re.compile(r"https?://[^\s)\]>\"']+")
+# A URL sai junto com o rotulo que a apresenta; a pontuacao final da frase fica.
+_RE_URL = re.compile(
+    r"(?:\b(?:Link|Fonte|Refer[êe]ncia|Mapa)(?:\s+(?:(?:do|no)\s+)?(?:OSM|OpenStreetMap))?\s*:\s*)?"
+    r"https?://[^\s)\]>\"']*[^\s)\]>\"'.,;:!?]",
+    re.IGNORECASE,
+)
+_RE_EMPTY_PARENS = re.compile(r"\(\s*\)")
+# Lista bruta de tags dos formatadores deterministicos: vai ate o fim da linha.
+_RE_TAG_LIST = re.compile(r"Caracter[íi]sticas registradas no OpenStreetMap:.*", re.IGNORECASE)
+_RE_OSM_TAG = re.compile(r"\b([a-z][a-z_:]*)=(não especificado|não informado|[\w;:+-]+)")
+# So traducoes que dizem o mesmo que a tag; as demais ficam fora da fala (e seguem no texto).
+_TAGS_FALADAS = {
+    ("wheelchair", "yes"): "acessível para cadeira de rodas",
+    ("wheelchair", "limited"): "acesso limitado para cadeira de rodas",
+    ("wheelchair", "no"): "sem acesso para cadeira de rodas",
+    ("wheelchair", "não especificado"): "acesso para cadeira de rodas não especificado",
+    ("outdoor_seating", "yes"): "com assentos ao ar livre",
+    ("outdoor_seating", "no"): "sem assentos ao ar livre",
+}
+_DIAS_OSM = {
+    "Mo": "segunda", "Tu": "terça", "We": "quarta", "Th": "quinta",
+    "Fr": "sexta", "Sa": "sábado", "Su": "domingo", "PH": "feriados",
+}
+_DIA = "(?:" + "|".join(_DIAS_OSM) + ")"
+# Abreviacoes so contam como dias quando vem antes de um horario ou de "off" ("Tu" tambem e portugues).
+_RE_DIAS = re.compile(rf"\b{_DIA}(?:\s*[-,]\s*{_DIA})*(?=\s+(?:\d|off\b))")
+_RE_OFF = re.compile(rf"({'|'.join(_DIAS_OSM.values())})\s+off\b")
+_RE_EMPTY_LABEL_LINE = re.compile(r"^(?:Destaques|Por que foi recomendado|Fonte(?: OSM)?|Link(?: OSM)?)\s*:\s*\.?$", re.IGNORECASE)
 _RE_OSM_PARENS = re.compile(r"\(\s*OSM:\s*[^)]+\)", re.IGNORECASE)
-_RE_EMPTY_REF_LINE = re.compile(r"^\s*Refer[êe]ncia\s+OSM:\s*$", re.IGNORECASE)
 _RE_MULTI_NEWLINE = re.compile(r"\n{2,}")
 _RE_WHITESPACE = re.compile(r"[ \t]{2,}")
 _RE_KM = re.compile(r"(\d+(?:[.,]\d+)?)\s*km\b", re.IGNORECASE)
@@ -65,11 +91,17 @@ def _sanitize_request_id(request_id: str) -> str:
     return cleaned[:64] or "req"
 
 
+def _dias_por_extenso(trecho: re.Match) -> str:
+    texto = re.sub(r"\s*-\s*", " a ", trecho.group(0))
+    texto = re.sub(r"\s*,\s*", " e ", texto)
+    return re.sub(_DIA, lambda dia: _DIAS_OSM[dia.group(0)], texto)
+
+
 def prepare_text_for_speech(text: str) -> str:
     """Converte a resposta textual em texto limpo para leitura em voz alta.
 
-    Preserva 100% dos fatos (nomes, distancias e avisos) sem adicionar dados
-    novos (RNF01), removendo marcacoes visuais e URLs longas.
+    Preserva nomes, distancias e avisos sem adicionar dados novos (RNF01). Saem da fala o que so faz sentido
+    escrito: marcacoes, URLs com seus rotulos, a lista bruta de tags e tags do OSM sem traducao segura.
     """
     if not text:
         return ""
@@ -78,6 +110,12 @@ def prepare_text_for_speech(text: str) -> str:
     spoken = _RE_OSM_PARENS.sub("", spoken)
     spoken = _RE_PAREN_URL.sub("", spoken)
     spoken = _RE_URL.sub("", spoken)
+    spoken = _RE_TAG_LIST.sub("", spoken)
+    # Antes de limpar o Markdown, que apagaria o "_" de nomes como outdoor_seating.
+    spoken = _RE_OSM_TAG.sub(lambda tag: _TAGS_FALADAS.get((tag.group(1), tag.group(2)), ""), spoken)
+    spoken = _RE_DIAS.sub(_dias_por_extenso, spoken)
+    spoken = _RE_OFF.sub(r"\1 fechado", spoken)
+    spoken = _RE_EMPTY_PARENS.sub("", spoken)
     spoken = _RE_MARKDOWN_DECORATION.sub("", spoken)
     spoken = _RE_KM.sub(r"\1 quilômetros", spoken)
 
@@ -85,7 +123,7 @@ def prepare_text_for_speech(text: str) -> str:
     lines = []
     for raw_line in spoken.splitlines():
         line = raw_line.strip()
-        if not line or _RE_EMPTY_REF_LINE.match(line):
+        if not line or _RE_EMPTY_LABEL_LINE.match(line):
             continue
         line = re.sub(r"^[•\-–—]\s*", "", line)
         line = re.sub(r"\s*\|\s*", ". ", line)
@@ -98,6 +136,7 @@ def prepare_text_for_speech(text: str) -> str:
     joined = _RE_MULTI_NEWLINE.sub(" ", joined)
     joined = _RE_WHITESPACE.sub(" ", joined)
     joined = re.sub(r"\s+([.,!?;:])", r"\1", joined)
+    joined = re.sub(r"(?<!\.)\.(?:\s*\.)(?!\.)", ".", joined)  # ponto que sobrou ao remover um link
     return joined.strip()
 
 

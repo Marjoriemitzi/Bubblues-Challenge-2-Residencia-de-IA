@@ -16,6 +16,9 @@ from orchestrator.llm_fake import LLMFalso, texto
 from orchestrator.stubs import stub_nlu, stub_retrieval
 
 
+LINK_FALA = "https://www.openstreetmap.org/node/123"
+
+
 class _FakeSpeechResponse:
     def __init__(self, payload: bytes):
         self.content = payload
@@ -58,6 +61,26 @@ def test_prepare_text_for_speech_removes_urls_and_markdown():
     assert "Referência OSM" not in spoken
     assert "1.50 quilômetros" in spoken
     assert "Café Central" in spoken
+
+
+@pytest.mark.parametrize("escrito, falado", [
+    (f"Fica a 2 km. Link: {LINK_FALA}", "Fica a 2 quilômetros."),
+    (f"Abre cedo. Link OSM: {LINK_FALA}. Vale ir.", "Abre cedo. Vale ir."),
+    (f"Café Alfa\nFonte OSM: {LINK_FALA}", "Café Alfa."),
+    (f"Verificado no OpenStreetMap ({LINK_FALA}).", "Verificado no OpenStreetMap."),
+    ("Acessibilidade: wheelchair=yes.", "Acessibilidade: acessível para cadeira de rodas."),
+    ("Acessibilidade: wheelchair=limited.", "Acessibilidade: acesso limitado para cadeira de rodas."),
+    ("Acessibilidade: wheelchair=no.", "Acessibilidade: sem acesso para cadeira de rodas."),
+    ("Acessibilidade: wheelchair=não especificado.", "Acessibilidade: acesso para cadeira de rodas não especificado."),
+    ("Área externa: outdoor_seating=no.", "Área externa: sem assentos ao ar livre."),
+    ("Café Alfa (amenity=cafe) abre.", "Café Alfa abre."),
+    ("Destaques: Características registradas no OpenStreetMap: amenity=cafe, wheelchair=no\nFim", "Fim."),
+    ("Horário: Mo-Su 09:00-19:00.", "Horário: segunda a domingo 09:00-19:00."),
+    ("Horário: Mo-Fr 08:00-18:00; Sa,Su off.", "Horário: segunda a sexta 08:00-18:00; sábado e domingo fechado."),
+    ("Tu pode ir.", "Tu pode ir."),
+])
+def test_fala_sem_termos_tecnicos_e_sem_inverter_fatos(escrito, falado):
+    assert prepare_text_for_speech(escrito) == falado
 
 
 def test_select_voice_for_profile_adapts_cadence():
