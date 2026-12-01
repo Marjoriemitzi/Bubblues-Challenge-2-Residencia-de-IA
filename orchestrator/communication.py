@@ -35,6 +35,58 @@ def _build_justification(evidence, profile):
     return " ".join(parts)
 
 
+def _num(valor):
+    try:
+        return float(valor)
+    except (TypeError, ValueError):
+        return None
+
+
+def raios_da_busca(state):
+    """(raio pedido, raio aplicado) em km; None no que nao veio."""
+    espacial = _get(state.get("structured_request"), "spatial_constraints", {})
+    filtros = _get(state.get("search_response"), "applied_filters", {})
+    return _num(_get(espacial, "max_radius_km")), _num(_get(filtros, "radius_km"))
+
+
+# O NLU devolve o turno como codigo sem acento; o aviso e lido pelo usuario (e falado).
+_TURNOS = {"manha": "manhã", "sabado": "sábado"}
+
+
+def calcular_avisos(state, evidencias):
+    """Avisos obrigatorios sobre os lugares apresentados (`evidencias`, na ordem em que aparecem).
+
+    Calculados em codigo e usados pelo formatador e pelo Communication Agent LLM.
+    """
+    avisos = []
+    pedido, aplicado = raios_da_busca(state)
+    filtros = _get(state.get("search_response"), "applied_filters", {})
+    if _get(filtros, "expanded_once", False) or (pedido and aplicado and aplicado > pedido):
+        texto = (
+            f"O raio da busca foi ampliado de {pedido:g} km para {aplicado:g} km porque não havia resultados "
+            "suficientes no raio pedido, então os lugares podem estar mais longe do que o desejado."
+            if pedido and aplicado
+            else "O raio da busca foi ampliado porque não havia resultados suficientes."
+        )
+        avisos.append({"tipo": "raio", "texto": texto})
+
+    temporal = _get(state.get("structured_request"), "temporal_constraints", {})
+    turno = _get(temporal, "preferred_time_slot")
+    horario = " ".join(x for x in (_TURNOS.get(turno, turno), _get(temporal, "specific_hours")) if x)
+    if horario:
+        sem_horario = [
+            _get(e, "place_name") for e in evidencias
+            if not any(str(n).startswith("Horário de funcionamento") for n in (_get(e, "grounding_notes", []) or []))
+        ]
+        if sem_horario:
+            avisos.append({
+                "tipo": "horario",
+                "texto": f"Não foi possível confirmar no OpenStreetMap o horário pedido ('{horario}') para: "
+                         + ", ".join(sem_horario) + ". Vale confirmar com o local antes de ir.",
+            })
+    return avisos
+
+
 def communication_agent(state):
     """Apresenta recomendações auditadas e justificadas por evidências."""
 
@@ -125,6 +177,7 @@ def communication_agent(state):
         introduction = "Confira os locais aprovados na validação:"
 
     response = [introduction]
+    apresentadas = []
 
     for position, evidence in enumerate(approved[:3], start=1):
         place_id = _get(evidence, "place_id")
@@ -169,6 +222,7 @@ def communication_agent(state):
             place_text += f"\nFonte OSM: {osm_link}"
 
         response.append(place_text)
+        apresentadas.append(evidence)
 
     if len(response) == 1:
         return {
@@ -177,6 +231,10 @@ def communication_agent(state):
                 "locais encontrados. Tente realizar uma nova busca."
             )
         }
+
+    avisos = calcular_avisos(state, apresentadas)
+    if avisos:
+        response.append("Avisos:\n" + "\n".join(f"- {a['texto']}" for a in avisos))
 
     return {"final_response": "\n\n".join(response)}
 
