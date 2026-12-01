@@ -1,3 +1,4 @@
+from .audio import AudioSynthesisResult, AudioSynthesizer
 from .graph import MAX_RETRIES, build_graph, run
 from .evidence_store import MemoryEvidenceStore, PostgresEvidenceStore
 from .retrieval_gate import RetrievalGate
@@ -10,4 +11,5 @@ __all__ = [
     "MemoryEvidenceStore", "PostgresEvidenceStore",
     "RetrievalAgent", "retrieval_agent", "RetrievalPipeline", "retrieval_pipeline",
     "EvidenceValidator", "RetrievalGate",
+    "AudioSynthesizer", "AudioSynthesisResult",
 ]
