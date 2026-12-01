@@ -117,7 +117,7 @@ def prepare_text_for_speech(text: str) -> str:
     spoken = _RE_OFF.sub(r"\1 fechado", spoken)
     spoken = _RE_EMPTY_PARENS.sub("", spoken)
     spoken = _RE_MARKDOWN_DECORATION.sub("", spoken)
-    spoken = _RE_KM.sub(r"\1 quilômetros", spoken)
+    spoken = _RE_KM.sub(lambda m: f"{m.group(1)} quilômetro{'' if m.group(1) == '1' else 's'}", spoken)
 
     # Transforma marcadores de lista em pausas naturais de fala
     lines = []

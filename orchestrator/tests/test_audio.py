@@ -78,6 +78,8 @@ def test_prepare_text_for_speech_removes_urls_and_markdown():
     ("Horário: Mo-Su 09:00-19:00.", "Horário: segunda a domingo 09:00-19:00."),
     ("Horário: Mo-Fr 08:00-18:00; Sa,Su off.", "Horário: segunda a sexta 08:00-18:00; sábado e domingo fechado."),
     ("Tu pode ir.", "Tu pode ir."),
+    ("Distância máxima: 1 km.", "Distância máxima: 1 quilômetro."),
+    ("Fica a 11 km.", "Fica a 11 quilômetros."),
 ])
 def test_fala_sem_termos_tecnicos_e_sem_inverter_fatos(escrito, falado):
     assert prepare_text_for_speech(escrito) == falado
