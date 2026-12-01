@@ -128,3 +128,33 @@ def test_grafo_padrao_usa_o_communication_agent(monkeypatch):
     monkeypatch.setenv("COMMUNICATION_MODE", "llm")
     with pytest.raises(LLMError):
         ca.criar_comunicacao()
+
+
+def test_modo_sem_llm_avisa_raio_ampliado_e_horario_nao_confirmado():
+    from orchestrator.communication import communication_agent
+
+    resposta = communication_agent(estado(horario="ate 22h", expandido=True))["final_response"]
+
+    assert "O raio da busca foi ampliado de 3 km para 6 km porque não havia resultados" in resposta
+    assert "Não foi possível confirmar no OpenStreetMap o horário pedido ('ate 22h') para: Cafe Alfa." in resposta
+    assert resposta.count("Avisos:") == 1
+
+
+def test_aviso_de_horario_mostra_o_turno_com_acento():
+    pedido = estado()
+    pedido["structured_request"]["temporal_constraints"]["preferred_time_slot"] = "manha"
+
+    assert "horário pedido ('manhã')" in montar_fatos(pedido)["avisos"][0]["texto"]
+
+
+def test_modo_sem_llm_sem_motivo_nao_mostra_avisos():
+    from orchestrator.communication import communication_agent
+
+    assert "Avisos:" not in communication_agent(estado())["final_response"]
+
+
+def test_reserva_nao_repete_os_avisos():
+    r = CommunicationAgent(LLMFalso(LLMError("fora do ar")))(estado(horario="ate 22h", expandido=True))
+
+    assert r["final_response"].count("Avisos:") == 1
+    assert r["final_response"].count("O raio da busca foi ampliado") == 1

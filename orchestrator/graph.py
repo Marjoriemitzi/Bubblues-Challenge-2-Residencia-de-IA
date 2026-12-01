@@ -39,7 +39,7 @@ COMMUNICATION = "communication_agent"
 
 # Resposta fixa (sem LLM) usada se ate o Communication_Agent falhar.
 FALLBACK_MESSAGE = (
-    "Nao consegui processar seu pedido agora. Tente novamente em instantes."
+    "Não consegui processar seu pedido agora. Tente novamente em instantes."
 )
 
 # Um agente e qualquer callable estado -> dict parcial. Ele pode devolver

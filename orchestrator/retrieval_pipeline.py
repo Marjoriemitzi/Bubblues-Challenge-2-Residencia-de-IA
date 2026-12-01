@@ -151,8 +151,8 @@ class RetrievalPipeline:
     def _pedir_esclarecimento(state, req: StructuredRequest, regiao: str) -> Dict[str, Any]:
         """Regiao fora da base: nao busca em lugar nenhum e devolve a pergunta ao usuario."""
         pergunta = (
-            f"Nao encontrei a regiao '{regiao}' no Distrito Federal. "
-            "Pode indicar outra regiao administrativa ou bairro (ex.: Asa Sul, Aguas Claras)?"
+            f"Não encontrei a região '{regiao}' no Distrito Federal. "
+            "Pode indicar outra região administrativa ou bairro (ex.: Asa Sul, Águas Claras)?"
         )
         return {
             "structured_request": req.model_copy(update={"clarification_needed": pergunta}),
