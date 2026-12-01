@@ -33,7 +33,8 @@ pytest orchestrator                              # testes de banco são pulados 
 | Gate | `retrieval_gate.py` | não | auditoria **obrigatória** da seleção final; grava a auditoria; recusa lugar que não veio da busca |
 | Cliente LLM | `llm_client.py` (+ `llm_fake.py` para testes) | sim | DeepSeek: retry, tool calling, thinking (`reasoning_content`), `strict`, contagem de tokens e prazo |
 | Validação | `validation_tool.py` (`EvidenceValidator`) | não | RNF01, restrições (acessibilidade, ruído, horário) e integridade matemática do score |
-| Communication | `stubs.py` (stub) | — | em desenvolvimento por outra pessoa |
+| Communication | `communication_agent.py` (reserva sem LLM: `communication.py`) | sim (DeepSeek) | redige a resposta só com fatos das evidências; o texto passa por verificação em código |
+| Áudio (TTS) | `audio.py` (`com_audio`) | não (TTS) | fala a resposta pronta no grafo padrão; sem voz disponível, `success=False` e a resposta segue em texto. Chaves: `TTS_API_KEY`/`OPENAI_API_KEY`; desligar: `COMMUNICATION_AUDIO_ENABLED=false` ou `run(..., audio_enabled=False)` |
 
 `validation_agent.py` é só um shim de compatibilidade (nomes antigos `ValidationAgent` e `validation_agent`).
 

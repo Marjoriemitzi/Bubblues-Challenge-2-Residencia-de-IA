@@ -4,6 +4,9 @@ langgraph>=1.0
 pydantic>=2.7
 psycopg[binary]>=3.1
 python-dotenv
+# Cliente do DeepSeek (llm_client.py) e TTS da OpenAI (audio.py).
+openai
+# Opcional, voz local fora do macOS: pip install pyttsx3 (no Linux, requer o espeak).
 # Embedding da consulta (gerar_embeddings.py); baixa o modelo na primeira execucao.
 sentence-transformers
 pytest

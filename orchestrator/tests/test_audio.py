@@ -90,8 +90,7 @@ def test_audio_synthesizer_openai_tts_mock(tmp_path):
 
 
 def _sem_voz_local(monkeypatch):
-    """Ambiente sem gTTS, sem pyttsx3 e sem o comando `say` (ex.: servidor Linux)."""
-    monkeypatch.setitem(sys.modules, "gtts", None)
+    """Ambiente sem pyttsx3 e sem o comando `say` (ex.: servidor Linux)."""
     monkeypatch.setitem(sys.modules, "pyttsx3", None)
     monkeypatch.setattr("orchestrator.audio.shutil.which", lambda nome: None)
     for variavel in ("TTS_API_KEY", "OPENAI_API_KEY", "LLM_API_KEY"):
@@ -134,6 +133,22 @@ def test_sem_voz_o_grafo_ainda_entrega_o_texto(tmp_path, monkeypatch):
 
     assert estado["final_response"] == "resposta boa" and not estado.get("error")
     assert estado["audio_output"]["success"] is False
+
+
+@pytest.mark.parametrize("variaveis, esperada", [
+    ({"LLM_API_KEY": "chave-de-outro-provedor"}, None),
+    ({"DEEPSEEK_API_KEY": "chave-deepseek"}, None),
+    ({"OPENAI_API_KEY": "sua_chave_openai_aqui"}, None),
+    ({"OPENAI_API_KEY": "chave-openai"}, "chave-openai"),
+    ({"TTS_API_KEY": "chave-tts", "OPENAI_API_KEY": "chave-openai"}, "chave-tts"),
+])
+def test_tts_so_usa_chave_destinada_a_ele(tmp_path, monkeypatch, variaveis, esperada):
+    for nome in ("TTS_API_KEY", "OPENAI_API_KEY", "LLM_API_KEY", "LLM_BASE_URL", "DEEPSEEK_API_KEY"):
+        monkeypatch.delenv(nome, raising=False)
+    for nome, valor in variaveis.items():
+        monkeypatch.setenv(nome, valor)
+
+    assert AudioSynthesizer(output_dir=tmp_path).api_key == esperada
 
 
 def test_audio_synthesizer_disabled(tmp_path):

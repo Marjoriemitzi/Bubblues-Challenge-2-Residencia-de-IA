@@ -1,11 +1,10 @@
 """Sintese de audio (Text-to-Speech) para o Communication_Agent do Bubbles.
 
 Cadeia de provedores com degradacao graciosa (RNF03 - acessibilidade):
-  1. OpenAI TTS (`tts-1`), quando ha chave OpenAI configurada (`TTS_API_KEY`,
-     `OPENAI_API_KEY` ou `LLM_API_KEY` compativel).
-  2. Fallback local/offline:
-     - `gTTS` (se instalado e com rede);
-     - `pyttsx3` (se instalado);
+  1. OpenAI TTS (`tts-1`), quando ha chave OpenAI configurada (`TTS_API_KEY` ou
+     `OPENAI_API_KEY`). Chaves de outros usos (ex.: `LLM_API_KEY`) nunca sao usadas.
+  2. Fallback local, sem enviar o texto a terceiros:
+     - `pyttsx3` (opcional, se instalado);
      - `say` nativo do macOS (verificando que o arquivo gerado contem frames reais).
 Sem nenhuma voz disponivel, o resultado e `success=False` (`provider="unavailable"`) e a resposta segue so em texto.
 
@@ -121,20 +120,11 @@ def select_voice_for_profile(profile: str, provider: str = "openai_tts") -> Tupl
 
 
 def _resolve_openai_tts_key(explicit_key: Optional[str] = None) -> Optional[str]:
-    """Retorna uma chave OpenAI valida para TTS, ignorando chaves de outros provedores."""
-    candidates = [
-        explicit_key,
-        os.getenv("TTS_API_KEY"),
-        os.getenv("OPENAI_API_KEY"),
-    ]
-    llm_key = os.getenv("LLM_API_KEY")
-    # LLM_API_KEY pode ser Groq (gsk_...) ou DeepSeek quando LLM_BASE_URL estiver definido
-    if llm_key and not llm_key.strip().startswith("gsk_") and not os.getenv("DEEPSEEK_API_KEY"):
-        base_url = (os.getenv("LLM_BASE_URL") or "").lower()
-        if not base_url or "openai.com" in base_url:
-            candidates.append(llm_key)
+    """Chave para o TTS da OpenAI: a passada no codigo, `TTS_API_KEY` ou `OPENAI_API_KEY`.
 
-    for raw in candidates:
+    Nao tenta adivinhar o dono de outras chaves: enviar a de outro provedor a OpenAI a exporia.
+    """
+    for raw in (explicit_key, os.getenv("TTS_API_KEY"), os.getenv("OPENAI_API_KEY")):
         key = (raw or "").strip()
         if key and "sua_chave" not in key and "sk-..." not in key:
             return key
@@ -222,36 +212,6 @@ class AudioSynthesizer:
             text_spoken=spoken_text,
             fallback_used=False,
         )
-
-    def _synthesize_gtts(self, spoken_text: str, base_path: Path) -> Optional[AudioSynthesisResult]:
-        try:
-            from gtts import gTTS  # noqa: PLC0415
-        except ImportError:
-            return None
-
-        target = base_path.with_suffix(".mp3")
-        try:
-            tts = gTTS(text=spoken_text, lang="pt", tld="com.br")
-            tts.save(str(target))
-            size = target.stat().st_size if target.exists() else 0
-            if size > 0:
-                return AudioSynthesisResult(
-                    enabled=True,
-                    success=True,
-                    provider="gtts",
-                    file_path=str(target),
-                    audio_format="mp3",
-                    voice="pt-br",
-                    model="gtts",
-                    speed=1.0,
-                    size_bytes=size,
-                    text_spoken=spoken_text,
-                    fallback_used=True,
-                )
-        except Exception:
-            if target.exists():
-                target.unlink(missing_ok=True)
-        return None
 
     def _synthesize_pyttsx3(self, spoken_text: str, base_path: Path, rate_wpm: float) -> Optional[AudioSynthesisResult]:
         try:
@@ -398,7 +358,6 @@ class AudioSynthesizer:
         say_voice, say_rate = select_voice_for_profile(profile, provider="macos_say")
 
         for attempt in (
-            lambda: self._synthesize_gtts(spoken_text, base_path),
             lambda: self._synthesize_pyttsx3(spoken_text, base_path, say_rate),
             lambda: self._synthesize_macos_say(spoken_text, base_path, say_voice, say_rate),
         ):
