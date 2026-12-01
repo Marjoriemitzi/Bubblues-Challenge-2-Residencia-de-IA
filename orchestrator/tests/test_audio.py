@@ -5,7 +5,15 @@ from __future__ import annotations
 import wave
 from pathlib import Path
 
-from orchestrator.audio import AudioSynthesizer, prepare_text_for_speech, select_voice_for_profile
+import pytest
+
+from orchestrator.audio import AudioSynthesizer, com_audio, prepare_text_for_speech, select_voice_for_profile
+from orchestrator.communication import communication_agent
+from orchestrator.communication_agent import CommunicationAgent
+from orchestrator.graph import build_graph, run
+from orchestrator.llm_client import LLMError
+from orchestrator.llm_fake import LLMFalso, texto
+from orchestrator.stubs import stub_nlu, stub_retrieval
 
 
 class _FakeSpeechResponse:
@@ -107,3 +115,78 @@ def test_audio_synthesizer_disabled(tmp_path):
     assert res.success is False
     assert res.provider == "disabled"
     assert res.file_path is None
+
+
+# ------------------------------------------------------------------ camada com_audio no Communication Agent
+
+LINK = "https://www.openstreetmap.org/node/1"
+BOA = f"Local POI-01 fica a 1.2 km e é acessível. O raio foi ampliado de 3 km para 5 km. {LINK}"
+
+
+def _sintetizador(tmp_path, **kw):
+    return AudioSynthesizer(output_dir=tmp_path, client=_FakeOpenAIClient(**kw))
+
+
+def _grafo(tmp_path, agente, **nlu):
+    return build_graph(stub_nlu(temporal_constraints={}, **nlu), stub_retrieval,
+                       com_audio(agente, _sintetizador(tmp_path), habilitado=True))
+
+
+@pytest.mark.parametrize("llm, nota", [
+    (LLMFalso(texto(BOA)), "comunicacao llm"),
+    (LLMFalso(LLMError("fora do ar")), "formatador deterministico"),
+])
+def test_audio_no_grafo_com_llm_e_com_a_reserva(tmp_path, llm, nota):
+    estado = run(_grafo(tmp_path, CommunicationAgent(llm)), "pedido sigiloso", "req-audio")
+
+    assert LINK in estado["final_response"]
+    assert estado["audio_output"]["success"] and Path(estado["audio_output"]["file_path"]).exists()
+    assert "Local POI-01" in estado["audio_output"]["text_spoken"]
+    ultima = estado["agent_trace"][-1].note
+    assert nota in ultima and "audio=openai_tts" in ultima and "sigiloso" not in ultima
+
+
+def test_audio_no_desvio_deterministico(tmp_path):
+    grafo = _grafo(tmp_path, CommunicationAgent(LLMFalso()), intent_valid=False, out_of_scope=True,
+                   out_of_scope_reason="Frete não faz parte do Bubbles.")
+
+    estado = run(grafo, "frete", "req-oos")
+
+    assert "fora do escopo" in estado["final_response"]
+    assert "Frete" in estado["audio_output"]["text_spoken"]
+
+
+def test_falha_do_tts_preserva_o_texto(tmp_path):
+    class Quebrado:
+        def synthesize(self, **kw):
+            raise OSError("disco cheio")
+
+    agente = com_audio(lambda s: {"final_response": "resposta boa", "note": "n"}, Quebrado(), habilitado=True)
+    estado = run(build_graph(stub_nlu(), stub_retrieval, agente), "x", "req-falha")
+
+    assert estado["final_response"] == "resposta boa" and not estado.get("error")
+    assert estado["audio_output"]["success"] is False
+    assert "OSError" in estado["audio_output"]["error"] and "disco cheio" not in estado["audio_output"]["error"]
+
+
+@pytest.mark.parametrize("padrao, no_pedido, esperado", [
+    (True, False, False), (False, True, True), (False, None, False), (True, None, True),
+])
+def test_run_liga_e_desliga_o_audio_por_pedido(tmp_path, padrao, no_pedido, esperado):
+    agente = com_audio(lambda s: {"final_response": "ok"}, _sintetizador(tmp_path), habilitado=padrao)
+    estado = run(build_graph(stub_nlu(), stub_retrieval, agente), "x", "req-flag", audio_enabled=no_pedido)
+
+    assert estado["audio_output"]["enabled"] is esperado
+
+
+def test_run_repassa_o_perfil_para_a_voz(tmp_path):
+    agente = com_audio(lambda s: {"final_response": "ok"}, _sintetizador(tmp_path), habilitado=True)
+    grafo = build_graph(stub_nlu(), stub_retrieval, agente)
+
+    assert run(grafo, "x", "req-carla", user_profile="Carla Mendes")["audio_output"]["voice"] == "alloy"
+    assert run(grafo, "x", "req-acess")["audio_output"]["speed"] < 1.0  # wheelchair_required => helena
+
+
+def test_formatador_trata_erro_e_pedido_nao_interpretado():
+    assert "tente novamente" in communication_agent({"error": "retrieval: TimeoutError"})["final_response"]
+    assert "reformular" in communication_agent({})["final_response"]

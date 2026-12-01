@@ -25,9 +25,11 @@ import subprocess
 import tempfile
 import wave
 from pathlib import Path
-from typing import Any, Optional, Tuple
+from typing import Any, Callable, Optional, Tuple
 
 from pydantic import BaseModel, Field
+
+from .perfil import resolver_perfil
 
 DEFAULT_AUDIO_DIR = "audio_outputs"
 DEFAULT_OPENAI_TTS_MODEL = "tts-1"
@@ -457,3 +459,50 @@ class AudioSynthesizer:
                 text_spoken=spoken_text,
                 error=f"Falha total na sintese de audio: {type(exc).__name__}",
             )
+
+
+def audio_habilitado_por_ambiente() -> bool:
+    """`COMMUNICATION_AUDIO_ENABLED` (padrao: ligado)."""
+    flag = (os.getenv("COMMUNICATION_AUDIO_ENABLED") or "true").strip().lower()
+    return flag not in ("0", "false", "no", "off")
+
+
+def com_audio(
+    agente: Callable[[Any], dict],
+    sintetizador: Optional[AudioSynthesizer] = None,
+    habilitado: Optional[bool] = None,
+) -> Callable[[Any], dict]:
+    """Envolve um agente de comunicacao: fala o `final_response` pronto e acrescenta `audio_output`.
+
+    O texto do agente nunca e alterado. Falha de audio nao levanta excecao, porque o grafo trocaria
+    uma resposta boa pela mensagem fixa de falha. `state["audio_enabled"]`, quando presente, vale
+    mais que `habilitado` (ou a variavel de ambiente).
+    """
+    if habilitado is None:
+        habilitado = audio_habilitado_por_ambiente()
+
+    def comunicacao_com_audio(state: Any) -> dict:
+        saida = dict(agente(state))
+        texto = saida.get("final_response")
+        if not texto:
+            return saida
+        pedido = state.get("audio_enabled")
+        falar = habilitado if pedido is None else bool(pedido)
+        try:
+            # Criado na hora do uso, quando o .env ja foi carregado.
+            sintese = (sintetizador or AudioSynthesizer()).synthesize(
+                text=str(texto),
+                request_id=str(state.get("request_id") or "req"),
+                profile=resolver_perfil(state),
+                enabled=falar,
+            )
+        except Exception as exc:  # so o tipo: a mensagem pode conter texto do usuario (RNF02)
+            sintese = AudioSynthesisResult(
+                enabled=True, success=False, provider="error",
+                error=f"Falha na sintese de audio: {type(exc).__name__}",
+            )
+        saida["audio_output"] = sintese.model_dump()
+        saida["note"] = "; ".join(x for x in (saida.get("note"), f"audio={sintese.provider}") if x)
+        return saida
+
+    return comunicacao_com_audio

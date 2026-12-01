@@ -1,3 +1,5 @@
+from .perfil import resolver_perfil as _get_profile
+
 
 def _get(obj, key, default=None):
     """Acessa campos de dicionários ou modelos Pydantic."""
@@ -13,16 +15,6 @@ def _format_metadata(value):
     if isinstance(value, dict):
         return ", ".join(f"{k}: {v}" for k, v in value.items())
     return str(value) if value is not None else ""
-
-
-def _get_profile(state):
-    profile = str(state.get("user_profile", "")).lower()
-
-    if "helena" in profile:
-        return "helena"
-    if "carla" in profile:
-        return "carla"
-    return "neutro"
 
 
 def _build_justification(evidence, profile):
@@ -46,7 +38,23 @@ def _build_justification(evidence, profile):
 def communication_agent(state):
     """Apresenta recomendações auditadas e justificadas por evidências."""
 
-    request = state.get("structured_request") or {}
+    # Desvios sem recomendacao: falha anterior e pedido que nao chegou a ser interpretado.
+    if state.get("error"):
+        return {
+            "final_response": (
+                "Desculpe, não consegui concluir sua busca com segurança neste "
+                "momento. Por favor, tente novamente em alguns instantes."
+            )
+        }
+
+    request = state.get("structured_request")
+    if request is None:
+        return {
+            "final_response": (
+                "Não foi possível interpretar sua solicitação no momento. "
+                "Você pode tentar reformular o pedido?"
+            )
+        }
 
     if _get(request, "out_of_scope", False):
         reason = _get(request, "out_of_scope_reason")

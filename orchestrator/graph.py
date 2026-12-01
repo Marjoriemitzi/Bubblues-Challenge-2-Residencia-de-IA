@@ -206,10 +206,18 @@ def build_graph(
     return g.compile()
 
 
-def run(graph, raw_query: str, request_id: str) -> AgentState:
-    """Ponto de entrada: monta o estado inicial e executa o grafo."""
+def run(graph, raw_query: str, request_id: str, *, user_profile: str | None = None,
+        audio_enabled: bool | None = None) -> AgentState:
+    """Ponto de entrada: monta o estado inicial e executa o grafo.
+
+    `user_profile` (persona) e `audio_enabled` sao opcionais; sem eles, o perfil vem dos requisitos do pedido
+    e o audio segue COMMUNICATION_AUDIO_ENABLED.
+    """
+    inicial = {"request_id": request_id, "raw_query": raw_query, "retry_count": 0, "agent_trace": []}
+    opcoes = {"user_profile": user_profile, "audio_enabled": audio_enabled}
+    inicial.update({k: v for k, v in opcoes.items() if v is not None})
     with observar("pedido", "agent", metadata={"request_id": request_id}) as obs:  # NUNCA o raw_query (RNF02)
-        estado = graph.invoke({"request_id": request_id, "raw_query": raw_query, "retry_count": 0, "agent_trace": []})
+        estado = graph.invoke(inicial)
         obs.update(output={"retry_count": estado.get("retry_count"), "erro": estado.get("error"),
                            "n_evidencias": len(estado.get("evidence_records") or []), "caminho": [t.agent for t in estado["agent_trace"]]})
         return estado

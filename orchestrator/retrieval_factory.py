@@ -46,9 +46,11 @@ def criar_retrieval(modo: Optional[str] = None, *, fallback: Any = _AUTO, prompt
 
 def montar_grafo(nlu: Callable, comunicacao: Optional[Callable] = None, modo: Optional[str] = None, **kw: Any):
     """Grafo padrao: `build_graph` com o Retrieval do modo escolhido (ver criar_retrieval) e, se `comunicacao` nao for
-    dada, o Communication Agent LLM (`criar_comunicacao`: COMMUNICATION_MODE, padrao llm)."""
+    dada, o Communication Agent LLM (`criar_comunicacao`: COMMUNICATION_MODE, padrao llm) com a resposta tambem em
+    audio (`com_audio`: COMMUNICATION_AUDIO_ENABLED, padrao ligado). Um `comunicacao` dado entra como veio."""
     if comunicacao is None:
+        from .audio import com_audio  # noqa: PLC0415
         from .communication_agent import criar_comunicacao  # noqa: PLC0415
 
-        comunicacao = criar_comunicacao()
+        comunicacao = com_audio(criar_comunicacao())
     return build_graph(nlu, criar_retrieval(modo, **kw), comunicacao)
