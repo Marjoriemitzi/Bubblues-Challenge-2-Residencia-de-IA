@@ -1,252 +1,193 @@
-"""Communication_Agent do Bubbles com suporte a saida em texto e audio (TTS).
+"""Communication_Agent (LLM): escreve a resposta final ao usuario a partir das evidencias auditadas.
 
-Responsabilidades:
-  1. Apresentar ao usuario exclusivamente locais aprovados em `evidence_records`
-     com `integrity_test.passed == True` e correspondentes em `search_response`
-     (RNF01 - zero alucinacao).
-  2. Tratar desvios com transparencia e seguranca:
-     - Erro de execucao de agente anterior (`state["error"]`)
-     - Pedido fora de escopo (`out_of_scope`) ou impossivel (`impossible_criteria`)
-     - Esclarecimento necessario (`clarification_needed`)
-     - Ausencia de evidencias aprovadas
-  3. Adaptar o tom da comunicacao e a cadencia da voz ao perfil da persona
-     (Dona Helena, Carla ou neutro - RNF03).
-  4. Gerar resposta em audio (TTS via OpenAI `tts-1` com fallback local offline)
-     para acessibilidade e baixa carga cognitiva, sem nunca bloquear o retorno
-     textual caso o TTS falhe.
-  5. Nao registrar dados pessoais ou `raw_query` em `note` (RNF02).
+Evolui o formatador do PR #15 (`communication.py`, deterministico), que continua sendo o FALLBACK e o caminho dos
+desvios (fora de escopo, impossivel, esclarecimento, sem evidencia aprovada): neles a mensagem ja vem pronta do NLU.
+
+Com evidencias aprovadas, o DeepSeek redige a resposta, mas o codigo controla o que ele pode dizer (RNF01):
+  - o modelo recebe SO fatos vindos de `evidence_records` e `search_response` (nome, distancia, notas, tags, link OSM);
+  - `avisos` calculados em codigo (raio ampliado, horario nao confirmado) sao obrigatorios no texto;
+  - a resposta e VERIFICADA: todo lugar e todo link citados existem nas evidencias, nenhuma URL fora delas, toda
+    distancia em km bate com os dados, e cada aviso aparece. Reprovou: o modelo recebe o motivo e tenta de novo;
+    esgotou as tentativas ou o LLM falhou: formatador do PR #15 + os avisos escritos em codigo.
+
+Nada do texto do usuario vai para `note` (RNF02).
 """
 
 from __future__ import annotations
 
+import json
 import os
-from pathlib import Path
+import re
 from typing import Any, Callable, Dict, List, Optional
 
-from .audio import AudioSynthesisResult, AudioSynthesizer, DEFAULT_AUDIO_DIR
+from .communication import _get, _get_profile, communication_agent as formatador
 from .state import AgentState
 
 MAX_LUGARES = 3
 
+SISTEMA = """Voce e o Communication do Bubbles, um sistema que recomenda ESPACOS PUBLICOS do Distrito Federal
+(dados do OpenStreetMap). Escreva a resposta final ao usuario em portugues do Brasil, em texto simples (sem Markdown pesado).
 
-def _get(obj: Any, key: str, default: Any = None) -> Any:
-    """Acessa campos de dicionarios ou modelos Pydantic."""
-    if obj is None:
-        return default
-    if isinstance(obj, dict):
-        return obj.get(key, default)
-    return getattr(obj, key, default)
+REGRAS (inviolaveis)
+1. Use SOMENTE os dados do JSON recebido. Nunca invente nome, endereco, horario, nota, preco ou caracteristica.
+2. Cite TODOS os lugares recebidos, na ordem dada, cada um com nome, distancia (km, como veio) e o motivo da
+   recomendacao tirado de `destaques`, e termine cada lugar com o link OSM exatamente como veio.
+3. Se um dado nao veio (ex.: endereco nulo), nao fale dele; nao diga "nao informado" para tudo, so quando for relevante.
+4. Os `avisos` sao obrigatorios: incorpore cada um ao texto com clareza, sem minimizar. Para o aviso de raio use a palavra
+   "raio"; para o de horario use a palavra "horário".
+5. Tom conforme `perfil`: "helena" = calmo e simples, frases curtas; "carla" = objetivo e direto; "neutro" = cordial.
+6. Seja breve (ate ~150 palavras no total, alem dos links). Nao faca perguntas e nao prometa nada que o sistema nao fez."""
+
+_RE_URL = re.compile(r"https?://[^\s)\]>\"']+")
+_RE_KM = re.compile(r"(\d+(?:[.,]\d+)?)\s*km", re.I)
 
 
-def _format_metadata(value: Any) -> str:
-    if isinstance(value, (list, tuple, set)):
-        return ", ".join(str(item) for item in value if item)
-    if isinstance(value, dict):
-        return ", ".join(f"{k}: {v}" for k, v in value.items())
-    return str(value) if value is not None else ""
+class ComunicacaoReprovada(Exception):
+    """O texto do modelo violou as regras de fundamentacao dentro do limite de tentativas."""
 
 
-def _resolve_profile(state: AgentState) -> str:
-    """Identifica o perfil/persona a partir do estado ou requisitos de acessibilidade."""
-    profile = str(state.get("user_profile") or "").strip().lower()
-    if "helena" in profile:
-        return "helena"
-    if "carla" in profile:
-        return "carla"
+def _num(x: Any) -> Optional[float]:
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
 
+
+def montar_fatos(state: AgentState) -> Optional[Dict[str, Any]]:
+    """Fatos permitidos ao modelo, ou None quando o caso e um desvio/sem evidencia (caminho deterministico)."""
     req = state.get("structured_request")
-    acess = _get(req, "accessibility_requirements")
-    if _get(acess, "wheelchair_required", False) or _get(acess, "elder_friendly", False):
-        return "helena"
-
-    return "neutro"
-
-
-def _build_justification(evidence: Any) -> str:
-    notes = _get(evidence, "grounding_notes", []) or []
-    tags = _get(evidence, "matched_tags", []) or []
-
-    parts = [str(note) for note in notes if note]
-    if tags:
-        parts.append("Características registradas no OpenStreetMap: " + _format_metadata(tags))
-
-    if not parts:
-        return "Local público verificado e aprovado nos critérios da busca."
-    return " ".join(parts)
-
-
-def format_grounded_response(state: AgentState) -> tuple[str, str]:
-    """Gera a resposta textual estritamente fundamentada em evidencias (RNF01).
-
-    Retorna `(texto_final, categoria_fluxo)`.
-    """
-    profile = _resolve_profile(state)
-
-    if state.get("error"):
-        return (
-            "Desculpe, não consegui concluir sua busca com segurança neste momento. "
-            "Por favor, tente novamente em alguns instantes.",
-            "abstencao_erro",
-        )
-
-    req = state.get("structured_request")
-    if req is None:
-        return (
-            "Não foi possível interpretar sua solicitação no momento. "
-            "Você pode tentar reformular o pedido?",
-            "abstencao_sem_requisicao",
-        )
-
-    if _get(req, "out_of_scope", False):
-        reason = _get(req, "out_of_scope_reason") or "Solicitação fora do escopo de encontros presenciais."
-        return (
-            f"Não consigo atender a esse pedido porque ele está fora do escopo do Bubbles. "
-            f"Motivo: {reason} "
-            "Posso ajudar você a encontrar cafés, livrarias, parques ou centros culturais públicos para encontros em grupo.",
-            "abstencao_fora_escopo",
-        )
-
-    if _get(req, "impossible_criteria", False):
-        reason = _get(req, "impossible_criteria_reason") or "Critérios incompatíveis ou indisponíveis."
-        return (
-            f"Não foi possível encontrar uma combinação viável para os critérios solicitados. "
-            f"Motivo: {reason} "
-            "Tente flexibilizar o horário, o tipo de ambiente ou ampliar a região.",
-            "abstencao_impossivel",
-        )
-
-    clarification = _get(req, "clarification_needed")
-    if clarification:
-        return str(clarification), "esclarecimento"
-
-    search_response = state.get("search_response")
-    items = _get(search_response, "items", []) or []
-    evidence_records = state.get("evidence_records", []) or []
-
-    approved = [
-        ev for ev in evidence_records
-        if _get(_get(ev, "integrity_test", {}), "passed", False)
-    ]
-
-    if not approved or not items:
-        return (
-            "Não encontrei locais com evidências suficientes para recomendar com segurança. "
-            "Você gostaria de ampliar o raio da busca ou flexibilizar algum requisito?",
-            "abstencao_sem_evidencia",
-        )
-
-    items_by_id = {_get(item, "place_id"): item for item in items}
-    approved.sort(key=lambda ev: float(_get(ev, "total_score", 0.0) or 0.0), reverse=True)
-
-    if profile == "helena":
-        intro = "Olá! Encontrei estas opções seguras e confortáveis para você. Veja as informações com calma:"
-    elif profile == "carla":
-        intro = "Separei os locais mais compatíveis com sua busca. Confira os destaques:"
-    else:
-        intro = "Olá! Confira os locais públicos verificados e aprovados na validação:"
-
-    blocks: List[str] = [intro]
-    selected_count = 0
-
-    for ev in approved:
-        place_id = _get(ev, "place_id")
-        item = items_by_id.get(place_id)
-        name = _get(ev, "place_name")
-        if item is None or not name:
+    if req is None or state.get("error"):
+        return None
+    if _get(req, "out_of_scope", False) or _get(req, "impossible_criteria", False) or _get(req, "clarification_needed"):
+        return None
+    sr = state.get("search_response")
+    itens = {_get(i, "place_id"): i for i in (_get(sr, "items", []) or [])}
+    aprovadas = [e for e in (state.get("evidence_records") or []) if _get(_get(e, "integrity_test", {}), "passed", False)]
+    aprovadas.sort(key=lambda e: float(_get(e, "total_score", 0) or 0), reverse=True)
+    lugares: List[Dict[str, Any]] = []
+    for e in aprovadas:
+        item = itens.get(_get(e, "place_id"))
+        link = _get(_get(e, "osm_reference", {}), "osm_link")
+        nome = _get(e, "place_name")
+        if item is None or not nome or not link:
             continue
-
-        selected_count += 1
-        address = _get(item, "address")
-        distance = _get(item, "distance_km")
-        distance_text = f"{float(distance):.2f} km" if distance is not None else "Distância não informada"
-        justification = _build_justification(ev)
-        osm_link = _get(_get(ev, "osm_reference", {}), "osm_link")
-
-        lines = [f"{selected_count}. {name}"]
-        if address:
-            lines.append(f"Endereço: {address}")
-        lines.append(f"Distância: {distance_text}")
-        lines.append(f"Por que foi recomendado: {justification}")
-        if osm_link:
-            lines.append(f"Referência OSM: {osm_link}")
-
-        blocks.append("\n".join(lines))
-        if selected_count >= MAX_LUGARES:
+        destaques = [str(n) for n in (_get(e, "grounding_notes", []) or []) if n]
+        tags = _get(e, "matched_tags", []) or []
+        if tags:
+            destaques.append("Caracteristicas registradas no OpenStreetMap: " + ", ".join(str(t) for t in tags))
+        lugares.append({
+            "posicao": len(lugares) + 1, "nome": nome, "distancia_km": round(float(_get(item, "distance_km", 0) or 0), 2),
+            "endereco": _get(item, "address"), "destaques": destaques, "link_osm": link,
+        })
+        if len(lugares) == MAX_LUGARES:
             break
+    if not lugares:
+        return None
 
-    if selected_count == 0:
-        return (
-            "Não encontrei locais com evidências suficientes para recomendar com segurança. "
-            "Você gostaria de ampliar o raio da busca ou flexibilizar algum requisito?",
-            "abstencao_sem_correspondencia",
-        )
+    avisos: List[Dict[str, str]] = []
+    pedido = _num(_get(_get(req, "spatial_constraints", {}), "max_radius_km"))
+    filtros = _get(sr, "applied_filters", {})
+    aplicado = _num(_get(filtros, "radius_km"))
+    if _get(filtros, "expanded_once", False) or (pedido and aplicado and aplicado > pedido):
+        avisos.append({"tipo": "raio", "texto": f"O raio da busca foi ampliado de {pedido:g} km para {aplicado:g} km porque "
+                       "nao havia resultados suficientes no raio pedido, entao os lugares podem estar mais longe do que o desejado."
+                       if pedido and aplicado else "O raio da busca foi ampliado porque nao havia resultados suficientes."})
+    tc = _get(req, "temporal_constraints", {})
+    horario = " ".join(x for x in (_get(tc, "preferred_time_slot"), _get(tc, "specific_hours")) if x)
+    if horario:
+        sem = [p["nome"] for p, e in zip(lugares, aprovadas_na_ordem(aprovadas, lugares))
+               if not any(str(n).startswith("Horário de funcionamento") for n in (_get(e, "grounding_notes", []) or []))]
+        if sem:
+            avisos.append({"tipo": "horario", "texto": f"Nao foi possivel confirmar no OpenStreetMap o horario pedido ('{horario}') para: "
+                           + ", ".join(sem) + ". Vale confirmar com o local antes de ir."})
+    return {"perfil": _get_profile(state), "lugares": lugares, "avisos": avisos,
+            "_raios": [x for x in (pedido, aplicado) if x is not None]}
 
-    filtros = _get(search_response, "applied_filters", {})
-    if _get(filtros, "expanded_once", False):
-        raio = _get(filtros, "radius_km")
-        aviso_raio = (
-            f"Aviso: o raio da busca foi ampliado para {raio} km para localizar opções compatíveis."
-            if raio is not None
-            else "Aviso: o raio da busca foi ampliado para localizar opções compatíveis."
-        )
-        blocks.append(aviso_raio)
 
-    return "\n\n".join(blocks), "recomendacao"
+def aprovadas_na_ordem(aprovadas: List[Any], lugares: List[Dict[str, Any]]) -> List[Any]:
+    por_link = {_get(_get(e, "osm_reference", {}), "osm_link"): e for e in aprovadas}
+    return [por_link[l["link_osm"]] for l in lugares]
+
+
+def verificar(texto: str, fatos: Dict[str, Any]) -> Optional[str]:
+    """None se o texto esta fundamentado; senao, o motivo (volta ao modelo)."""
+    t = (texto or "").strip()
+    if not t:
+        return "resposta vazia"
+    links = {l["link_osm"] for l in fatos["lugares"]}
+    for url in _RE_URL.findall(t):
+        if url.rstrip(".,;") not in links:
+            return f"URL que nao esta nas evidencias: {url}"
+    for l in fatos["lugares"]:
+        if l["link_osm"] not in t:
+            return f"falta o link OSM de {l['nome']}"
+        if l["nome"].lower() not in t.lower():
+            return f"falta o lugar {l['nome']}"
+    permitidos = [l["distancia_km"] for l in fatos["lugares"]] + fatos["_raios"]
+    for m in _RE_KM.findall(t):
+        v = float(m.replace(",", "."))
+        if not any(abs(v - p) <= 0.011 for p in permitidos):
+            return f"distancia {m} km nao existe nos dados"
+    baixo = t.lower()
+    for a in fatos["avisos"]:
+        palavra = "raio" if a["tipo"] == "raio" else "horário"
+        if palavra not in baixo and not (a["tipo"] == "horario" and "horario" in baixo):
+            return f"falta o aviso obrigatorio de {a['tipo']}"
+    return None
 
 
 class CommunicationAgent:
-    """Agente de Comunicacao oficial do Bubbles com saida multimodal (Texto + Audio)."""
+    def __init__(self, llm: Any, fallback: Callable[[AgentState], Dict[str, Any]] = formatador, max_tentativas: int = 2):
+        self.llm = llm
+        self.fallback = fallback
+        self.max_tentativas = max_tentativas
 
-    def __init__(
-        self,
-        audio_synthesizer: Optional[AudioSynthesizer] = None,
-        enable_audio: Optional[bool] = None,
-        audio_output_dir: str | Path = DEFAULT_AUDIO_DIR,
-    ):
-        if enable_audio is None:
-            env_flag = (os.getenv("COMMUNICATION_AUDIO_ENABLED") or "true").strip().lower()
-            enable_audio = env_flag not in ("0", "false", "no", "off")
-        self.enable_audio = enable_audio
-        self.audio_synthesizer = audio_synthesizer or AudioSynthesizer(output_dir=audio_output_dir)
+    def _fallback(self, state: AgentState, fatos: Dict[str, Any], motivo: str) -> Dict[str, Any]:
+        base = dict(self.fallback(state))
+        if fatos["avisos"]:
+            base["final_response"] = str(base.get("final_response", "")) + "\n\nAvisos:\n" + "\n".join(f"- {a['texto']}" for a in fatos["avisos"])
+        base["note"] = f"comunicacao: formatador deterministico ({motivo})"
+        return base
 
     def __call__(self, state: AgentState) -> Dict[str, Any]:
-        text, flow_kind = format_grounded_response(state)
-        profile = _resolve_profile(state)
-
-        state_audio_flag = state.get("audio_enabled")
-        should_speak = self.enable_audio if state_audio_flag is None else bool(state_audio_flag)
-
-        req_id = str(state.get("request_id") or "req")
-        audio_result: AudioSynthesisResult = self.audio_synthesizer.synthesize(
-            text=text,
-            request_id=req_id,
-            profile=profile,
-            enabled=should_speak,
-        )
-
-        return {
-            "final_response": text,
-            "audio_output": audio_result.model_dump(),
-            "note": f"comunicacao ({flow_kind}, perfil={profile}, audio={audio_result.provider})",
-        }
-
-
-def criar_comunicacao(
-    enable_audio: Optional[bool] = None,
-    audio_output_dir: str | Path = DEFAULT_AUDIO_DIR,
-    audio_synthesizer: Optional[AudioSynthesizer] = None,
-) -> Callable[[AgentState], Dict[str, Any]]:
-    """Factory do Communication_Agent pronto para injecao no `build_graph`."""
-    return CommunicationAgent(
-        audio_synthesizer=audio_synthesizer,
-        enable_audio=enable_audio,
-        audio_output_dir=audio_output_dir,
-    )
+        fatos = montar_fatos(state)
+        if fatos is None:
+            return {**self.fallback(state), "note": "comunicacao: desvio ou sem evidencia (deterministico)"}
+        publico = {k: v for k, v in fatos.items() if not k.startswith("_")}
+        mensagens: List[Dict[str, Any]] = [
+            {"role": "system", "content": SISTEMA},
+            {"role": "user", "content": json.dumps(publico, ensure_ascii=False)},
+        ]
+        problema = ""
+        for tentativa in range(1, self.max_tentativas + 1):
+            try:
+                msg = self.llm.chat(mensagens, temperature=0.2, max_tokens=900)
+            except Exception as exc:  # LLM fora do ar: o usuario ainda recebe a resposta auditada
+                return self._fallback(state, fatos, f"llm falhou: {type(exc).__name__}")
+            texto = (msg.content or "").strip()
+            problema = verificar(texto, fatos) or ""
+            if not problema:
+                return {"final_response": texto, "note": f"comunicacao llm ({getattr(self.llm, 'model', '?')}); tentativas={tentativa}"}
+            mensagens += [{"role": "assistant", "content": texto},
+                          {"role": "user", "content": f"Reprovado na verificacao: {problema}. Reescreva a resposta inteira respeitando as regras."}]
+        return self._fallback(state, fatos, f"texto reprovado: {problema[:60]}")
 
 
-_default_communication_agent = CommunicationAgent()
+def criar_comunicacao(modo: Optional[str] = None, llm: Any = None) -> Callable[[AgentState], Dict[str, Any]]:
+    """`COMMUNICATION_MODE=llm` (padrao) cria o agente LLM (sem DEEPSEEK_API_KEY e sem pedir `llm`, cai no formatador); `deterministic` devolve o formatador do PR #15."""
+    explicito = bool(modo or os.getenv("COMMUNICATION_MODE"))
+    modo = (modo or os.getenv("COMMUNICATION_MODE") or "llm").strip().lower()
+    if modo == "deterministic":
+        return formatador
+    if modo != "llm":
+        raise ValueError(f"COMMUNICATION_MODE invalido: {modo!r}; use 'llm' ou 'deterministic'")
+    if llm is None:
+        from .llm_client import LLMClient, LLMError  # noqa: PLC0415
 
-
-def communication_agent(state: AgentState) -> Dict[str, Any]:
-    """Funcao de agente injetavel diretamente no `build_graph` do LangGraph."""
-    return _default_communication_agent(state)
+        try:
+            llm = LLMClient()
+        except LLMError:
+            if explicito:
+                raise
+            return formatador  # sem chave do DeepSeek e sem pedir llm: degrada para o formatador, sem quebrar
+    return CommunicationAgent(llm)

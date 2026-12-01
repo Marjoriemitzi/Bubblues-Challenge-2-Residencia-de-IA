@@ -1,323 +1,130 @@
-"""Testes unitarios e de integracao para Communication_Agent e sintese de audio (TTS)."""
+"""CommunicationAgent (LLM): fundamentacao da resposta, avisos obrigatorios e fallback. Sem rede (LLMFalso)."""
 
-from __future__ import annotations
+import pytest
 
-import wave
-from pathlib import Path
+from orchestrator.communication_agent import CommunicationAgent, criar_comunicacao, montar_fatos, verificar
+from orchestrator.llm_client import LLMError
+from orchestrator.llm_fake import LLMFalso, texto
 
-from orchestrator import (
-    AudioSynthesizer,
-    CommunicationAgent,
-    build_graph,
-    run,
-    validation_agent,
-)
-from orchestrator.audio import prepare_text_for_speech, select_voice_for_profile
-from orchestrator.contracts import AppliedFilters, ScoreDecomposition, SearchItem, SearchResponse
-from orchestrator.graph import COMMUNICATION, NLU, RETRIEVAL, VALIDATION
-from orchestrator.stubs import _request, stub_nlu
+LINK1, LINK2 = "https://www.openstreetmap.org/node/1", "https://www.openstreetmap.org/node/2"
 
 
-class _FakeSpeechResponse:
-    def __init__(self, payload: bytes):
-        self.content = payload
-
-    def stream_to_file(self, path: str) -> None:
-        Path(path).write_bytes(self.content)
-
-
-class _FakeSpeechEndpoint:
-    def __init__(self, payload: bytes = b"ID3FAKEAUDIOBYTES", fail: bool = False):
-        self.payload = payload
-        self.fail = fail
-        self.calls: list[dict] = []
-
-    def create(self, **kwargs):
-        self.calls.append(kwargs)
-        if self.fail:
-            raise RuntimeError("OpenAI TTS timeout simulado")
-        return _FakeSpeechResponse(self.payload)
-
-
-class _FakeOpenAIClient:
-    def __init__(self, payload: bytes = b"ID3FAKEAUDIOBYTES", fail: bool = False):
-        self.speech_endpoint = _FakeSpeechEndpoint(payload=payload, fail=fail)
-        self.audio = type("_Audio", (), {"speech": self.speech_endpoint})()
-
-
-def _sample_state(tmp_path: Path, profile: str = "dona_helena") -> dict:
+def estado(horario=None, expandido=False, notas1=None):
+    ev = lambda pid, nome, link, score, notas: {
+        "place_id": pid, "place_name": nome, "total_score": score, "integrity_test": {"passed": True},
+        "osm_reference": {"osm_link": link}, "grounding_notes": notas, "matched_tags": ["amenity=cafe"]}
     return {
-        "request_id": "req-comm-01",
-        "user_profile": profile,
-        "structured_request": _request(
-            "req-comm-01",
-            accessibility_requirements={"wheelchair_required": True, "elder_friendly": True},
-        ),
-        "search_response": {
-            "query_id": "req-comm-01",
-            "status": "SUCCESS",
-            "applied_filters": {"radius_km": 3.0, "expanded_once": False, "amenities": ["cafe"]},
-            "results_count": 2,
-            "items": [
-                {
-                    "rank": 1,
-                    "place_id": "POI-01",
-                    "name": "Ernesto Cafés Especiais",
-                    "amenity": "cafe",
-                    "address": "CLS 115 Bloco C, Asa Sul",
-                    "distance_km": 1.2,
-                    "cosine_similarity": 0.92,
-                    "final_score": 0.86,
-                    "score_decomposition": {
-                        "vector_contribution": 0.36,
-                        "distance_contribution": 0.20,
-                        "reputation_contribution": 0.15,
-                        "compatibility_contribution": 0.15,
-                        "sum_check": 0.86,
-                    },
-                },
-                {
-                    "rank": 2,
-                    "place_id": "POI-03",
-                    "name": "Sephinah Casa de Chá e Cafeteria",
-                    "amenity": "cafe",
-                    "address": "CLS 403 Bloco B, Asa Sul",
-                    "distance_km": 1.8,
-                    "cosine_similarity": 0.88,
-                    "final_score": 0.82,
-                    "score_decomposition": {
-                        "vector_contribution": 0.32,
-                        "distance_contribution": 0.20,
-                        "reputation_contribution": 0.15,
-                        "compatibility_contribution": 0.15,
-                        "sum_check": 0.82,
-                    },
-                },
-            ],
-        },
-        "evidence_records": [
-            {
-                "evidence_id": "EV-11111111",
-                "query_id": "req-comm-01",
-                "place_id": "POI-01",
-                "place_name": "Ernesto Cafés Especiais",
-                "osm_reference": {
-                    "osm_id": 482910482,
-                    "osm_type": "node",
-                    "osm_link": "https://www.openstreetmap.org/node/482910482",
-                },
-                "matched_tags": ["cafe", "calmo", "acessivel"],
-                "factors": [],
-                "total_score": 0.86,
-                "integrity_test": {"sum_equals_total": True, "all_factors_in_range_0_1": True, "passed": True},
-                "grounding_notes": ["Acessibilidade confirmada: wheelchair=yes."],
-            },
-            {
-                "evidence_id": "EV-22222222",
-                "query_id": "req-comm-01",
-                "place_id": "POI-03",
-                "place_name": "Sephinah Casa de Chá e Cafeteria",
-                "osm_reference": {
-                    "osm_id": 593817261,
-                    "osm_type": "node",
-                    "osm_link": "https://www.openstreetmap.org/node/593817261",
-                },
-                "matched_tags": ["cafe", "silencioso"],
-                "factors": [],
-                "total_score": 0.82,
-                "integrity_test": {"sum_equals_total": True, "all_factors_in_range_0_1": True, "passed": True},
-                "grounding_notes": ["Ambiente silencioso ideal para leitura."],
-            },
-        ],
+        "structured_request": {"out_of_scope": False, "impossible_criteria": False, "clarification_needed": None,
+                               "spatial_constraints": {"max_radius_km": 3.0},
+                               "temporal_constraints": {"preferred_time_slot": None, "specific_hours": horario}},
+        "search_response": {"applied_filters": {"radius_km": 6.0 if expandido else 3.0, "expanded_once": expandido},
+                            "items": [{"place_id": "1", "distance_km": 1.234, "address": None},
+                                      {"place_id": "2", "distance_km": 2.5, "address": "SQN 1"}]},
+        "evidence_records": [ev("1", "Cafe Alfa", LINK1, 0.9, notas1 or ["Acessibilidade: wheelchair=yes."]),
+                             ev("2", "Cafe Beta", LINK2, 0.8, ["Horário de funcionamento: Mo-Su 08:00-22:00 (compatível com o pedido)."])],
     }
 
 
-def test_prepare_text_for_speech_removes_urls_and_markdown():
-    raw = (
-        "**1. Café Central** (OSM: node/123)\n"
-        "• Distância: 1.50 km\n"
-        "Verificado no OpenStreetMap (https://www.openstreetmap.org/node/123).\n"
-        "Referência OSM: https://www.openstreetmap.org/node/123"
-    )
-    spoken = prepare_text_for_speech(raw)
-    assert "**" not in spoken
-    assert "https://" not in spoken
-    assert "OSM: node/123" not in spoken
-    assert "(" not in spoken
-    assert "Referência OSM" not in spoken
-    assert "1.50 quilômetros" in spoken
-    assert "Café Central" in spoken
+BOA = f"Cafe Alfa fica a 1.23 km e e acessivel. {LINK1}\nCafe Beta, a 2.5 km, abre cedo. {LINK2}"
 
 
-def test_select_voice_for_profile_adapts_cadence():
-    voice_h, speed_h = select_voice_for_profile("dona_helena")
-    voice_c, speed_c = select_voice_for_profile("carla")
-    assert voice_h == "nova"
-    assert speed_h < 1.0
-    assert voice_c == "alloy"
-    assert speed_c > 1.0
+def test_resposta_fundamentada_passa():
+    llm = LLMFalso(texto(BOA))
+    r = CommunicationAgent(llm)(estado())
+    assert r["final_response"] == BOA and "tentativas=1" in r["note"]
+    assert "Cafe Alfa" in llm.mensagens_recebidas[0][1]["content"]  # o modelo recebe so os fatos
 
 
-def test_audio_synthesizer_openai_tts_mock(tmp_path):
-    fake_client = _FakeOpenAIClient(payload=b"FAKE_MP3_STREAM")
-    synth = AudioSynthesizer(output_dir=tmp_path, client=fake_client)
-
-    res = synth.synthesize("Olá! Café tranquilo encontrado.", request_id="../req/unsafe?1", profile="helena")
-
-    assert res.success is True
-    assert res.provider == "openai_tts"
-    assert res.fallback_used is False
-    assert res.audio_format == "mp3"
-    assert res.voice == "nova"
-    assert res.speed < 1.0
-    assert res.file_path is not None
-    out_file = Path(res.file_path)
-    assert out_file.exists()
-    assert out_file.parent == tmp_path
-    assert out_file.read_bytes() == b"FAKE_MP3_STREAM"
-    assert fake_client.speech_endpoint.calls[0]["model"] == "tts-1"
+def test_url_inventada_e_rejeitada_e_o_modelo_corrige():
+    ruim = BOA + " Veja tambem https://exemplo.com/x"
+    llm = LLMFalso(texto(ruim), texto(BOA))
+    r = CommunicationAgent(llm)(estado())
+    assert r["final_response"] == BOA and "tentativas=2" in r["note"]
+    assert "URL que nao esta" in llm.mensagens_recebidas[1][-1]["content"]
 
 
-def test_audio_synthesizer_falls_back_locally_when_openai_fails(tmp_path):
-    failing_client = _FakeOpenAIClient(fail=True)
-    synth = AudioSynthesizer(output_dir=tmp_path, client=failing_client)
-
-    res = synth.synthesize("Locais verificados na Asa Sul.", request_id="req-fallback", profile="neutro")
-
-    assert res.success is True
-    assert res.fallback_used is True
-    assert res.provider in ("gtts", "pyttsx3", "macos_say", "offline_wav")
-    assert res.file_path is not None
-    out_file = Path(res.file_path)
-    assert out_file.exists()
-    assert res.size_bytes > 0
-    if res.audio_format == "wav":
-        with wave.open(str(out_file), "rb") as wf:
-            assert wf.getnframes() > 0
+def test_distancia_inventada_e_rejeitada():
+    assert "nao existe nos dados" in verificar(BOA.replace("2.5 km", "9 km"), montar_fatos(estado()))
 
 
-def test_audio_synthesizer_disabled(tmp_path):
-    synth = AudioSynthesizer(output_dir=tmp_path)
-    res = synth.synthesize("Texto qualquer", request_id="req-off", enabled=False)
-
-    assert res.enabled is False
-    assert res.success is False
-    assert res.provider == "disabled"
-    assert res.file_path is None
+def test_lugar_ou_link_faltando_e_rejeitado():
+    assert "falta" in verificar(f"So o Cafe Alfa {LINK1}", montar_fatos(estado()))
 
 
-def test_communication_agent_generates_grounded_text_and_audio(tmp_path):
-    fake_client = _FakeOpenAIClient(payload=b"AUDIO_OK")
-    agent = CommunicationAgent(
-        audio_synthesizer=AudioSynthesizer(output_dir=tmp_path, client=fake_client),
-        enable_audio=True,
-    )
-    state = _sample_state(tmp_path, profile="dona_helena")
-
-    result = agent(state)
-
-    assert "Ernesto Cafés Especiais" in result["final_response"]
-    assert "Sephinah Casa de Chá e Cafeteria" in result["final_response"]
-    assert "com calma" in result["final_response"]
-    assert result["audio_output"]["success"] is True
-    assert result["audio_output"]["provider"] == "openai_tts"
-    assert Path(result["audio_output"]["file_path"]).exists()
+def test_aviso_de_raio_e_obrigatorio():
+    f = montar_fatos(estado(expandido=True))
+    assert [a["tipo"] for a in f["avisos"]] == ["raio"] and "6 km" in f["avisos"][0]["texto"]
+    assert "raio" in verificar(BOA, f)
+    assert verificar(BOA + " Ampliei o raio para 6 km.", f) is None
 
 
-def test_communication_agent_ignores_unapproved_evidence(tmp_path):
-    agent = CommunicationAgent(audio_output_dir=tmp_path, enable_audio=True)
-    state = _sample_state(tmp_path)
-    state["evidence_records"][0]["integrity_test"]["passed"] = False
-
-    result = agent(state)
-
-    assert "Ernesto Cafés Especiais" not in result["final_response"]
-    assert "Sephinah Casa de Chá e Cafeteria" in result["final_response"]
-    assert result["audio_output"]["success"] is True
+def test_aviso_de_horario_so_para_quem_nao_tem_horario_no_osm():
+    f = montar_fatos(estado(horario="ate 22h"))
+    assert [a["tipo"] for a in f["avisos"]] == ["horario"]
+    assert "Cafe Alfa" in f["avisos"][0]["texto"] and "Cafe Beta" not in f["avisos"][0]["texto"]
+    assert montar_fatos(estado())["avisos"] == []
 
 
-def test_communication_agent_abstains_with_audio_on_out_of_scope(tmp_path):
-    agent = CommunicationAgent(audio_output_dir=tmp_path, enable_audio=True)
-    state = {
-        "request_id": "req-oos",
-        "structured_request": _request(
-            "req-oos",
-            intent_valid=False,
-            out_of_scope=True,
-            out_of_scope_reason="Frete comercial não faz parte do Bubbles.",
-        ),
-    }
-
-    result = agent(state)
-
-    assert "fora do escopo" in result["final_response"]
-    assert "Frete comercial" in result["final_response"]
-    assert result["audio_output"]["success"] is True
-    assert Path(result["audio_output"]["file_path"]).exists()
+def test_fallback_quando_o_llm_falha_mantem_os_avisos():
+    r = CommunicationAgent(LLMFalso(LLMError("fora do ar")))(estado(expandido=True))
+    assert "Cafe Alfa" in r["final_response"] and LINK1 in r["final_response"]
+    assert "Avisos:" in r["final_response"] and "6 km" in r["final_response"]
+    assert "formatador" in r["note"] and "LLMError" in r["note"]
 
 
-def test_communication_agent_respects_state_audio_flag(tmp_path):
-    agent = CommunicationAgent(audio_output_dir=tmp_path, enable_audio=True)
-    state = _sample_state(tmp_path)
-    state["audio_enabled"] = False
-
-    result = agent(state)
-
-    assert "Ernesto Cafés Especiais" in result["final_response"]
-    assert result["audio_output"]["enabled"] is False
-    assert result["audio_output"]["provider"] == "disabled"
+def test_fallback_quando_o_modelo_reprova_sempre():
+    llm = LLMFalso(texto("sem links"), texto("sem links"))
+    r = CommunicationAgent(llm)(estado())
+    assert LINK2 in r["final_response"] and "formatador" in r["note"]
 
 
-def test_langgraph_end_to_end_with_validation_and_audio_communication(tmp_path):
-    fake_client = _FakeOpenAIClient(payload=b"E2E_AUDIO")
-    comm = CommunicationAgent(
-        audio_synthesizer=AudioSynthesizer(output_dir=tmp_path, client=fake_client),
-        enable_audio=True,
-    )
+@pytest.mark.parametrize("req", [
+    {"out_of_scope": True, "out_of_scope_reason": "frete"},
+    {"impossible_criteria": True, "impossible_criteria_reason": "Narnia"},
+    {"clarification_needed": "Prefere tranquilo?"},
+])
+def test_desvios_nao_chamam_o_llm(req):
+    llm = LLMFalso()
+    s = {"structured_request": req}
+    r = CommunicationAgent(llm)(s)
+    assert r["final_response"] and llm.chamadas == 0
 
-    def retrieval_valido(state):
-        return {
-            "search_response": SearchResponse(
-                query_id=state["request_id"],
-                status="EXPANDED_RADIUS",
-                applied_filters=AppliedFilters(radius_km=8.0, expanded_once=True, amenities=["cafe"]),
-                results_count=1,
-                items=[
-                    SearchItem(
-                        rank=1,
-                        place_id="POI-01",
-                        name="Ernesto Cafés Especiais",
-                        amenity="cafe",
-                        address="CLS 115 Bloco C, Asa Sul",
-                        distance_km=1.2,
-                        cosine_similarity=0.92,
-                        final_score=0.86,
-                        score_decomposition=ScoreDecomposition(
-                            vector_contribution=0.36,
-                            distance_contribution=0.20,
-                            reputation_contribution=0.15,
-                            compatibility_contribution=0.15,
-                            sum_check=0.86,
-                        ),
-                    )
-                ],
-            )
-        }
 
-    graph = build_graph(
-        nlu=stub_nlu(),
-        retrieval=retrieval_valido,
-        validation=validation_agent,
-        communication=comm,
-    )
+def test_sem_evidencia_aprovada_nao_chama_o_llm():
+    s = estado()
+    s["evidence_records"] = []
+    llm = LLMFalso()
+    assert "evidências suficientes" in CommunicationAgent(llm)(s)["final_response"] and llm.chamadas == 0
 
-    query_sensivel = "Sou a Dona Helena e preciso de um café tranquilo na Asa Sul"
-    final_state = run(graph, query_sensivel, "req-e2e-audio")
 
-    assert [t.agent for t in final_state["agent_trace"]] == [NLU, RETRIEVAL, VALIDATION, COMMUNICATION]
-    assert final_state["raw_query"] is None
-    assert "Dona Helena" not in final_state["agent_trace"][-1].note
-    assert "Ernesto Cafés Especiais" in final_state["final_response"]
-    assert "raio da busca foi ampliado" in final_state["final_response"]
-    assert final_state["audio_output"]["success"] is True
-    assert Path(final_state["audio_output"]["file_path"]).exists()
+def test_modo_deterministico_e_invalido():
+    from orchestrator.communication import communication_agent
+    assert criar_comunicacao("deterministic") is communication_agent
+    with pytest.raises(ValueError):
+        criar_comunicacao("xyz")
+    assert isinstance(criar_comunicacao("llm", llm=LLMFalso()), CommunicationAgent)
+
+
+def test_grafo_padrao_usa_o_communication_agent(monkeypatch):
+    from orchestrator.graph import COMMUNICATION, run
+    from orchestrator.retrieval_factory import montar_grafo
+    from orchestrator.stubs import stub_nlu, stub_retrieval
+
+    monkeypatch.setenv("COMMUNICATION_MODE", "deterministic")
+    g = montar_grafo(stub_nlu(), None, "deterministic")
+    assert COMMUNICATION in g.get_graph().nodes
+    monkeypatch.delenv("COMMUNICATION_MODE")
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setattr("orchestrator.llm_client.load_dotenv", lambda *a, **k: None, raising=False)
+    from orchestrator.communication import communication_agent
+    # sem chave e sem pedir llm: degrada para o formatador em vez de quebrar
+    import orchestrator.communication_agent as ca
+    from orchestrator.llm_client import LLMError
+
+    def sem_chave():
+        raise LLMError("sem chave")
+    monkeypatch.setattr("orchestrator.llm_client.LLMClient", lambda *a, **k: sem_chave())
+    assert ca.criar_comunicacao() is communication_agent
+    monkeypatch.setenv("COMMUNICATION_MODE", "llm")
+    with pytest.raises(LLMError):
+        ca.criar_comunicacao()

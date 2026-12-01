@@ -22,3 +22,28 @@ jobs:
 
       - name: Run Evaluation Benchmark
         run: node scripts/eval_benchmark.js
+
+  testes-python:
+    name: Testes Python do orquestrador
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # sem sentence-transformers: pesado (torch) e os testes nao carregam o modelo
+      - name: Instalar dependencias
+        run: |
+          grep -v '^sentence-transformers' orchestrator/requirements.txt > "$RUNNER_TEMP/requirements-ci.txt"
+          pip install -r "$RUNNER_TEMP/requirements-ci.txt"
+
+      # os testes de banco sao pulados com o motivo no relatorio (-rs); nenhum usa chave ou rede
+      - name: Rodar pytest
+        run: python -m pytest orchestrator/tests -q -rs
+        env:
+          LANGFUSE_TRACING_ENABLED: 'false'

@@ -1,14 +1,12 @@
 """Sintese de audio (Text-to-Speech) para o Communication_Agent do Bubbles.
 
 Cadeia de provedores com degradacao graciosa (RNF03 - acessibilidade):
-  1. OpenAI TTS (`tts-1`), quando ha chave OpenAI configurada (`TTS_API_KEY`,
-     `OPENAI_API_KEY` ou `LLM_API_KEY` compativel).
-  2. Fallback local/offline:
-     - `gTTS` (se instalado e com rede);
-     - `pyttsx3` (se instalado);
-     - `say` nativo do macOS (verificando que o arquivo gerado contem frames reais);
-     - Gerador deterministico WAV em Python puro (`offline_wav`), garantindo
-       arquivo de audio valido mesmo em ambientes headless/CI sem rede.
+  1. OpenAI TTS (`tts-1`), quando ha chave OpenAI configurada (`TTS_API_KEY` ou
+     `OPENAI_API_KEY`). Chaves de outros usos (ex.: `LLM_API_KEY`) nunca sao usadas.
+  2. Fallback local, sem enviar o texto a terceiros:
+     - `pyttsx3` (opcional, se instalado);
+     - `say` nativo do macOS (verificando que o arquivo gerado contem frames reais).
+Sem nenhuma voz disponivel, o resultado e `success=False` (`provider="unavailable"`) e a resposta segue so em texto.
 
 Nada do texto livre original do usuario (`raw_query`) e usado para nomear
 arquivos ou registrar logs (RNF02).
@@ -16,18 +14,18 @@ arquivos ou registrar logs (RNF02).
 
 from __future__ import annotations
 
-import math
 import os
 import re
 import shutil
-import struct
 import subprocess
 import tempfile
 import wave
 from pathlib import Path
-from typing import Any, Optional, Tuple
+from typing import Any, Callable, Optional, Tuple
 
 from pydantic import BaseModel, Field
+
+from .perfil import resolver_perfil
 
 DEFAULT_AUDIO_DIR = "audio_outputs"
 DEFAULT_OPENAI_TTS_MODEL = "tts-1"
@@ -36,9 +34,35 @@ DEFAULT_AUDIO_FORMAT = "mp3"
 _RE_MARKDOWN_DECORATION = re.compile(r"[*_`#]+")
 _RE_MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)]+)\)")
 _RE_PAREN_URL = re.compile(r"\(\s*https?://[^)\s]+\s*\)")
-_RE_URL = re.compile(r"https?://[^\s)\]>\"']+")
+# A URL sai junto com o rotulo que a apresenta; a pontuacao final da frase fica.
+_RE_URL = re.compile(
+    r"(?:\b(?:Link|Fonte|Refer[êe]ncia|Mapa)(?:\s+(?:(?:do|no)\s+)?(?:OSM|OpenStreetMap))?\s*:\s*)?"
+    r"https?://[^\s)\]>\"']*[^\s)\]>\"'.,;:!?]",
+    re.IGNORECASE,
+)
+_RE_EMPTY_PARENS = re.compile(r"\(\s*\)")
+# Lista bruta de tags dos formatadores deterministicos: vai ate o fim da linha.
+_RE_TAG_LIST = re.compile(r"Caracter[íi]sticas registradas no OpenStreetMap:.*", re.IGNORECASE)
+_RE_OSM_TAG = re.compile(r"\b([a-z][a-z_:]*)=(não especificado|não informado|[\w;:+-]+)")
+# So traducoes que dizem o mesmo que a tag; as demais ficam fora da fala (e seguem no texto).
+_TAGS_FALADAS = {
+    ("wheelchair", "yes"): "acessível para cadeira de rodas",
+    ("wheelchair", "limited"): "acesso limitado para cadeira de rodas",
+    ("wheelchair", "no"): "sem acesso para cadeira de rodas",
+    ("wheelchair", "não especificado"): "acesso para cadeira de rodas não especificado",
+    ("outdoor_seating", "yes"): "com assentos ao ar livre",
+    ("outdoor_seating", "no"): "sem assentos ao ar livre",
+}
+_DIAS_OSM = {
+    "Mo": "segunda", "Tu": "terça", "We": "quarta", "Th": "quinta",
+    "Fr": "sexta", "Sa": "sábado", "Su": "domingo", "PH": "feriados",
+}
+_DIA = "(?:" + "|".join(_DIAS_OSM) + ")"
+# Abreviacoes so contam como dias quando vem antes de um horario ou de "off" ("Tu" tambem e portugues).
+_RE_DIAS = re.compile(rf"\b{_DIA}(?:\s*[-,]\s*{_DIA})*(?=\s+(?:\d|off\b))")
+_RE_OFF = re.compile(rf"({'|'.join(_DIAS_OSM.values())})\s+off\b")
+_RE_EMPTY_LABEL_LINE = re.compile(r"^(?:Destaques|Por que foi recomendado|Fonte(?: OSM)?|Link(?: OSM)?)\s*:\s*\.?$", re.IGNORECASE)
 _RE_OSM_PARENS = re.compile(r"\(\s*OSM:\s*[^)]+\)", re.IGNORECASE)
-_RE_EMPTY_REF_LINE = re.compile(r"^\s*Refer[êe]ncia\s+OSM:\s*$", re.IGNORECASE)
 _RE_MULTI_NEWLINE = re.compile(r"\n{2,}")
 _RE_WHITESPACE = re.compile(r"[ \t]{2,}")
 _RE_KM = re.compile(r"(\d+(?:[.,]\d+)?)\s*km\b", re.IGNORECASE)
@@ -67,11 +91,17 @@ def _sanitize_request_id(request_id: str) -> str:
     return cleaned[:64] or "req"
 
 
+def _dias_por_extenso(trecho: re.Match) -> str:
+    texto = re.sub(r"\s*-\s*", " a ", trecho.group(0))
+    texto = re.sub(r"\s*,\s*", " e ", texto)
+    return re.sub(_DIA, lambda dia: _DIAS_OSM[dia.group(0)], texto)
+
+
 def prepare_text_for_speech(text: str) -> str:
     """Converte a resposta textual em texto limpo para leitura em voz alta.
 
-    Preserva 100% dos fatos (nomes, distancias e avisos) sem adicionar dados
-    novos (RNF01), removendo marcacoes visuais e URLs longas.
+    Preserva nomes, distancias e avisos sem adicionar dados novos (RNF01). Saem da fala o que so faz sentido
+    escrito: marcacoes, URLs com seus rotulos, a lista bruta de tags e tags do OSM sem traducao segura.
     """
     if not text:
         return ""
@@ -80,6 +110,12 @@ def prepare_text_for_speech(text: str) -> str:
     spoken = _RE_OSM_PARENS.sub("", spoken)
     spoken = _RE_PAREN_URL.sub("", spoken)
     spoken = _RE_URL.sub("", spoken)
+    spoken = _RE_TAG_LIST.sub("", spoken)
+    # Antes de limpar o Markdown, que apagaria o "_" de nomes como outdoor_seating.
+    spoken = _RE_OSM_TAG.sub(lambda tag: _TAGS_FALADAS.get((tag.group(1), tag.group(2)), ""), spoken)
+    spoken = _RE_DIAS.sub(_dias_por_extenso, spoken)
+    spoken = _RE_OFF.sub(r"\1 fechado", spoken)
+    spoken = _RE_EMPTY_PARENS.sub("", spoken)
     spoken = _RE_MARKDOWN_DECORATION.sub("", spoken)
     spoken = _RE_KM.sub(r"\1 quilômetros", spoken)
 
@@ -87,7 +123,7 @@ def prepare_text_for_speech(text: str) -> str:
     lines = []
     for raw_line in spoken.splitlines():
         line = raw_line.strip()
-        if not line or _RE_EMPTY_REF_LINE.match(line):
+        if not line or _RE_EMPTY_LABEL_LINE.match(line):
             continue
         line = re.sub(r"^[•\-–—]\s*", "", line)
         line = re.sub(r"\s*\|\s*", ". ", line)
@@ -100,6 +136,7 @@ def prepare_text_for_speech(text: str) -> str:
     joined = _RE_MULTI_NEWLINE.sub(" ", joined)
     joined = _RE_WHITESPACE.sub(" ", joined)
     joined = re.sub(r"\s+([.,!?;:])", r"\1", joined)
+    joined = re.sub(r"(?<!\.)\.(?:\s*\.)(?!\.)", ".", joined)  # ponto que sobrou ao remover um link
     return joined.strip()
 
 
@@ -122,20 +159,11 @@ def select_voice_for_profile(profile: str, provider: str = "openai_tts") -> Tupl
 
 
 def _resolve_openai_tts_key(explicit_key: Optional[str] = None) -> Optional[str]:
-    """Retorna uma chave OpenAI valida para TTS, ignorando chaves de outros provedores."""
-    candidates = [
-        explicit_key,
-        os.getenv("TTS_API_KEY"),
-        os.getenv("OPENAI_API_KEY"),
-    ]
-    llm_key = os.getenv("LLM_API_KEY")
-    # LLM_API_KEY pode ser Groq (gsk_...) ou DeepSeek quando LLM_BASE_URL estiver definido
-    if llm_key and not llm_key.strip().startswith("gsk_") and not os.getenv("DEEPSEEK_API_KEY"):
-        base_url = (os.getenv("LLM_BASE_URL") or "").lower()
-        if not base_url or "openai.com" in base_url:
-            candidates.append(llm_key)
+    """Chave para o TTS da OpenAI: a passada no codigo, `TTS_API_KEY` ou `OPENAI_API_KEY`.
 
-    for raw in candidates:
+    Nao tenta adivinhar o dono de outras chaves: enviar a de outro provedor a OpenAI a exporia.
+    """
+    for raw in (explicit_key, os.getenv("TTS_API_KEY"), os.getenv("OPENAI_API_KEY")):
         key = (raw or "").strip()
         if key and "sua_chave" not in key and "sk-..." not in key:
             return key
@@ -148,29 +176,6 @@ def _wav_has_audio_frames(path: Path) -> bool:
             return wf.getnframes() > 0 and wf.getframerate() > 0
     except Exception:
         return False
-
-
-def _generate_offline_wav(target_path: Path, spoken_text: str) -> None:
-    """Gera arquivo WAV PCM valido (sinal acustico suave) sem dependencias externas."""
-    sample_rate = 22050
-    # Duracao proporcional curta (entre 0.6s e 1.8s) para sinalizar retorno em audio
-    duration_sec = min(1.8, max(0.6, len(spoken_text) / 250.0))
-    total_frames = int(sample_rate * duration_sec)
-    amplitude = 6000
-    freq_hz = 440.0
-
-    with wave.open(str(target_path), "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sample_rate)
-        frames = bytearray()
-        for i in range(total_frames):
-            t = i / sample_rate
-            # Envelope suave de fade-in/fade-out para evitar cliques
-            env = min(1.0, i / (sample_rate * 0.05), (total_frames - i) / (sample_rate * 0.08))
-            sample = int(amplitude * env * math.sin(2.0 * math.pi * freq_hz * t))
-            frames.extend(struct.pack("<h", sample))
-        wf.writeframes(bytes(frames))
 
 
 class AudioSynthesizer:
@@ -246,36 +251,6 @@ class AudioSynthesizer:
             text_spoken=spoken_text,
             fallback_used=False,
         )
-
-    def _synthesize_gtts(self, spoken_text: str, base_path: Path) -> Optional[AudioSynthesisResult]:
-        try:
-            from gtts import gTTS  # noqa: PLC0415
-        except ImportError:
-            return None
-
-        target = base_path.with_suffix(".mp3")
-        try:
-            tts = gTTS(text=spoken_text, lang="pt", tld="com.br")
-            tts.save(str(target))
-            size = target.stat().st_size if target.exists() else 0
-            if size > 0:
-                return AudioSynthesisResult(
-                    enabled=True,
-                    success=True,
-                    provider="gtts",
-                    file_path=str(target),
-                    audio_format="mp3",
-                    voice="pt-br",
-                    model="gtts",
-                    speed=1.0,
-                    size_bytes=size,
-                    text_spoken=spoken_text,
-                    fallback_used=True,
-                )
-        except Exception:
-            if target.exists():
-                target.unlink(missing_ok=True)
-        return None
 
     def _synthesize_pyttsx3(self, spoken_text: str, base_path: Path, rate_wpm: float) -> Optional[AudioSynthesisResult]:
         try:
@@ -408,6 +383,7 @@ class AudioSynthesizer:
                 return self._synthesize_openai(spoken_text, openai_target, voice_openai, speed_openai)
             except Exception as exc:
                 openai_error = f"{type(exc).__name__}: {exc}"
+                openai_target.unlink(missing_ok=True)  # nao deixa arquivo parcial ou vazio
 
         if not self.enable_local_fallback:
             return AudioSynthesisResult(
@@ -421,7 +397,6 @@ class AudioSynthesizer:
         say_voice, say_rate = select_voice_for_profile(profile, provider="macos_say")
 
         for attempt in (
-            lambda: self._synthesize_gtts(spoken_text, base_path),
             lambda: self._synthesize_pyttsx3(spoken_text, base_path, say_rate),
             lambda: self._synthesize_macos_say(spoken_text, base_path, say_voice, say_rate),
         ):
@@ -431,29 +406,58 @@ class AudioSynthesizer:
                     res.error = f"Fallback acionado apos falha OpenAI TTS ({openai_error})"
                 return res
 
-        # Ultimo recurso offline deterministico (WAV PCM valido sem dependencias)
-        wav_target = base_path.with_suffix(".wav")
+        # Sem voz disponivel: falha explicita. Um som sem fala nao conta como audio (RNF03).
+        return AudioSynthesisResult(
+            enabled=True,
+            success=False,
+            provider="unavailable",
+            text_spoken=spoken_text,
+            error="; ".join(x for x in ("Nenhuma voz disponivel para sintese de audio", openai_error) if x),
+        )
+
+
+def audio_habilitado_por_ambiente() -> bool:
+    """`COMMUNICATION_AUDIO_ENABLED` (padrao: ligado)."""
+    flag = (os.getenv("COMMUNICATION_AUDIO_ENABLED") or "true").strip().lower()
+    return flag not in ("0", "false", "no", "off")
+
+
+def com_audio(
+    agente: Callable[[Any], dict],
+    sintetizador: Optional[AudioSynthesizer] = None,
+    habilitado: Optional[bool] = None,
+) -> Callable[[Any], dict]:
+    """Envolve um agente de comunicacao: fala o `final_response` pronto e acrescenta `audio_output`.
+
+    O texto do agente nunca e alterado. Falha de audio nao levanta excecao, porque o grafo trocaria
+    uma resposta boa pela mensagem fixa de falha. `state["audio_enabled"]`, quando presente, vale
+    mais que `habilitado` (ou a variavel de ambiente).
+    """
+    if habilitado is None:
+        habilitado = audio_habilitado_por_ambiente()
+
+    def comunicacao_com_audio(state: Any) -> dict:
+        saida = dict(agente(state))
+        texto = saida.get("final_response")
+        if not texto:
+            return saida
+        pedido = state.get("audio_enabled")
+        falar = habilitado if pedido is None else bool(pedido)
         try:
-            _generate_offline_wav(wav_target, spoken_text)
-            return AudioSynthesisResult(
-                enabled=True,
-                success=True,
-                provider="offline_wav",
-                file_path=str(wav_target),
-                audio_format="wav",
-                voice="sintese_local",
-                model="pcm_wav_fallback",
-                speed=1.0,
-                size_bytes=wav_target.stat().st_size,
-                text_spoken=spoken_text,
-                fallback_used=True,
-                error=openai_error,
+            # Criado na hora do uso, quando o .env ja foi carregado.
+            sintese = (sintetizador or AudioSynthesizer()).synthesize(
+                text=str(texto),
+                request_id=str(state.get("request_id") or "req"),
+                profile=resolver_perfil(state),
+                enabled=falar,
             )
-        except Exception as exc:
-            return AudioSynthesisResult(
-                enabled=True,
-                success=False,
-                provider="error",
-                text_spoken=spoken_text,
-                error=f"Falha total na sintese de audio: {type(exc).__name__}",
+        except Exception as exc:  # so o tipo: a mensagem pode conter texto do usuario (RNF02)
+            sintese = AudioSynthesisResult(
+                enabled=True, success=False, provider="error",
+                error=f"Falha na sintese de audio: {type(exc).__name__}",
             )
+        saida["audio_output"] = sintese.model_dump()
+        saida["note"] = "; ".join(x for x in (saida.get("note"), f"audio={sintese.provider}") if x)
+        return saida
+
+    return comunicacao_com_audio
