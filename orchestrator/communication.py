@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import ssl
 import struct
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -15,6 +16,7 @@ import imageio_ffmpeg
 import whisper
 
 _WHISPER_MODEL = None
+_WHISPER_MODEL_NAME = None
 
 
 def _ensure_ffmpeg_in_path() -> None:
@@ -103,10 +105,11 @@ def _build_justification(evidence, profile):
     return " ".join(parts)
 
 
-def _get_whisper_model(model_name: str = "base"):
+def _get_whisper_model(model_name: str | None = None):
     """Carrega e armazena em cache o modelo Whisper com suporte a controle SSL."""
-    global _WHISPER_MODEL
-    if _WHISPER_MODEL is not None:
+    global _WHISPER_MODEL, _WHISPER_MODEL_NAME
+    selected_model = (model_name or os.getenv("WHISPER_MODEL", "small")).strip() or "small"
+    if _WHISPER_MODEL is not None and _WHISPER_MODEL_NAME == selected_model:
         return _WHISPER_MODEL
 
     verify_ssl = os.getenv("WHISPER_VERIFY_SSL", "true").strip().lower()
@@ -127,18 +130,68 @@ def _get_whisper_model(model_name: str = "base"):
 
         urllib.request.urlopen = urlopen_sem_verificacao
         try:
-            _WHISPER_MODEL = whisper.load_model(model_name)
+            _WHISPER_MODEL = whisper.load_model(selected_model)
         finally:
             urllib.request.urlopen = urlopen_original
     elif verify_ssl in {"1", "true", "yes", "sim", "on"}:
-        _WHISPER_MODEL = whisper.load_model(model_name)
+        _WHISPER_MODEL = whisper.load_model(selected_model)
     else:
         raise ValueError("WHISPER_VERIFY_SSL deve ser true ou false")
 
+    _WHISPER_MODEL_NAME = selected_model
     return _WHISPER_MODEL
 
 
-def transcribe_audio(audio_path: str, model_name: str = "base") -> str:
+def _extract_valid_transcription(result: dict) -> str:
+    """Extrai o texto transcrito descartando alucinações repetitivas (compression_ratio > 2.4)."""
+    segments = result.get("segments")
+    if isinstance(segments, list) and segments:
+        valid_texts = [
+            str(seg.get("text", "")).strip()
+            for seg in segments
+            if float(seg.get("compression_ratio", 0.0) or 0.0) <= 2.4
+            and str(seg.get("text", "")).strip()
+        ]
+        return " ".join(valid_texts).strip()
+    return str(result.get("text", "")).strip()
+
+
+def _preprocess_audio(path: Path) -> tuple[str, bool]:
+    """Aplica filtro de ruído e normalização via ffmpeg; retorna (caminho, eh_temporario)."""
+    ffmpeg_cmd = shutil.which("ffmpeg")
+    if not ffmpeg_cmd:
+        return str(path), False
+
+    fd, temp_wav = tempfile.mkstemp(suffix=".wav", prefix="bubbles-clean-")
+    os.close(fd)
+    try:
+        subprocess.run(
+            [
+                ffmpeg_cmd,
+                "-y",
+                "-i",
+                str(path),
+                "-af",
+                "highpass=f=80,lowpass=f=7600,afftdn,loudnorm=I=-16:TP=-1.5:LRA=11",
+                "-ar",
+                "16000",
+                "-ac",
+                "1",
+                temp_wav,
+            ],
+            check=True,
+            capture_output=True,
+        )
+        return temp_wav, True
+    except (OSError, subprocess.SubprocessError):
+        try:
+            os.unlink(temp_wav)
+        except OSError:
+            pass
+        return str(path), False
+
+
+def transcribe_audio(audio_path: str, model_name: str | None = None) -> str:
     """
     Transcreve áudio em português usando Whisper local.
     """
@@ -156,31 +209,41 @@ def transcribe_audio(audio_path: str, model_name: str = "base") -> str:
     _ensure_ffmpeg_in_path()
     model = _get_whisper_model(model_name)
 
-    result = model.transcribe(
-        str(path),
-        language="pt",
-        fp16=False,
-    )
+    decode_kwargs = {
+        "language": "pt",
+        "fp16": False,
+        "temperature": 0.0,
+        "beam_size": 5,
+        "condition_on_previous_text": False,
+    }
 
-    transcription = result.get("text", "").strip()
+    target_path, is_temp = _preprocess_audio(path)
+    try:
+        result = model.transcribe(target_path, **decode_kwargs)
+        transcription = _extract_valid_transcription(result)
 
-    if not transcription:
-        try:
-            audio = whisper.audio.load_audio(str(path))
-        except RuntimeError:
-            audio = None
+        if not transcription:
+            try:
+                audio = whisper.audio.load_audio(target_path)
+            except RuntimeError:
+                audio = None
 
-        if audio is not None and audio.size > 0 and float(abs(audio).max()) > 1e-4:
-            # Áudios curtos, com ruído ou TTS podem exceder os limites padrão
-            # (no_speech_threshold=0.6 / logprob_threshold=-1.0) mesmo contendo fala.
-            result = model.transcribe(
-                str(path),
-                language="pt",
-                fp16=False,
-                no_speech_threshold=0.75,
-                logprob_threshold=-1.5,
-            )
-            transcription = result.get("text", "").strip()
+            if audio is not None and audio.size > 0 and float(abs(audio).max()) > 1e-4:
+                # Áudios curtos, com ruído ou TTS podem exceder os limites padrão
+                # (no_speech_threshold=0.6 / logprob_threshold=-1.0) mesmo contendo fala.
+                result = model.transcribe(
+                    target_path,
+                    **decode_kwargs,
+                    no_speech_threshold=0.75,
+                    logprob_threshold=-1.5,
+                )
+                transcription = _extract_valid_transcription(result)
+    finally:
+        if is_temp:
+            try:
+                os.unlink(target_path)
+            except OSError:
+                pass
 
     if not transcription:
         raise ValueError("Não foi possível reconhecer a fala.")
@@ -406,7 +469,7 @@ class CommunicationAgent:
     def __init__(self, generate_audio: bool = True):
         self.generate_audio_enabled = generate_audio
 
-    def transcribe(self, audio_path: str, model_name: str = "base") -> str:
+    def transcribe(self, audio_path: str, model_name: str | None = None) -> str:
         """Transcreve áudio de entrada."""
         return transcribe_audio(audio_path, model_name=model_name)
 

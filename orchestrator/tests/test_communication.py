@@ -157,7 +157,29 @@ def test_transcribe_audio_success(tmp_path):
     with patch("orchestrator.communication._get_whisper_model", return_value=mock_model):
         texto = transcribe_audio(str(audio_file))
         assert texto == "Quero um café calmo na Asa Sul"
-        mock_model.transcribe.assert_called_once_with(str(audio_file), language="pt", fp16=False)
+        mock_model.transcribe.assert_called_once_with(
+            str(audio_file),
+            language="pt",
+            fp16=False,
+            temperature=0.0,
+            beam_size=5,
+            condition_on_previous_text=False,
+        )
+
+
+def test_transcribe_audio_rejects_repetitive_hallucination(tmp_path):
+    audio_file = tmp_path / "tom.wav"
+    audio_file.write_bytes(b"RIFF....WAVE")
+
+    mock_model = MagicMock()
+    mock_model.transcribe.return_value = {
+        "text": "um, dois, um, dois, um, dois",
+        "segments": [{"text": "um, dois, um, dois, um, dois", "compression_ratio": 8.5}],
+    }
+
+    with patch("orchestrator.communication._get_whisper_model", return_value=mock_model):
+        with pytest.raises(ValueError, match="Não foi possível reconhecer a fala"):
+            transcribe_audio(str(audio_file))
 
 
 def test_transcribe_audio_no_speech_detected(tmp_path):
