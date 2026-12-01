@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Bubbles",
+    "slug": "bubbles-mobile",
+    "scheme": "bubbles",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2d2a28"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.bubbles.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "O Bubbles usa sua localização aproximada para sugerir locais públicos verificados no DF e validar a proximidade no Check-in Final."
+      }
+    },
+    "android": {
+      "package": "br.com.bubbles.mobile",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permitir que o Bubbles acesse sua localização para sugerir locais públicos verificados no DF e validar o Check-in Final."
+        }
+      ],
+      "expo-notifications"
+    ]
+  }
+}
