@@ -70,7 +70,10 @@ services:
       retries: 10
 
   airflow-init:
-    image: apache/airflow:2.10.2-python3.11
+    image: bubbles-airflow:2.10.2
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
     container_name: bubbles_airflow_init
     depends_on:
       db-migrate:
@@ -99,7 +102,10 @@ services:
           --email admin@bubbles.df.br || true
 
   airflow-scheduler:
-    image: apache/airflow:2.10.2-python3.11
+    image: bubbles-airflow:2.10.2
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
     container_name: bubbles_airflow_scheduler
     restart: unless-stopped
     depends_on:
@@ -123,7 +129,10 @@ services:
     command: scheduler
 
   airflow-webserver:
-    image: apache/airflow:2.10.2-python3.11
+    image: bubbles-airflow:2.10.2
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
     container_name: bubbles_airflow_webserver
     restart: unless-stopped
     depends_on:

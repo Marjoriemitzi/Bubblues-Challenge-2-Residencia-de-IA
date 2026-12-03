@@ -13,7 +13,8 @@ from typing import Any, Callable, Dict, Optional
 import psycopg
 from psycopg.rows import dict_row
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+_DEFAULT_ROOT = Path("/opt/bubbles") if Path("/opt/bubbles/data-pipeline").is_dir() else Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(os.getenv("BUBBLES_REPO_ROOT", str(_DEFAULT_ROOT)))
 DATA_PIPELINE_DIR = REPO_ROOT / "data-pipeline"
 
 logger = logging.getLogger("bubbles.airflow.pipeline_dados")
