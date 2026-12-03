@@ -1,6 +1,8 @@
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.postgres
     container_name: bubbles_postgres
     restart: unless-stopped
     environment:

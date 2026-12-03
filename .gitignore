@@ -10,3 +10,4 @@ __pycache__/
 # Áudios gerados em runtime
 audio_outputs/.DS_Store
 *.zip
+.DS_Store
