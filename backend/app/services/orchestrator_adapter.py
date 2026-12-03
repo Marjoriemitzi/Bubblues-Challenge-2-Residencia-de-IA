@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Sequence
@@ -20,7 +19,7 @@ from ..schemas.member import MemberProfileSchema
 
 ensure_repo_paths()
 
-from encontro import _gerar_pauta_quebra_gelo, recomendar_zero_turn  # noqa: E402
+import encontro as _encontro_mod  # noqa: E402
 from orchestrator.contracts import (  # noqa: E402
     AccessibilityRequirements,
     EvidenceRecord,
@@ -81,14 +80,60 @@ _REGION_CANDIDATES = (
 )
 
 
+def _gerar_pauta(interesses: List[str]) -> tuple[str, str, str]:
+    fn = getattr(_encontro_mod, "_gerar_pauta_quebra_gelo", None)
+    if callable(fn):
+        topics = list(fn(interesses))
+        if len(topics) >= 3:
+            return (topics[0], topics[1], topics[2])
+    base = [i for i in interesses if i] or ["convivência", "Brasília", "cultura"]
+    return (
+        f"O que vocês mais gostam de fazer no tempo livre sobre {base[0]}?",
+        f"Qual lugar em Brasília combina melhor com {base[min(1, len(base) - 1)]}?",
+        "Qual foi uma boa descoberta recente na cidade que vale compartilhar?",
+    )
+
+
+def _recomendar_zero_turn(perfil_base: Dict[str, Any], catalog: List[Dict[str, Any]], k: int = 3) -> List[Dict[str, Any]]:
+    fn = getattr(_encontro_mod, "recomendar_zero_turn", None)
+    if callable(fn):
+        return list(fn(perfil_base, catalog, k=k))
+    wheelchair_req = bool(perfil_base.get("wheelchair_required") or perfil_base.get("acessibilidade_fisica"))
+    noise_tol = str(perfil_base.get("tolerancia_sensorial") or "indiferente").lower()
+    filtered = []
+    for item in catalog:
+        tags = item.get("tags") or {}
+        if wheelchair_req and str(tags.get("wheelchair", "")).lower() == "no":
+            continue
+        noise = str(tags.get("noise_level") or "").lower()
+        if noise_tol == "baixo" and noise == "alto":
+            continue
+        filtered.append(item)
+    picked: List[Dict[str, Any]] = []
+    seen_cats = set()
+    for item in filtered:
+        cat = str(item.get("categoria") or "outro")
+        if cat not in seen_cats:
+            picked.append(item)
+            seen_cats.add(cat)
+        if len(picked) == k:
+            break
+    if len(picked) < k:
+        for item in filtered:
+            if item not in picked:
+                picked.append(item)
+            if len(picked) == k:
+                break
+    return picked
+
+
 def _stricter_noise(a: str, b: str) -> str:
     order = {"baixo": 0, "moderado": 1, "indiferente": 2}
     return a if order.get(a, 2) <= order.get(b, 2) else b
 
 
 def _next_meeting_slot(when_label: str) -> tuple[str, str, str, str, str]:
-    """Gera data/hora amigável para exibição nos cards do frontend."""
-    now = datetime.now(timezone.utc) - timedelta(hours=3)  # Horário de Brasília (UTC-3)
+    now = datetime.now(timezone.utc) - timedelta(hours=3)
     target = now + timedelta(days=1)
     low = (when_label or "").lower()
     if "sábado" in low or "sabado" in low:
@@ -131,7 +176,6 @@ def _deterministic_nlu_fallback(
     profile: MemberProfileSchema,
     request_id: str,
 ) -> StructuredRequest:
-    """Extrator determinístico (sem LLM) usado quando DEEPSEEK_API_KEY não está configurada."""
     text = (raw_text or "").strip()
     low = text.lower()
 
@@ -171,7 +215,6 @@ def _deterministic_nlu_fallback(
             search_vector_focus=[],
         )
 
-    # Categorias
     amenities: List[str] = []
     if any(w in low for w in ("café", "cafe", "chá", "cha", "padaria")):
         amenities.append("cafe")
@@ -190,10 +233,8 @@ def _deterministic_nlu_fallback(
     if not amenities:
         amenities = ["cafe", "park"]
 
-    # Região
     region = next((r for r in _REGION_CANDIDATES if r.lower() in low), profile.region)
 
-    # Turno
     preferred_slot = None
     if any(w in low for w in ("manhã", "manha", "matinal")):
         preferred_slot = "manha"
@@ -202,7 +243,6 @@ def _deterministic_nlu_fallback(
     elif any(w in low for w in ("noite", "22h", "jantar")):
         preferred_slot = "noite"
 
-    # Acessibilidade e ruído (herda Hard Filters do Perfil Base - ADR-0002)
     wheelchair_req = profile.wheelchair_required or any(
         w in low for w in ("cadeirante", "cadeira de rodas", "sem escadas", "rampa", "acessível", "acessivel", "pcd")
     )
@@ -246,7 +286,6 @@ def structured_request_to_intent(
     req: StructuredRequest,
     profile: MemberProfileSchema,
 ) -> InterpretedIntentSchema:
-    """Converte Contrato 2 (StructuredRequest) para o InterpretedIntent do frontend."""
     if not req.intent_valid:
         status_val = "OUT_OF_SCOPE" if req.out_of_scope else "NO_RESULTS"
         reason = req.out_of_scope_reason or req.impossible_criteria_reason or "Pedido fora do escopo."
@@ -278,7 +317,6 @@ def intent_to_structured_request(
     intent: InterpretedIntentSchema,
     request_id: str,
 ) -> StructuredRequest:
-    """Converte o InterpretedIntent (revisado pelo usuário na tela Confirm) para Contrato 2."""
     region_clean = intent.region.split("·")[0].strip() if intent.region else None
     low_when = (intent.when or "").lower()
     slot = None
@@ -323,7 +361,6 @@ def search_item_to_verified_venue(
     region_fallback: str,
     interests: Sequence[str] = (),
 ) -> VerifiedVenueSchema:
-    """Converte SearchItem (Contrato 3) + EvidenceRecord (Contrato 4) em VerifiedVenue."""
     tags = item.osm_tags or {}
     amenity = item.amenity or "cafe"
     kind = _KIND_LABELS.get(amenity, amenity.replace("_", " ").title())
@@ -367,8 +404,7 @@ def search_item_to_verified_venue(
         else f"Local público verificado no OpenStreetMap, compatível com {vibe} a {item.distance_km:.1f} km."
     )
 
-    topics = _gerar_pauta_quebra_gelo(list(interests) or [kind, vibe])
-    icebreakers = (topics[0], topics[1], topics[2])
+    icebreakers = _gerar_pauta(list(interests) or [kind, vibe])
 
     idx = min(rank_index, 2)
     return VerifiedVenueSchema(
@@ -436,7 +472,6 @@ class DiscoveryService:
         profile: MemberProfileSchema,
         request_id: Optional[str] = None,
     ) -> InterpretedIntentSchema:
-        """Executa NLUAgent (LLM) se configurado, ou fallback determinístico; descarta raw_text (RNF02)."""
         req_id = request_id or f"nlu-{uuid.uuid4().hex[:10]}"
         settings = get_settings()
         structured: Optional[StructuredRequest] = None
@@ -465,7 +500,6 @@ class DiscoveryService:
         coordinates: Optional[CoordinatesSchema] = None,
         request_id: Optional[str] = None,
     ) -> List[VerifiedVenueSchema]:
-        """Executa o grafo LangGraph (Retrieval + Gate de Auditoria) e devolve VerifiedVenues."""
         if intent.status != "VALID":
             return []
 
@@ -473,7 +507,6 @@ class DiscoveryService:
         structured_req = intent_to_structured_request(intent, req_id)
         settings = get_settings()
 
-        # Quando há paginação, pedimos mais candidatos e fatiamos a janela [offset*3 : (offset+1)*3]
         k_fetch = min(10, (page_offset + 1) * 3)
         mode = settings.retrieval_mode if settings.has_deepseek_key else "deterministic"
 
@@ -564,7 +597,6 @@ class DiscoveryService:
         profile: MemberProfileSchema,
         coordinates: Optional[CoordinatesSchema] = None,
     ) -> List[VerifiedVenueSchema]:
-        """Retorna 3 Locais Verificados de categorias distintas a partir do Perfil Base (ADR-0003)."""
         catalog = self._load_zero_turn_catalog(profile, coordinates)
         perfil_base = {
             "acessibilidade_fisica": profile.wheelchair_required,
@@ -572,7 +604,7 @@ class DiscoveryService:
             "tolerancia_sensorial": profile.noise_tolerance,
             "interesses": list(profile.interests),
         }
-        selected = recomendar_zero_turn(perfil_base, catalog, k=3)
+        selected = _recomendar_zero_turn(perfil_base, catalog, k=3)
         venues: List[VerifiedVenueSchema] = []
         for idx, loc in enumerate(selected):
             dist_km = float(loc.get("distancia_m", 0.0)) / 1000.0

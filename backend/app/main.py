@@ -17,6 +17,7 @@ from .config import ensure_repo_paths, get_settings
 from .db import check_database_health, close_pool, init_pool
 from .routers import auth as auth_router
 from .routers import discovery as discovery_router
+from .routers import meetings as meetings_router
 from .routers import profile as profile_router
 
 ensure_repo_paths()
@@ -119,6 +120,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router.router)
     app.include_router(profile_router.router)
     app.include_router(discovery_router.router)
+    app.include_router(meetings_router.router)
 
     @app.get("/", tags=["Sistema"])
     def root() -> Dict[str, Any]:
