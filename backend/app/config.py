@@ -1,0 +1,112 @@
+"""Configuração centralizada do backend Bubbles via variáveis de ambiente."""
+
+from __future__ import annotations
+
+import sys
+from functools import lru_cache
+from pathlib import Path
+from typing import List
+
+from dotenv import load_dotenv
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = BACKEND_DIR.parent
+DATA_PIPELINE_DIR = REPO_ROOT / "data-pipeline"
+ORCHESTRATOR_DIR = REPO_ROOT / "orchestrator"
+
+
+def ensure_repo_paths() -> None:
+    """Garante que a raiz do repositório e data-pipeline estejam no sys.path."""
+    for path in (REPO_ROOT, DATA_PIPELINE_DIR):
+        path_str = str(path)
+        if path.exists() and path_str not in sys.path:
+            sys.path.insert(0, path_str)
+
+
+def load_project_envs() -> None:
+    """Carrega .env da raiz (prioritário) e data-pipeline/.env sem sobrescrever variáveis do SO."""
+    for env_file in (REPO_ROOT / ".env", DATA_PIPELINE_DIR / ".env"):
+        if env_file.is_file():
+            load_dotenv(env_file, override=False)
+
+
+ensure_repo_paths()
+load_project_envs()
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=str(REPO_ROOT / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # Aplicação
+    app_name: str = "Bubbles API"
+    app_version: str = "1.0.0"
+    app_env: str = Field(default="development", alias="APP_ENV")
+    app_debug: bool = Field(default=True, alias="APP_DEBUG")
+    api_host: str = Field(default="0.0.0.0", alias="API_HOST")
+    api_port: int = Field(default=8000, alias="API_PORT")
+    cors_origins_raw: str = Field(
+        default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:8081,http://localhost:19006",
+        alias="CORS_ORIGINS",
+    )
+
+    # JWT / Segurança
+    jwt_secret_key: str = Field(
+        default="bubbles-dev-secret-change-in-production",
+        alias="JWT_SECRET_KEY",
+    )
+    jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
+    jwt_expire_minutes: int = Field(default=10080, alias="JWT_EXPIRE_MINUTES")
+
+    # PostgreSQL (PostGIS + pgvector)
+    db_host: str = Field(default="localhost", alias="DB_HOST")
+    db_port: int = Field(default=5432, alias="DB_PORT")
+    db_name: str = Field(default="pipeline_brasilia", alias="DB_NAME")
+    db_user: str = Field(default="postgres", alias="DB_USER")
+    db_password: str = Field(default="", alias="DB_PASSWORD")
+    db_pool_min_size: int = Field(default=1, alias="DB_POOL_MIN_SIZE")
+    db_pool_max_size: int = Field(default=10, alias="DB_POOL_MAX_SIZE")
+
+    # Orquestrador / IA
+    retrieval_mode: str = Field(default="llm", alias="RETRIEVAL_MODE")
+    communication_mode: str = Field(default="llm", alias="COMMUNICATION_MODE")
+    communication_audio_enabled: bool = Field(default=False, alias="COMMUNICATION_AUDIO_ENABLED")
+    warmup_embeddings_on_start: bool = Field(default=False, alias="WARMUP_EMBEDDINGS_ON_START")
+    deepseek_api_key: str = Field(default="", alias="DEEPSEEK_API_KEY")
+    deepseek_model: str = Field(default="deepseek-flash", alias="DEEPSEEK_MODEL")
+
+    # Notificações Push (Expo)
+    expo_push_api_url: str = Field(
+        default="https://exp.host/--/api/v2/push/send",
+        alias="EXPO_PUSH_API_URL",
+    )
+
+    @property
+    def cors_origins(self) -> List[str]:
+        origins = [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]
+        return origins or ["*"]
+
+    @property
+    def has_deepseek_key(self) -> bool:
+        key = self.deepseek_api_key.strip()
+        return bool(key and "sua_chave" not in key.lower())
+
+    @property
+    def database_dsn(self) -> str:
+        return (
+            f"host={self.db_host} "
+            f"port={self.db_port} "
+            f"dbname={self.db_name} "
+            f"user={self.db_user} "
+            f"password={self.db_password}"
+        )
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
