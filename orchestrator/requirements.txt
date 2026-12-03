@@ -10,3 +10,6 @@ openai
 # Embedding da consulta (gerar_embeddings.py); baixa o modelo na primeira execucao.
 sentence-transformers
 pytest
+openai-whisper
+imageio-ffmpeg
+
