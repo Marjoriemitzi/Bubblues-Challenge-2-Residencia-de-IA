@@ -15,6 +15,8 @@ from fastapi.responses import JSONResponse
 
 from .config import ensure_repo_paths, get_settings
 from .db import check_database_health, close_pool, init_pool
+from .routers import auth as auth_router
+from .routers import profile as profile_router
 
 ensure_repo_paths()
 
@@ -33,7 +35,10 @@ async def lifespan(_app: FastAPI):
     try:
         init_pool()
     except Exception as exc:
-        logger.warning("Pool PostgreSQL indisponível no boot (%s); reconexão será tentada por requisição.", type(exc).__name__)
+        logger.warning(
+            "Pool PostgreSQL indisponível no boot (%s); reconexão será tentada por requisição.",
+            type(exc).__name__,
+        )
 
     if settings.warmup_embeddings_on_start:
         try:
@@ -109,6 +114,9 @@ def create_app() -> FastAPI:
             request_id,
         )
         return response
+
+    app.include_router(auth_router.router)
+    app.include_router(profile_router.router)
 
     @app.get("/", tags=["Sistema"])
     def root() -> Dict[str, Any]:
