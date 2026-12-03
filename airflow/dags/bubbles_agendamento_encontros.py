@@ -44,9 +44,6 @@ def _gerar_pauta(interesses: List[str]) -> List[str]:
 
 
 def _apurar_presenca_membro(membro: Dict[str, Any], outcome: str) -> Dict[str, Any]:
-    fn = getattr(_encontro_mod, "apurar_presenca", None)
-    if callable(fn):
-        return fn(membro, outcome)
     pts = int(membro.get("pontos_compromisso", 100))
     no_shows = int(membro.get("no_show_count", 0))
     status_conta = str(membro.get("status_conta", "ativo"))

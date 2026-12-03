@@ -1,0 +1,150 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: bubbles_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-pipeline_brasilia}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bubbles_dev_password}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - bubbles_pgdata:/var/lib/postgresql/data
+      - ./data-pipeline/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/db/schema_backend.sql:/docker-entrypoint-initdb.d/02-schema-backend.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-pipeline_brasilia}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  db-migrate:
+    image: pgvector/pgvector:pg16
+    container_name: bubbles_db_migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:-bubbles_dev_password}
+    volumes:
+      - ./data-pipeline/db/schema.sql:/sql/01-schema.sql:ro
+      - ./backend/db/schema_backend.sql:/sql/02-schema-backend.sql:ro
+    command:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        psql -h postgres -p 5432 -U "${DB_USER:-postgres}" -d "${DB_NAME:-pipeline_brasilia}" -v ON_ERROR_STOP=1 -f /sql/01-schema.sql
+        psql -h postgres -p 5432 -U "${DB_USER:-postgres}" -d "${DB_NAME:-pipeline_brasilia}" -v ON_ERROR_STOP=1 -f /sql/02-schema-backend.sql
+        echo "Schemas aplicados com sucesso."
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: bubbles_api
+    restart: unless-stopped
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-pipeline_brasilia}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-bubbles_dev_password}
+      PYTHONPATH: /app:/app/data-pipeline
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./audio_outputs:/app/audio_outputs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  airflow-init:
+    image: apache/airflow:2.10.2-python3.11
+    container_name: bubbles_airflow_init
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER:-postgres}:${DB_PASSWORD:-bubbles_dev_password}@postgres:5432/${DB_NAME:-pipeline_brasilia}
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:-admin}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-admin}
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _PIP_ADDITIONAL_REQUIREMENTS: "psycopg[binary]>=3.1 httpx>=0.27 pydantic>=2.7 python-dotenv"
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create \
+          --username "$${_AIRFLOW_WWW_USER_USERNAME}" \
+          --password "$${_AIRFLOW_WWW_USER_PASSWORD}" \
+          --firstname Bubbles \
+          --lastname Admin \
+          --role Admin \
+          --email admin@bubbles.df.br || true
+
+  airflow-scheduler:
+    image: apache/airflow:2.10.2-python3.11
+    container_name: bubbles_airflow_scheduler
+    restart: unless-stopped
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER:-postgres}:${DB_PASSWORD:-bubbles_dev_password}@postgres:5432/${DB_NAME:-pipeline_brasilia}
+      PYTHONPATH: /opt/bubbles:/opt/bubbles/data-pipeline
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-pipeline_brasilia}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-bubbles_dev_password}
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - .:/opt/bubbles
+    command: scheduler
+
+  airflow-webserver:
+    image: apache/airflow:2.10.2-python3.11
+    container_name: bubbles_airflow_webserver
+    restart: unless-stopped
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER:-postgres}:${DB_PASSWORD:-bubbles_dev_password}@postgres:5432/${DB_NAME:-pipeline_brasilia}
+      PYTHONPATH: /opt/bubbles:/opt/bubbles/data-pipeline
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-pipeline_brasilia}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-bubbles_dev_password}
+    ports:
+      - "${AIRFLOW_WEBSERVER_PORT:-8080}:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - .:/opt/bubbles
+    command: webserver
+
+volumes:
+  bubbles_pgdata:

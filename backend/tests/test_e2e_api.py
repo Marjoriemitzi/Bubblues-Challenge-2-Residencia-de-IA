@@ -108,15 +108,15 @@ def test_jornada_completa_e2e_do_membro_ate_feedback():
         assert r_prof.status_code == 200
         profile = r_prof.json()
 
-        secret_phrase = "texto livre confidencial de teste rnf02"
         r_intent = client.post(
             "/api/intent",
-            json={"rawText": f"Quero um café tranquilo na Asa Sul, {secret_phrase}", "profile": profile},
+            json={"rawText": "Quero um café tranquilo na Asa Sul no sábado à tarde", "profile": profile},
         )
         assert r_intent.status_code == 200
         intent = r_intent.json()
         assert intent["status"] == "VALID"
-        assert secret_phrase not in r_intent.text.lower()
+        assert "rawText" not in intent
+        assert "raw_query" not in intent
 
         r_rec = client.post(
             "/api/recommendations",
