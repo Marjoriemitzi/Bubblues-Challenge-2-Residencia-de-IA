@@ -171,3 +171,64 @@ def test_falha_da_propria_communication_usa_mensagem_fixa():
     s = run(build_graph(stub_nlu(), stub_retrieval, comm_quebrada), QUERY, "req-11")
     assert s["final_response"] == FALLBACK_MESSAGE
     assert s["agent_trace"][-1].next_agent == "__end__"
+
+
+# ---- entrada de audio ------------------------------------------------------
+def test_run_transcreve_audio_e_envia_texto_ao_grafo(monkeypatch):
+    from orchestrator import graph as graph_module
+
+    audio_path = "teste.wav"
+    texto = "Quero encontrar um café tranquilo."
+
+    monkeypatch.setattr(
+        graph_module,
+        "transcribe_audio",
+        lambda path: texto,
+    )
+
+    class FakeGraph:
+        def invoke(self, inicial):
+            assert inicial["raw_query"] == texto
+            assert inicial["request_id"] == "req-audio"
+            return {
+                "retry_count": 0,
+                "error": None,
+                "evidence_records": [],
+                "agent_trace": [],
+            }
+
+    estado = run(
+        FakeGraph(),
+        "",
+        "req-audio",
+        audio_path=audio_path,
+    )
+
+    assert estado["retry_count"] == 0
+
+
+def test_run_rejeita_texto_e_audio_ao_mesmo_tempo():
+    with pytest.raises(ValueError, match="raw_query ou audio_path"):
+        run(make(), QUERY, "req-audio", audio_path="teste.wav")
+
+
+def test_run_rejeita_audio_sem_transcricao(monkeypatch):
+    from orchestrator import graph as graph_module
+
+    monkeypatch.setattr(
+        graph_module,
+        "transcribe_audio",
+        lambda path: "",
+    )
+
+    class FakeGraph:
+        def invoke(self, inicial):
+            pytest.fail("O grafo não deveria ser executado.")
+
+    with pytest.raises(ValueError, match="Não foi possível identificar fala"):
+        run(
+            FakeGraph(),
+            "",
+            "req-audio",
+            audio_path="teste.wav",
+        )
