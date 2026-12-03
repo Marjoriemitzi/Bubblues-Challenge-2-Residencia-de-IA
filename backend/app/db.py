@@ -18,16 +18,17 @@ _pool: Optional[ConnectionPool] = None
 
 
 def init_pool() -> Optional[ConnectionPool]:
-    """Inicializa o pool de conexões em modo lazy (não derruba o boot se o banco ainda estiver subindo)."""
+    """Inicializa o pool de conexões sob demanda sem travar o boot quando o banco está offline."""
     global _pool
     settings = get_settings()
     if not settings.db_password:
         logger.warning("DB_PASSWORD não configurada; pool do PostgreSQL não inicializado.")
         return None
     if _pool is None:
+        min_size = 0 if settings.app_env == "development" else settings.db_pool_min_size
         _pool = ConnectionPool(
             conninfo=settings.database_dsn,
-            min_size=settings.db_pool_min_size,
+            min_size=min_size,
             max_size=settings.db_pool_max_size,
             open=True,
             kwargs={"autocommit": False, "row_factory": dict_row},
@@ -72,7 +73,7 @@ def get_connection(*, autocommit: bool = False, dict_cursor: bool = True) -> Ite
 
 
 def check_database_health() -> Dict[str, Any]:
-    """Verifica conectividade, extensões PostGIS/pgvector e contagem da tabela places."""
+    """Verifica conectividade, extensões PostGIS/pgvector e tabelas essenciais."""
     try:
         with get_connection(autocommit=True, dict_cursor=True) as conn:
             with conn.cursor() as cur:
@@ -87,21 +88,20 @@ def check_database_health() -> Dict[str, Any]:
 
                 cur.execute(
                     """
-                    SELECT EXISTS (
-                        SELECT 1 FROM information_schema.tables
-                        WHERE table_schema = 'public' AND table_name = 'places'
-                    ) AS has_places,
-                    EXISTS (
-                        SELECT 1 FROM information_schema.tables
-                        WHERE table_schema = 'public' AND table_name = 'regioes'
-                    ) AS has_regioes
+                    SELECT table_name
+                    FROM information_schema.tables
+                    WHERE table_schema = 'public'
+                      AND table_name IN (
+                          'places', 'regioes', 'members', 'pairing_slots',
+                          'slot_members', 'meeting_feedbacks', 'notifications'
+                      )
                     """
                 )
-                tables = cur.fetchone() or {}
+                found_tables = sorted(row["table_name"] for row in cur.fetchall())
 
                 places_total = 0
                 places_with_embedding = 0
-                if tables.get("has_places"):
+                if "places" in found_tables:
                     cur.execute(
                         "SELECT count(*) AS total, count(embedding) AS com_embedding FROM places"
                     )
@@ -110,19 +110,20 @@ def check_database_health() -> Dict[str, Any]:
                     places_with_embedding = int(counts.get("com_embedding", 0))
 
                 regioes_total = 0
-                if tables.get("has_regioes"):
+                if "regioes" in found_tables:
                     cur.execute("SELECT count(*) AS total FROM regioes")
                     regioes_total = int((cur.fetchone() or {}).get("total", 0))
 
         ready = (
             "postgis" in extensions
             and "vector" in extensions
-            and bool(tables.get("has_places"))
+            and "places" in found_tables
         )
         return {
             "status": "ok" if ready else "degraded",
             "connected": True,
             "extensions": extensions,
+            "tables": found_tables,
             "places_total": places_total,
             "places_with_embedding": places_with_embedding,
             "regioes_total": regioes_total,
