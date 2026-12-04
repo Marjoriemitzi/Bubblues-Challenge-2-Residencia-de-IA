@@ -131,6 +131,15 @@ Observações:
 - **Push remoto** não funciona no Expo Go (SDK 53+); para isso é preciso uma development build. Lembretes locais continuam funcionando.
 - **Memória:** API, Postgres e scheduler somam cerca de 5 GB dos 7,7 GB da B2as_v2, mais 2 GB de swap. Não ative a DAG OSM na VM, porque ela disputa CPU e RAM com a API.
 
+### Disco da VM
+O disco tem 30 GB. Ao fim de cada `make deploy`, o Ansible apaga as imagens substituídas e limita o cache de build a `docker_build_cache_max` (4 GB, definido em `group_vars`). Os volumes, que guardam o banco e os modelos, nunca são apagados.
+
+Para limpar manualmente, por SSH:
+```bash
+sudo docker image prune -af && sudo docker builder prune -af
+```
+Depois disso, o próximo deploy recompila tudo e leva alguns minutos a mais.
+
 ### SSH a partir de rede compartilhada (ex.: faculdade)
 O SSH da VM só aceita chave (senha desativada) e só o IP de `admin_cidrs` é permanente. Para fazer deploy de outra rede:
 ```bash

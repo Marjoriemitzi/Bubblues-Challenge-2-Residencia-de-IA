@@ -27,3 +27,6 @@ communication_mode: llm
 langfuse_base_url: https://us.cloud.langfuse.com   # regiao da conta (chaves so valem na propria regiao)
 # Grava no trace o texto transcrito do audio (o audio nunca vai). Desligue se nao precisar auditar a voz.
 langfuse_log_transcripts: true
+
+# Cache de build mantido na VM após cada deploy (acelera rebuilds sem encher o disco)
+docker_build_cache_max: 4GB
