@@ -89,6 +89,12 @@ class Settings(BaseSettings):
     communication_mode: str = Field(default="llm", alias="COMMUNICATION_MODE")
     communication_audio_enabled: bool = Field(default=False, alias="COMMUNICATION_AUDIO_ENABLED")
     warmup_embeddings_on_start: bool = Field(default=False, alias="WARMUP_EMBEDDINGS_ON_START")
+
+    # Entrada por voz (Speech-to-Text local com Whisper): o áudio só serve para interpretar o pedido
+    whisper_enabled: bool = Field(default=True, alias="WHISPER_ENABLED")
+    warmup_whisper_on_start: bool = Field(default=False, alias="WARMUP_WHISPER_ON_START")
+    transcription_max_bytes: int = Field(default=10 * 1024 * 1024, alias="TRANSCRIPTION_MAX_BYTES")
+    transcription_queue_timeout_s: float = Field(default=45.0, alias="TRANSCRIPTION_QUEUE_TIMEOUT_S")
     deepseek_api_key: str = Field(default="", alias="DEEPSEEK_API_KEY")
     deepseek_model: str = Field(default="deepseek-flash", alias="DEEPSEEK_MODEL")
 

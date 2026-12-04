@@ -84,6 +84,13 @@ class IntentRequest(CamelModel):
     profile: MemberProfileSchema = Field(default_factory=MemberProfileSchema)
 
 
+class TranscriptionResponse(CamelModel):
+    """Resposta de POST /api/intent/transcribe. O áudio é descartado após a transcrição (RNF02)."""
+
+    text: str
+    duration_ms: int = Field(alias="durationMs", ge=0)
+
+
 class RecommendationsRequest(CamelModel):
     """Payload de POST /api/recommendations."""
 

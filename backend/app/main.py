@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -51,6 +52,19 @@ async def lifespan(_app: FastAPI):
             logger.info("Modelo de embeddings carregado.")
         except Exception as exc:
             logger.warning("Não foi possível aquecer modelo de embeddings: %s", type(exc).__name__)
+
+    if settings.whisper_enabled and settings.warmup_whisper_on_start:
+        # Em segundo plano: a API já responde enquanto o modelo (~10 s) carrega.
+        def _aquecer_whisper() -> None:
+            try:
+                from orchestrator.audio_input import preload_model  # noqa: PLC0415
+
+                preload_model()
+                logger.info("Modelo Whisper carregado.")
+            except Exception as exc:
+                logger.warning("Não foi possível aquecer o Whisper: %s", type(exc).__name__)
+
+        threading.Thread(target=_aquecer_whisper, name="whisper-warmup", daemon=True).start()
 
     yield
 

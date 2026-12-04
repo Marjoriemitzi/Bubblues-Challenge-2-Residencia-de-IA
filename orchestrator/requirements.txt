@@ -10,6 +10,5 @@ openai
 # Embedding da consulta (gerar_embeddings.py); baixa o modelo na primeira execucao.
 sentence-transformers
 # Transcricao local do pedido falado (audio_input.py); baixa o modelo na primeira execucao.
-openai-whisper
-imageio-ffmpeg
+faster-whisper
 pytest
