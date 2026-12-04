@@ -20,6 +20,7 @@ from .routers import auth as auth_router
 from .routers import discovery as discovery_router
 from .routers import meetings as meetings_router
 from .routers import profile as profile_router
+from .tracing import rastrear_requisicao
 
 ensure_repo_paths()
 
@@ -106,7 +107,8 @@ def create_app() -> FastAPI:
         request.state.request_id = request_id
         start = time.perf_counter()
         try:
-            response = await call_next(request)
+            # Rotas /api sem trace próprio (auth, perfil, encontros, zero-turn) ganham um trace no Langfuse.
+            response = await rastrear_requisicao(request, call_next, request_id)
         except Exception as exc:
             # RNF02: loga apenas o tipo da exceção, nunca o body/raw_query do usuário.
             logger.error(
