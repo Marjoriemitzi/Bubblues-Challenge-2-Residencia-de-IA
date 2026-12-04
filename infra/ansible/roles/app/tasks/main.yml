@@ -128,6 +128,17 @@
   delay: 15
   until: app_public_ready.status == 200
 
+- name: Limpar imagens substituídas e limitar o cache de build (disco de 30 GB)
+  ansible.builtin.shell: |
+    set -e
+    docker image prune -f
+    docker builder prune -f --max-used-space {{ docker_build_cache_max }}
+  args:
+    executable: /bin/bash
+  register: app_docker_prune
+  # "Total reclaimed space: 1.6GB" (imagens) / "Total: 2.4GB" (cache): mudou se algum valor for > 0
+  changed_when: app_docker_prune.stdout is search(':\\s+0*\\.?0*[1-9]')
+
 - name: Resumo
   ansible.builtin.debug:
     msg:
