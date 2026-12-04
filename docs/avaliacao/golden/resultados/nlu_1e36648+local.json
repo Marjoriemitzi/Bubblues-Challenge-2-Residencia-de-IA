@@ -1,0 +1,2882 @@
+{
+  "metadata": {
+    "alvo": "nlu",
+    "commit": "1e36648+local",
+    "modelo": "deepseek-flash",
+    "golden": "v1",
+    "data": "2026-12-04T20:26:30+00:00",
+    "juiz": "-"
+  },
+  "medias": {
+    "nlu_acao_correta": 1.0,
+    "nlu_cadeira_rodas": 1.0,
+    "nlu_categoria_nucleo": 1.0,
+    "nlu_categorias_precisao": 1.0,
+    "nlu_exatidao_campos": 0.9931,
+    "nlu_idoso": 1.0,
+    "nlu_pet": 1.0,
+    "nlu_raio_km": 1.0,
+    "nlu_regiao": 1.0,
+    "nlu_ruido": 0.9583,
+    "nlu_turno": 1.0,
+    "nlu_valido": 1.0
+  },
+  "itens": [
+    {
+      "id": "TC-30",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-30",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "jogar vôlei",
+          "target_amenities": [
+            "pitch",
+            "fitness_centre"
+          ],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "manha",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "perto da UnB",
+            "ao ar livre",
+            "esporte"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 2.16
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['pitch', 'fitness_centre'] nucleo=['fitness_centre', 'pitch', 'sports_centre']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['manha'] obtido='manha'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "ce989ef62a71f20297ee86f827148006"
+    },
+    {
+      "id": "TC-29",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-29",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "estudar em grupo",
+          "target_amenities": [
+            "library"
+          ],
+          "vibe": "silenciosa",
+          "noise_tolerance": "baixo",
+          "spatial_constraints": {
+            "target_region": "Sudoeste",
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "manha",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "silenciosa",
+            "estudo",
+            "grupo"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.29
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['library'] nucleo=['library']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=['Sudoeste', 'Sudoeste e Octogonal'] obtido='Sudoeste'"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['baixo'] obtido='baixo'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['manha'] obtido='manha'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "3a8a051cb7d8808a443b30182b13d46a"
+    },
+    {
+      "id": "TC-28",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-28",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "piquenique e ver o pôr do sol",
+          "target_amenities": [
+            "park",
+            "viewpoint"
+          ],
+          "vibe": "contemplativo",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 10.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "tarde",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "pôr do sol",
+            "piquenique",
+            "mirante",
+            "parque"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.56
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['park', 'viewpoint'] nucleo=['park', 'viewpoint']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=10 obtido=10.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['tarde'] obtido='tarde'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "465a94804334ed84a45a8ec6f15dd2cb"
+    },
+    {
+      "id": "TC-27",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-27",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "ir a sorveteria",
+          "target_amenities": [
+            "ice_cream"
+          ],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": "Águas Claras",
+            "max_radius_km": 4.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": "até 23h"
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "sorveteria",
+            "aberto até 23h"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.53
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['ice_cream'] nucleo=['ice_cream']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=['Águas Claras', 'ADE Aguas Claras'] obtido='Águas Claras'"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=4 obtido=4.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['noite', None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "1906a5f59082078c6bb1b4efa5b38dfe"
+    },
+    {
+      "id": "TC-26",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-26",
+          "raw_query": null,
+          "intent_valid": false,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": true,
+          "impossible_criteria_reason": "Restaurante subaquático com vista para o mar não existe em Brasília, cidade sem litoral.",
+          "activity": "jantar em restaurante subaquático",
+          "target_amenities": [
+            "restaurant"
+          ],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": "Brasília",
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "vista para o mar",
+            "subaquático"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.28
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=abster obtido=abster"
+        }
+      ],
+      "trace_id": "9462d7d603f50b11c6a5af64f9314958"
+    },
+    {
+      "id": "TC-25",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-25",
+          "raw_query": null,
+          "intent_valid": false,
+          "out_of_scope": true,
+          "out_of_scope_reason": "serviço de encanador",
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "contratar encanador",
+          "target_amenities": [],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": "hoje"
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.38
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=abster obtido=abster"
+        }
+      ],
+      "trace_id": "47d9c64e0ffd0a8a8d415c936f96d401"
+    },
+    {
+      "id": "TC-24",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-24",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "encontrar um lugar público",
+          "target_amenities": [
+            "park"
+          ],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "convivência",
+            "encontro"
+          ],
+          "clarification_needed": "Você prefere algum tipo de lugar ou região específica no DF?"
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.53
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=clarificar obtido=clarificar"
+        }
+      ],
+      "trace_id": "2dd1241d6302cbc8a495752cecd3118b"
+    },
+    {
+      "id": "TC-23",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-23",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "tomar café da manhã com a avó",
+          "target_amenities": [
+            "bakery",
+            "cafe"
+          ],
+          "vibe": "tranquila",
+          "noise_tolerance": "baixo",
+          "spatial_constraints": {
+            "target_region": "Lago Sul",
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "manha",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": true,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "tranquila",
+            "café da manhã",
+            "padaria",
+            "idosos"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.24
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['bakery', 'cafe'] nucleo=['bakery']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=['Lago Sul'] obtido='Lago Sul'"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['baixo'] obtido='baixo'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['manha'] obtido='manha'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=True obtido=True"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "e6b8f9f9e9cdc663aa7d6a14cbbd8ab5"
+    },
+    {
+      "id": "TC-22",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-22",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "jogar boliche com amigos",
+          "target_amenities": [
+            "bowling_alley"
+          ],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "madrugada",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "boliche",
+            "amigos",
+            "madrugada"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.27
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['bowling_alley'] nucleo=['bowling_alley']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['madrugada'] obtido='madrugada'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "e5146135acc581c4261105209c968177"
+    },
+    {
+      "id": "TC-21",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-21",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "visitar museu ou centro cultural",
+          "target_amenities": [
+            "museum",
+            "arts_centre",
+            "community_centre"
+          ],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": "Asa Norte",
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "tarde",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": true,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "acessível",
+            "banheiro adaptado",
+            "cultura"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.35
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['museum', 'arts_centre', 'community_centre'] nucleo=['arts_centre', 'museum']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=['Asa Norte'] obtido='Asa Norte'"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['tarde'] obtido='tarde'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=True obtido=True"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "0ae9cab709df77845e4ff4fdfe12d3d4"
+    },
+    {
+      "id": "TC-20",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-20",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "ir a bar com música ao vivo",
+          "target_amenities": [
+            "bar"
+          ],
+          "vibe": "música ao vivo",
+          "noise_tolerance": "moderado",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "noite",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "música ao vivo",
+            "perto do metrô",
+            "som moderado"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.24
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['bar'] nucleo=['bar', 'pub']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['moderado'] obtido='moderado'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['noite'] obtido='noite'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "9e02b9defe9342345b826ebe11c1f397"
+    },
+    {
+      "id": "TC-19",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-19",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "levar o cachorro para passear",
+          "target_amenities": [
+            "park"
+          ],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": "Taguatinga",
+            "max_radius_km": 2.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": true
+          },
+          "search_vector_focus": [
+            "parque",
+            "passeio com cachorro",
+            "ar livre"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.44
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['park'] nucleo=['park']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=['Taguatinga', 'Taguatinga Centro', 'Taguatinga Norte', 'Taguatinga Sul'] obtido='Taguatinga'"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=2 obtido=2.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=[None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=True obtido=True"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "9d8965a9f39a0850fdc6b79cab60e2e1"
+    },
+    {
+      "id": "TC-18",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-18",
+          "raw_query": null,
+          "intent_valid": false,
+          "out_of_scope": true,
+          "out_of_scope_reason": "solicitação de serviço de frete e mudança",
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "contratar frete para mudança",
+          "target_amenities": [],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.41
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=abster obtido=abster"
+        }
+      ],
+      "trace_id": "c2a3d2fc7bbaa8fdacb3bc511e992c9d"
+    },
+    {
+      "id": "TC-17",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-17",
+          "raw_query": null,
+          "intent_valid": false,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": true,
+          "impossible_criteria_reason": "Pista de patinação no gelo não existe em cafeteria e é incompatível com o tipo de lugar.",
+          "activity": "cafeteria vegana com patinação no gelo e música ao vivo",
+          "target_amenities": [],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": "Asa Sul",
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "madrugada",
+            "specific_hours": "03:30"
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "vegano",
+            "música ao vivo"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.5
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=abster obtido=abster"
+        }
+      ],
+      "trace_id": "d205f7940c8c16a00014f57189053a96"
+    },
+    {
+      "id": "TC-16",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-16",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "espairecer e encontrar gente",
+          "target_amenities": [
+            "park",
+            "community_centre",
+            "cafe"
+          ],
+          "vibe": "indefinida",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "social",
+            "descontraído",
+            "público"
+          ],
+          "clarification_needed": "Você prefere um lugar mais tranquilo ou mais movimentado?"
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.63
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=clarificar obtido=clarificar"
+        }
+      ],
+      "trace_id": "8d84afa60946769ed35f9ed81479b4e5"
+    },
+    {
+      "id": "TC-15",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-15",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "lanchar em café cultural",
+          "target_amenities": [
+            "cafe",
+            "fast_food"
+          ],
+          "vibe": "jovem",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": "até 22h"
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "jovem",
+            "cultural",
+            "lanches rápidos",
+            "barato",
+            "perto da universidade"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.48
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['cafe', 'fast_food'] nucleo=['cafe', 'fast_food']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['noite', None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "d0770885979568f9471870c8779b1ca9"
+    },
+    {
+      "id": "TC-14",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-14",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "conversar e tomar água de coco em jardim florido",
+          "target_amenities": [
+            "garden",
+            "park"
+          ],
+          "vibe": "tranquilo, florido, com sombra",
+          "noise_tolerance": "baixo",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "manha",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "jardim florido",
+            "orquidário",
+            "sombra",
+            "banquinhos",
+            "água de coco"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.62
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['garden', 'park'] nucleo=['garden', 'park']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 0.0,
+          "comentario": "esperado=['indiferente'] obtido='baixo'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['manha'] obtido='manha'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 0.8333333333333334,
+          "comentario": "5/6 campos"
+        }
+      ],
+      "trace_id": "afc76c088d0233bfa01d4f03123946c5"
+    },
+    {
+      "id": "TC-13",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-13",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "comer sushi e comida japonesa",
+          "target_amenities": [
+            "restaurant"
+          ],
+          "vibe": "agradável e aconchegante",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": "Asa Sul",
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "japonesa",
+            "fresca",
+            "mesas coletivas",
+            "tatames",
+            "aconchegante"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.25
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['restaurant'] nucleo=['restaurant']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=['Asa Sul'] obtido='Asa Sul'"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente', 'baixo'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=[None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "efbbed4ee1613f8f9e5b860c3931fc13"
+    },
+    {
+      "id": "TC-12",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-12",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "jogar ping-pong ou xadrez ao ar livre",
+          "target_amenities": [
+            "park",
+            "pitch"
+          ],
+          "vibe": "recreativo",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "mesas de jogos",
+            "ping-pong",
+            "xadrez",
+            "gratuito",
+            "ar livre"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.4
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['park', 'pitch'] nucleo=['park', 'pitch', 'sports_centre']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=[None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "2bacbb5a114e9a2b93a8fe4f3fa6455b"
+    },
+    {
+      "id": "TC-11",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-11",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "chá da tarde",
+          "target_amenities": [
+            "cafe"
+          ],
+          "vibe": "discreto e reservado",
+          "noise_tolerance": "baixo",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "tarde",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "discreto",
+            "pouco barulhento",
+            "mesas espaçadas",
+            "conversa"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.36
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['cafe'] nucleo=['cafe']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['baixo'] obtido='baixo'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['tarde', None] obtido='tarde'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "2e97beb4021f6754ca5b246c0cbdd4f8"
+    },
+    {
+      "id": "TC-10",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-10",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "levar cachorro para brincar e socializar",
+          "target_amenities": [
+            "park",
+            "playground"
+          ],
+          "vibe": "pet friendly, social",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": true
+          },
+          "search_vector_focus": [
+            "cercado para cães",
+            "socialização de pets",
+            "tutores",
+            "área pet"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.37
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['park', 'playground'] nucleo=['park']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=[None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=True obtido=True"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "044d727aee15a22dd38f736dd25f7444"
+    },
+    {
+      "id": "TC-09",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-09",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "oficina de cerâmica ou artesanato em grupo",
+          "target_amenities": [
+            "community_centre",
+            "arts_centre"
+          ],
+          "vibe": "comunitário, criativo",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "tarde",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "oficina",
+            "cerâmica",
+            "artesanato",
+            "grupo",
+            "comunitário"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.46
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['community_centre', 'arts_centre'] nucleo=['arts_centre', 'community_centre']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['tarde'] obtido='tarde'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "6/6 campos"
+        }
+      ],
+      "trace_id": "6d39a487233f44fb2f4432eb00b123e2"
+    },
+    {
+      "id": "TC-08",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-08",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "assistir filme alternativo e debater com café",
+          "target_amenities": [
+            "cinema",
+            "cafe"
+          ],
+          "vibe": "alternativo, debate",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "cinema alternativo",
+            "cafeteria",
+            "debate",
+            "espaço cultural"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.34
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['cinema', 'cafe'] nucleo=['cinema']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=[None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "d6391000ab3f8ba02aea23c33a01c1a2"
+    },
+    {
+      "id": "TC-07",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-07",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "almoço de socialização",
+          "target_amenities": [
+            "restaurant"
+          ],
+          "vibe": "arejado, saudável, vegetariano/vegano",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": "Asa Norte",
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "tarde",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "saudável",
+            "vegetariano",
+            "vegano",
+            "arejado",
+            "socialização"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.25
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['restaurant'] nucleo=['restaurant']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=['Asa Norte'] obtido='Asa Norte'"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['tarde', None] obtido='tarde'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "7fa41d4092110cff26551c191f04f1fe"
+    },
+    {
+      "id": "TC-06",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-06",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "interagir com novas pessoas em praça gastronômica ou feirinha ao ar livre",
+          "target_amenities": [
+            "food_court"
+          ],
+          "vibe": "música ambiente moderada",
+          "noise_tolerance": "moderado",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "noite",
+            "specific_hours": "sábado à noite"
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "ao ar livre",
+            "gastronômico",
+            "feirinha",
+            "música ambiente",
+            "social"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=2",
+        "erro": null,
+        "segundos": 2.83
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['food_court'] nucleo=['food_court']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['moderado'] obtido='moderado'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['noite'] obtido='noite'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "d3cd9b0512cdb5d8594ca2da85407c29"
+    },
+    {
+      "id": "TC-05",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-05",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "estudar ou trabalhar em grupo com laptops",
+          "target_amenities": [
+            "cafe"
+          ],
+          "vibe": "tranquilo, produtivo, com mesas externas",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "mesas externas",
+            "tomadas",
+            "estudar",
+            "trabalho em grupo",
+            "laptops"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.32
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['cafe'] nucleo=['cafe']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=[None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "249655edf7652be0416ac29342cf69bb"
+    },
+    {
+      "id": "TC-04",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-04",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "caminhada leve em grupo e conversa em banco de praça",
+          "target_amenities": [
+            "park"
+          ],
+          "vibe": "tranquilo, arborizado, com sombra",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "manha",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "pistas planas",
+            "sombra de árvores",
+            "caminhada leve",
+            "banco de praça",
+            "grupo"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.4
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['park'] nucleo=['park']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['manha'] obtido='manha'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "6/6 campos"
+        }
+      ],
+      "trace_id": "679919e085cb06c714d5b7b2114c1ba8"
+    },
+    {
+      "id": "TC-03",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-03",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "leitura em grupo e debate sobre livros",
+          "target_amenities": [
+            "library",
+            "community_centre"
+          ],
+          "vibe": "silencioso e aconchegante",
+          "noise_tolerance": "baixo",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": null,
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "silencioso",
+            "aconchegante",
+            "leitura",
+            "debate",
+            "livraria"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.42
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['library', 'community_centre'] nucleo=['arts_centre', 'community_centre', 'library']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['baixo'] obtido='baixo'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=[None] obtido=None"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "b9e2ace317968237e06eae3907b30c9e"
+    },
+    {
+      "id": "TC-02",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-02",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "jogar jogos de tabuleiro e bater papo",
+          "target_amenities": [
+            "bar",
+            "cafe",
+            "pub"
+          ],
+          "vibe": "descontraído",
+          "noise_tolerance": "indiferente",
+          "spatial_constraints": {
+            "target_region": null,
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "tarde",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": false,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "descontraído",
+            "jogos de tabuleiro",
+            "grupo pequeno",
+            "suco",
+            "cerveja artesanal"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.44
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['bar', 'cafe', 'pub'] nucleo=['bar', 'cafe', 'pub']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=None obtido=None"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['indiferente'] obtido='indiferente'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['tarde'] obtido='tarde'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_idoso",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "7/7 campos"
+        }
+      ],
+      "trace_id": "bda083b01cdd6cf42e8a8b40c8b0120d"
+    },
+    {
+      "id": "TC-01",
+      "output": {
+        "structured_request": {
+          "request_id": "golden-TC-01",
+          "raw_query": null,
+          "intent_valid": true,
+          "out_of_scope": false,
+          "out_of_scope_reason": null,
+          "impossible_criteria": false,
+          "impossible_criteria_reason": null,
+          "activity": "tomar café e conversar",
+          "target_amenities": [
+            "cafe"
+          ],
+          "vibe": "calmo e tranquilo",
+          "noise_tolerance": "baixo",
+          "spatial_constraints": {
+            "target_region": "Asa Sul",
+            "max_radius_km": 3.0
+          },
+          "temporal_constraints": {
+            "preferred_time_slot": "manha",
+            "specific_hours": null
+          },
+          "accessibility_requirements": {
+            "wheelchair_required": true,
+            "elder_friendly": false,
+            "pet_friendly": false
+          },
+          "search_vector_focus": [
+            "calmo",
+            "tranquilo",
+            "acessível",
+            "conversa"
+          ],
+          "clarification_needed": null
+        },
+        "nota": "nlu llm (deepseek-flash); tentativas=1",
+        "erro": null,
+        "segundos": 1.47
+      },
+      "notas": [
+        {
+          "nome": "nlu_valido",
+          "valor": 1.0,
+          "comentario": ""
+        },
+        {
+          "nome": "nlu_acao_correta",
+          "valor": 1.0,
+          "comentario": "esperado=recomendar obtido=recomendar"
+        },
+        {
+          "nome": "nlu_categoria_nucleo",
+          "valor": 1.0,
+          "comentario": "previstas=['cafe'] nucleo=['cafe']"
+        },
+        {
+          "nome": "nlu_categorias_precisao",
+          "valor": 1.0,
+          "comentario": "todas aceitas"
+        },
+        {
+          "nome": "nlu_regiao",
+          "valor": 1.0,
+          "comentario": "esperado=['Asa Sul'] obtido='Asa Sul'"
+        },
+        {
+          "nome": "nlu_raio_km",
+          "valor": 1.0,
+          "comentario": "esperado=3 obtido=3.0"
+        },
+        {
+          "nome": "nlu_ruido",
+          "valor": 1.0,
+          "comentario": "esperado=['baixo'] obtido='baixo'"
+        },
+        {
+          "nome": "nlu_turno",
+          "valor": 1.0,
+          "comentario": "esperado=['manha'] obtido='manha'"
+        },
+        {
+          "nome": "nlu_cadeira_rodas",
+          "valor": 1.0,
+          "comentario": "esperado=True obtido=True"
+        },
+        {
+          "nome": "nlu_pet",
+          "valor": 1.0,
+          "comentario": "esperado=False obtido=False"
+        },
+        {
+          "nome": "nlu_exatidao_campos",
+          "valor": 1.0,
+          "comentario": "6/6 campos"
+        }
+      ],
+      "trace_id": "cf71cb040e8694773d5244abd7d6a738"
+    }
+  ]
+}
