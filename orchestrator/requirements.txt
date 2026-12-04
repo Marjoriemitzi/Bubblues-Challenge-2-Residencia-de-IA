@@ -11,4 +11,6 @@ openai
 sentence-transformers
 # Transcricao local do pedido falado (audio_input.py); baixa o modelo na primeira execucao.
 faster-whisper
+# Tracing opcional no Langfuse (observabilidade.py)
+langfuse>=5,<6
 pytest

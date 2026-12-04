@@ -8,13 +8,14 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from typing import List
+from typing import Any, List, Optional
 
 import psycopg
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 
-from ..config import get_settings
+from orchestrator.observabilidade import contexto_trace, observar
 
+from ..config import get_settings
 from ..schemas.discovery import (
     IntentRequest,
     InterpretedIntentSchema,
@@ -38,11 +39,15 @@ def interpret_intent_endpoint(
 ) -> InterpretedIntentSchema:
     """Interpreta a Intenção de Encontro (texto/voz transcrita) e descarta o texto livre (RNF02)."""
     request_id = getattr(request.state, "request_id", None)
-    return service.interpret_intent(
-        raw_text=payload.raw_text,
-        profile=payload.profile,
-        request_id=request_id,
-    )
+    with contexto_trace("intencao", tags=["nlu"], metadata={"request_id": str(request_id)}):
+        with observar("api.intent", "chain", metadata={"request_id": request_id, "caracteres": len(payload.raw_text)}) as obs:
+            intent = service.interpret_intent(
+                raw_text=payload.raw_text,
+                profile=payload.profile,
+                request_id=request_id,
+            )
+            obs.update(output={"atividade": getattr(intent, "activity", None), "regiao": getattr(intent, "region", None)})
+            return intent
 
 
 # Formatos aceitos: gravação do app (m4a/aac, 3gp, caf), navegador (webm/ogg) e wav/mp3.
@@ -69,62 +74,96 @@ def _audio_suffix(upload: UploadFile) -> str:
     )
 
 
+def _rejeitar(obs: Any, codigo: int, detalhe: str, etapa: str) -> HTTPException:
+    """Registra no trace por que o áudio foi recusado e devolve a HTTPException a levantar."""
+    obs.update(
+        level="ERROR" if codigo >= 500 and codigo != 503 else "WARNING",
+        status_message=f"{etapa}: HTTP {codigo}",
+        output={"status": codigo, "etapa": etapa, "detalhe": detalhe},
+    )
+    return HTTPException(status_code=codigo, detail=detalhe)
+
+
 @router.post("/intent/transcribe", response_model=TranscriptionResponse)
-def transcribe_intent_audio(audio: UploadFile = File(...)) -> TranscriptionResponse:
+def transcribe_intent_audio(request: Request, audio: UploadFile = File(...)) -> TranscriptionResponse:
     """Transcreve o pedido falado (Whisper local) para preencher o texto do pedido.
 
     O áudio serve apenas para interpretação: é gravado em arquivo temporário, transcrito e
-    apagado em seguida, e nem o áudio nem o texto são registrados em log (RNF02).
+    apagado em seguida. O áudio nunca vai para logs nem para o Langfuse; o texto transcrito só
+    vai para o trace se LANGFUSE_LOG_TRANSCRIPTS=1 (para auditar o que foi captado).
     """
     settings = get_settings()
-    if not settings.whisper_enabled:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Entrada por voz desativada.")
+    request_id = getattr(request.state, "request_id", None)
+    plataforma = _plataforma(request.headers.get("user-agent", ""))
+    meta = {"request_id": request_id, "plataforma": plataforma, "arquivo": audio.filename,
+            "content_type": audio.content_type}
 
-    suffix = _audio_suffix(audio)
+    with contexto_trace("voz", tags=["voz", plataforma], metadata={"request_id": str(request_id)}):
+        with observar("voz.transcrever_pedido", "chain", metadata=meta) as obs:
+            return _transcrever(audio, settings, obs, meta)
+
+
+def _plataforma(user_agent: str) -> str:
+    ua = user_agent.lower()
+    if "okhttp" in ua or "android" in ua:
+        return "android"
+    if "darwin" in ua or "cfnetwork" in ua or "iphone" in ua:
+        return "ios"
+    return "web" if "mozilla" in ua else "outro"
+
+
+def _transcrever(audio: UploadFile, settings: Any, obs: Any, meta: dict) -> TranscriptionResponse:
+    if not settings.whisper_enabled:
+        raise _rejeitar(obs, 503, "Entrada por voz desativada.", "desativada")
+
+    try:
+        suffix = _audio_suffix(audio)
+    except HTTPException as exc:
+        raise _rejeitar(obs, exc.status_code, str(exc.detail), "formato") from None
+
     fd, tmp_name = tempfile.mkstemp(prefix="bubbles-voz-", suffix=suffix)
     tmp_path = Path(tmp_name)
+    size = 0
+    espera_ms: Optional[int] = None
     try:
-        size = 0
         with os.fdopen(fd, "wb") as out:
             while chunk := audio.file.read(1024 * 1024):
                 size += len(chunk)
                 if size > settings.transcription_max_bytes:
-                    raise HTTPException(
-                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                        detail="Áudio muito longo. Grave um pedido de até 1 minuto.",
-                    )
+                    raise _rejeitar(obs, 413, "Áudio muito longo. Grave um pedido de até 1 minuto.", "tamanho")
                 out.write(chunk)
         if size == 0:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Áudio vazio.")
+            raise _rejeitar(obs, 400, "Áudio vazio.", "vazio")
 
+        t_fila = time.perf_counter()
         if not _transcription_slot.acquire(timeout=settings.transcription_queue_timeout_s):
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Muitas transcrições ao mesmo tempo. Tente de novo em instantes ou digite o pedido.",
+            raise _rejeitar(
+                obs, 503,
+                "Muitas transcrições ao mesmo tempo. Tente de novo em instantes ou digite o pedido.", "fila",
             )
+        espera_ms = int((time.perf_counter() - t_fila) * 1000)
         started = time.perf_counter()
         try:
             from orchestrator.audio_input import transcribe_audio  # noqa: PLC0415
 
             text = transcribe_audio(tmp_path, language="pt")
-        except HTTPException:
-            raise
         except Exception as exc:
             logger.warning("Falha na transcrição: %s", type(exc).__name__)
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Não consegui entender o áudio. Tente de novo ou digite o pedido.",
+            obs.update(metadata={**meta, "bytes": size, "formato": suffix, "erro": type(exc).__name__})
+            raise _rejeitar(
+                obs, 422, "Não consegui entender o áudio. Tente de novo ou digite o pedido.",
+                f"whisper ({type(exc).__name__})",
             ) from exc
         finally:
             _transcription_slot.release()
 
+        duracao_ms = int((time.perf_counter() - started) * 1000)
+        obs.update(metadata={**meta, "bytes": size, "formato": suffix, "fila_ms": espera_ms, "duracao_ms": duracao_ms})
         if not text:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Não consegui entender o áudio. Tente de novo ou digite o pedido.",
-            )
+            raise _rejeitar(obs, 422, "Não consegui entender o áudio. Tente de novo ou digite o pedido.", "sem_fala")
         logger.info("Pedido por voz transcrito (%d bytes de áudio, %d caracteres).", size, len(text))
-        return TranscriptionResponse(text=text, durationMs=int((time.perf_counter() - started) * 1000))
+        obs.update(output={"status": 200, "caracteres": len(text)})
+        return TranscriptionResponse(text=text, durationMs=duracao_ms)
     finally:
         tmp_path.unlink(missing_ok=True)  # RNF02: o áudio nunca fica no servidor
         audio.file.close()
@@ -139,12 +178,13 @@ def recommendations_endpoint(
     """Executa o Retrieval Híbrido (PostGIS + pgvector) + Gate de Auditoria (RNF01)."""
     request_id = getattr(request.state, "request_id", None)
     try:
-        return service.recommend(
-            intent=payload.intent,
-            page_offset=payload.page_offset,
-            coordinates=payload.coordinates,
-            request_id=request_id,
-        )
+        with contexto_trace("recomendacao", tags=["busca"], metadata={"request_id": str(request_id)}):
+            return service.recommend(
+                intent=payload.intent,
+                page_offset=payload.page_offset,
+                coordinates=payload.coordinates,
+                request_id=request_id,
+            )
     except (psycopg.OperationalError, RuntimeError) as exc:
         logger.warning("Banco indisponível em /api/recommendations: %s", type(exc).__name__)
         raise HTTPException(
