@@ -7,21 +7,35 @@ import { OnboardingStyle, Preferences } from './components/OnboardingScreens'
 import { Profile } from './components/ProfileScreen'
 import {
   EMPTY_MEMBER_PROFILE,
-  makeInitials,
   type InterpretedIntent,
   type MemberProfile,
   type ScheduledMeeting,
   type VerifiedVenue,
 } from './data/bubblesData'
 import {
+  ApiError,
   cancelEarly,
+  clearAuthToken,
   confirmCheckin,
+  fetchMeetings,
+  fetchProfile,
   fetchRecommendations,
   fetchZeroTurnRecommendations,
+  forgotPasswordRequest,
+  getAuthToken,
   interpretIntent,
   joinPairingSlot,
+  loginRequest,
+  setUnauthorizedHandler,
+  signupRequest,
   submitFeedback,
+  updateProfileRequest,
+  type AuthResponse,
 } from './services/api'
+
+function errorMessage(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback
+}
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('welcome')
@@ -38,6 +52,52 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null)
 
   const notify = (msg: string) => setToast(msg)
+
+  const resetSession = () => {
+    setProfile(EMPTY_MEMBER_PROFILE)
+    setMeetings([])
+    setActiveMeetingId(null)
+    setIntent(null)
+    setRequestText('')
+    setRecommendedVenues([])
+  }
+
+  // Sessão persistida: restaura Perfil Base e Encontros; 401 encerra a sessão.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      resetSession()
+      setToast('Sua sessão expirou. Entre novamente.')
+      setScreen('welcome')
+    })
+    if (getAuthToken()) {
+      Promise.all([fetchProfile(), fetchMeetings()])
+        .then(([remoteProfile, remoteMeetings]) => {
+          setProfile(remoteProfile)
+          setMeetings(remoteMeetings)
+          setScreen('home')
+        })
+        .catch(() => {})
+    }
+    return () => setUnauthorizedHandler(null)
+  }, [])
+
+  const startSession = async (auth: AuthResponse) => {
+    setProfile(auth.profile)
+    try {
+      setMeetings(await fetchMeetings())
+    } catch {
+      setMeetings([])
+    }
+  }
+
+  /** Atualiza o Perfil Base localmente e persiste no backend quando autenticado. */
+  const saveProfile = (next: MemberProfile) => {
+    setProfile(next)
+    if (!getAuthToken()) return
+    updateProfileRequest(next)
+      .then(setProfile)
+      .catch((error) => notify(errorMessage(error, 'Não foi possível salvar o Perfil Base.')))
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -78,7 +138,7 @@ export default function App() {
       setVenuePageOffset(0)
       navigate('confirm')
     } catch {
-      notify('Não foi possível interpretar o pedido: conecte o backend em /api.')
+      notify('Não foi possível interpretar o pedido: verifique sua conexão.')
     }
   }
 
@@ -92,7 +152,7 @@ export default function App() {
     } catch {
       setRecommendedVenues([])
       navigate('recommendations')
-      notify('Não foi possível buscar recomendações: conecte o backend em /api.')
+      notify('Não foi possível buscar recomendações: verifique sua conexão.')
     }
   }
 
@@ -106,12 +166,13 @@ export default function App() {
       const created = await joinPairingSlot(
         venue.placeId,
         activityLabel || intent?.activity || venue.vibe,
+        venue,
       )
       setMeetings((prev) => [created, ...prev])
       setActiveMeetingId(created.id)
       navigate(created.status === 'confirmado' ? 'meeting' : 'pairing-slot')
     } catch {
-      notify('Não foi possível entrar no Slot de Pareamento: conecte o backend em /api.')
+      notify('Não foi possível entrar no Slot de Pareamento: verifique sua conexão.')
     }
   }
 
@@ -122,7 +183,7 @@ export default function App() {
       setMeetings((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
       notify('Check-in Final atualizado!')
     } catch {
-      notify('Não foi possível confirmar o Check-in Final: conecte o backend em /api.')
+      notify('Não foi possível confirmar o Check-in Final: verifique sua conexão.')
     }
   }
 
@@ -134,32 +195,29 @@ export default function App() {
   ) => {
     if (!activeMeeting) return
     try {
-      await submitFeedback(activeMeeting.id, { satisfaction, safety, attendedCount, incident })
-      setMeetings((prev) =>
-        prev.map((m) =>
-          m.id === activeMeeting.id
-            ? { ...m, status: 'concluido', satisfaction, safety, safetyIncident: incident }
-            : m,
-        ),
-      )
+      const result = await submitFeedback(activeMeeting.id, { satisfaction, safety, attendedCount, incident })
+      setMeetings((prev) => prev.map((m) => (m.id === result.meeting.id ? result.meeting : m)))
+      setProfile((curr) => ({
+        ...curr,
+        commitmentPoints: result.commitmentPoints,
+        accountStatus: result.accountStatus,
+      }))
       notify('Avaliação enviada! Obrigado por contribuir com a comunidade.')
       navigate('meetings')
     } catch {
-      notify('Não foi possível enviar a avaliação: conecte o backend em /api.')
+      notify('Não foi possível enviar a avaliação: verifique sua conexão.')
     }
   }
 
   const handleCancelEarly = async () => {
     if (!activeMeeting) return
     try {
-      await cancelEarly(activeMeeting.id)
-      setMeetings((prev) =>
-        prev.map((m) => (m.id === activeMeeting.id ? { ...m, status: 'cancelado' } : m)),
-      )
+      const updated = await cancelEarly(activeMeeting.id)
+      setMeetings((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
       notify('Desistência prévia registrada sem penalidade de compromisso.')
       navigate('meetings')
     } catch {
-      notify('Não foi possível registrar a desistência prévia: conecte o backend em /api.')
+      notify('Não foi possível registrar a desistência prévia: verifique sua conexão.')
     }
   }
 
@@ -181,25 +239,43 @@ export default function App() {
           back={() => navigate('welcome')}
           goSignup={() => navigate('signup')}
           goForgot={() => navigate('forgot-password')}
-          done={(email) => {
-            const localName = email.split('@')[0] || ''
-            setProfile((curr) => ({ ...curr, name: localName, initials: makeInitials(localName) }))
-            navigate('home')
+          done={async (email, password) => {
+            try {
+              await startSession(await loginRequest(email, password))
+              navigate('home')
+            } catch (error) {
+              notify(errorMessage(error, 'Não foi possível entrar: verifique sua conexão.'))
+            }
           }}
         />
       )}
 
       {screen === 'forgot-password' && (
-        <ForgotPassword back={() => navigate('login')} onNotify={notify} />
+        <ForgotPassword
+          back={() => navigate('login')}
+          onSend={async (email) => {
+            try {
+              notify((await forgotPasswordRequest(email)).message)
+              return true
+            } catch (error) {
+              notify(errorMessage(error, 'Não foi possível solicitar a recuperação de senha.'))
+              return false
+            }
+          }}
+        />
       )}
 
       {screen === 'signup' && (
         <Signup
           back={() => navigate('welcome')}
           goLogin={() => navigate('login')}
-          done={(name) => {
-            setProfile((curr) => ({ ...curr, name, initials: makeInitials(name) }))
-            navigate('preferences')
+          done={async (form) => {
+            try {
+              await startSession(await signupRequest(form))
+              navigate('preferences')
+            } catch (error) {
+              notify(errorMessage(error, 'Não foi possível criar a conta: verifique sua conexão.'))
+            }
           }}
           onOpenLegal={(tab) => setLegalTab(tab)}
         />
@@ -210,7 +286,7 @@ export default function App() {
           initialSelected={profile.interests}
           back={() => navigate('signup')}
           done={(interests) => {
-            setProfile((curr) => ({ ...curr, interests }))
+            saveProfile({ ...profile, interests })
             navigate('onboarding-style')
           }}
         />
@@ -221,7 +297,7 @@ export default function App() {
           profile={profile}
           back={() => navigate('preferences')}
           done={(updates) => {
-            setProfile((curr) => ({ ...curr, ...updates }))
+            saveProfile({ ...profile, ...updates })
             notify('Perfil Base salvo com seus filtros de conforto e acessibilidade.')
             navigate('home')
           }}
@@ -323,7 +399,12 @@ export default function App() {
           showNotifications={showNotifications}
           onToggleNotifications={() => setShowNotifications((o) => !o)}
           onNavigate={navigate}
-          onUpdateProfile={setProfile}
+          onUpdateProfile={saveProfile}
+          onSignOut={() => {
+            clearAuthToken()
+            resetSession()
+            navigate('welcome')
+          }}
           onEditInterests={() => navigate('preferences')}
           onEditStyle={() => navigate('onboarding-style')}
           onOpenLegal={(tab) => setLegalTab(tab)}

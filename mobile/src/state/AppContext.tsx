@@ -1,15 +1,36 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import * as SecureStore from 'expo-secure-store'
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import {
+  ApiError,
   cancelEarly,
+  clearAuthToken,
   confirmCheckin,
+  fetchMeetings,
+  fetchProfile,
   fetchRecommendations,
   fetchZeroTurnRecommendations,
+  forgotPasswordRequest,
+  getAuthToken,
   interpretIntent,
   joinPairingSlot,
+  loginRequest,
   registerPushToken,
+  secureDelete,
+  secureGet,
+  secureSet,
+  setUnauthorizedHandler,
+  signupRequest,
   submitFeedback,
+  updateProfileRequest,
+  type ProfileUpdate,
 } from '../services/api'
 import {
   configureNotificationHandler,
@@ -18,7 +39,6 @@ import {
 } from '../services/nativeFeatures'
 import {
   EMPTY_MEMBER_PROFILE,
-  makeInitials,
   type Coordinates,
   type InterpretedIntent,
   type MemberProfile,
@@ -32,6 +52,32 @@ const SESSION_EMAIL_KEY = 'bubbles_session_email'
 
 export type LegalTab = 'terms' | 'privacy'
 export type EnterPairingResult = 'confirmed' | 'pairing' | 'suspended' | 'error'
+/** `null` em caso de sucesso; caso contrário, a mensagem de erro pronta para exibição. */
+export type AuthResult = string | null
+
+const PROFILE_UPDATE_FIELDS: (keyof ProfileUpdate)[] = [
+  'name',
+  'region',
+  'maxRadiusKm',
+  'interests',
+  'sociability',
+  'conversationStyle',
+  'frequency',
+  'wheelchairRequired',
+  'noiseTolerance',
+  'largeText',
+]
+
+function pickProfileUpdate(profile: MemberProfile): ProfileUpdate {
+  const out: Record<string, unknown> = {}
+  for (const key of PROFILE_UPDATE_FIELDS) out[key] = profile[key]
+  return out as ProfileUpdate
+}
+
+function describeError(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) return error.message
+  return fallback
+}
 
 interface AppContextValue {
   ready: boolean
@@ -60,9 +106,11 @@ interface AppContextValue {
   setIntent: (intent: InterpretedIntent | null) => void
   updateProfile: (next: MemberProfile) => void
   patchProfile: (updates: Partial<MemberProfile>) => void
-  signIn: (email: string) => Promise<void>
-  signUp: (name: string, email: string) => Promise<void>
+  signIn: (email: string, password: string) => Promise<AuthResult>
+  signUp: (name: string, email: string, password: string, birthdate?: string) => Promise<AuthResult>
+  requestPasswordReset: (email: string) => Promise<boolean>
   signOut: () => Promise<void>
+  refreshMeetings: () => Promise<void>
   refreshLocation: () => Promise<Coordinates | null>
   refreshZeroTurn: () => Promise<void>
   submitRequest: () => Promise<'ok' | 'error'>
@@ -100,6 +148,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [showNotifications, setShowNotifications] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const profileRef = useRef<MemberProfile>(EMPTY_MEMBER_PROFILE)
+  const sessionRef = useRef<string | null>(null)
+  profileRef.current = profile
+  sessionRef.current = sessionEmail
 
   const notify = useCallback((msg: string) => {
     setToast(msg)
@@ -118,7 +170,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const [savedProfile, savedMeetings, savedEmail] = await Promise.all([
           AsyncStorage.getItem(PROFILE_STORAGE_KEY),
           AsyncStorage.getItem(MEETINGS_STORAGE_KEY),
-          SecureStore.getItemAsync(SESSION_EMAIL_KEY).catch(() => null),
+          secureGet(SESSION_EMAIL_KEY),
         ])
         if (!mounted) return
         if (savedProfile) {
@@ -129,8 +181,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setMeetings(parsed)
           if (parsed[0]) setActiveMeetingId(parsed[0].id)
         }
-        if (savedEmail) {
+        const token = await getAuthToken()
+        if (savedEmail && token) {
           setSessionEmail(savedEmail)
+          // Sessão persistida: sincroniza Perfil Base e Encontros com o backend.
+          // Se o token expirou, o handler de 401 limpa a sessão.
+          try {
+            const [remoteProfile, remoteMeetings] = await Promise.all([
+              fetchProfile(),
+              fetchMeetings(),
+            ])
+            if (!mounted) return
+            setProfile(remoteProfile)
+            setMeetings(remoteMeetings)
+            setActiveMeetingId(remoteMeetings[0]?.id ?? null)
+          } catch {
+            // Offline: mantém o cache local (AsyncStorage)
+          }
         }
       } catch {
         // Segue com estado inicial limpo caso o storage falhe
@@ -141,16 +208,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     hydrate()
 
-    registerForPushNotifications().then((token) => {
-      if (token) {
-        registerPushToken(token)
-      }
-    })
-
     return () => {
       mounted = false
     }
   }, [])
+
+  const resetSessionState = useCallback(() => {
+    setSessionEmail(null)
+    setProfile(EMPTY_MEMBER_PROFILE)
+    setRequestText('')
+    setIntent(null)
+    setRecommendedVenues([])
+    setZeroTurnVenues([])
+    setMeetings([])
+    setActiveMeetingId(null)
+    secureDelete(SESSION_EMAIL_KEY)
+    AsyncStorage.multiRemove([PROFILE_STORAGE_KEY, MEETINGS_STORAGE_KEY]).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      resetSessionState()
+      setToast('Sua sessão expirou. Entre novamente.')
+    })
+    return () => setUnauthorizedHandler(null)
+  }, [resetSessionState])
+
+  // Push token exige sessão autenticada (POST /api/devices/push-token).
+  useEffect(() => {
+    if (!sessionEmail) return
+    registerForPushNotifications().then((token) => {
+      if (token) registerPushToken(token)
+    })
+  }, [sessionEmail])
 
   useEffect(() => {
     if (!ready) return
@@ -172,56 +262,114 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const nextUpcomingMeeting =
     meetings.find((m) => m.status === 'confirmado' || m.status === 'em_formacao') ?? null
 
-  const updateProfile = useCallback((next: MemberProfile) => {
-    setProfile(next)
-  }, [])
+  /** Aplica a mudança localmente (otimista) e persiste no backend quando há sessão. */
+  const syncProfile = useCallback(
+    (next: MemberProfile) => {
+      setProfile(next)
+      if (!sessionRef.current) return
+      updateProfileRequest(pickProfileUpdate(next))
+        .then((saved) => setProfile(saved))
+        .catch((error) => {
+          notify(describeError(error, 'Não foi possível salvar o Perfil Base no servidor.'))
+        })
+    },
+    [notify],
+  )
 
-  const patchProfile = useCallback((updates: Partial<MemberProfile>) => {
-    setProfile((curr) => ({ ...curr, ...updates }))
-  }, [])
+  const updateProfile = useCallback(
+    (next: MemberProfile) => {
+      syncProfile(next)
+    },
+    [syncProfile],
+  )
 
-  const signIn = useCallback(async (email: string) => {
-    const cleanEmail = email.trim()
-    const localName = cleanEmail.split('@')[0] || ''
-    setSessionEmail(cleanEmail)
-    setProfile((curr) => ({
-      ...curr,
-      name: curr.name || localName,
-      initials: makeInitials(curr.name || localName),
-    }))
+  const patchProfile = useCallback(
+    (updates: Partial<MemberProfile>) => {
+      syncProfile({ ...profileRef.current, ...updates })
+    },
+    [syncProfile],
+  )
+
+  const startSession = useCallback(async (email: string, remoteProfile: MemberProfile) => {
+    setSessionEmail(email)
+    setProfile(remoteProfile)
     try {
-      await SecureStore.setItemAsync(SESSION_EMAIL_KEY, cleanEmail)
+      await secureSet(SESSION_EMAIL_KEY, email)
     } catch {
-      // Ignora indisponibilidade de SecureStore em web/testes
+      // Storage indisponível: a sessão vale só até fechar o app
+    }
+    try {
+      const remoteMeetings = await fetchMeetings()
+      setMeetings(remoteMeetings)
+      setActiveMeetingId(remoteMeetings[0]?.id ?? null)
+    } catch {
+      setMeetings([])
     }
   }, [])
 
-  const signUp = useCallback(async (name: string, email: string) => {
-    const cleanName = name.trim()
-    const cleanEmail = email.trim()
-    setSessionEmail(cleanEmail)
-    setProfile((curr) => ({
-      ...curr,
-      name: cleanName,
-      initials: makeInitials(cleanName),
-    }))
-    try {
-      await SecureStore.setItemAsync(SESSION_EMAIL_KEY, cleanEmail)
-    } catch {
-      // Ignora indisponibilidade de SecureStore
-    }
-  }, [])
+  const signIn = useCallback(
+    async (email: string, password: string): Promise<AuthResult> => {
+      setLoading(true)
+      try {
+        const auth = await loginRequest(email.trim(), password)
+        await startSession(auth.email, auth.profile)
+        return null
+      } catch (error) {
+        return describeError(error, 'Não foi possível entrar: verifique sua conexão com a internet.')
+      } finally {
+        setLoading(false)
+      }
+    },
+    [startSession],
+  )
+
+  const signUp = useCallback(
+    async (name: string, email: string, password: string, birthdate?: string): Promise<AuthResult> => {
+      setLoading(true)
+      try {
+        const auth = await signupRequest({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          ...(birthdate?.trim() ? { birthdate: birthdate.trim() } : {}),
+        })
+        await startSession(auth.email, auth.profile)
+        return null
+      } catch (error) {
+        return describeError(error, 'Não foi possível criar a conta: verifique sua conexão com a internet.')
+      } finally {
+        setLoading(false)
+      }
+    },
+    [startSession],
+  )
+
+  const requestPasswordReset = useCallback(
+    async (email: string): Promise<boolean> => {
+      try {
+        const res = await forgotPasswordRequest(email.trim())
+        notify(res.message)
+        return true
+      } catch (error) {
+        notify(describeError(error, 'Não foi possível solicitar a recuperação de senha.'))
+        return false
+      }
+    },
+    [notify],
+  )
 
   const signOut = useCallback(async () => {
-    setSessionEmail(null)
-    setProfile(EMPTY_MEMBER_PROFILE)
-    setRequestText('')
-    setIntent(null)
-    setRecommendedVenues([])
+    await clearAuthToken()
+    resetSessionState()
+  }, [resetSessionState])
+
+  const refreshMeetings = useCallback(async () => {
+    if (!sessionRef.current) return
     try {
-      await SecureStore.deleteItemAsync(SESSION_EMAIL_KEY)
+      const remoteMeetings = await fetchMeetings()
+      setMeetings(remoteMeetings)
     } catch {
-      // Ignora indisponibilidade de SecureStore
+      // Mantém o cache local
     }
   }, [])
 
@@ -254,7 +402,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setVenuePageOffset(0)
       return 'ok'
     } catch {
-      notify('Não foi possível interpretar o pedido: conecte o backend da API.')
+      notify('Não foi possível interpretar o pedido: verifique sua conexão.')
       return 'error'
     } finally {
       setLoading(false)
@@ -272,7 +420,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return 'ok'
       } catch {
         setRecommendedVenues([])
-        notify('Não foi possível buscar recomendações: conecte o backend da API.')
+        notify('Não foi possível buscar recomendações: verifique sua conexão.')
         return 'error'
       } finally {
         setLoading(false)
@@ -292,12 +440,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const created = await joinPairingSlot(
           venue.placeId,
           activityLabel || intent?.activity || venue.vibe,
+          venue,
         )
         setMeetings((prev) => [created, ...prev])
         setActiveMeetingId(created.id)
         return created.status === 'confirmado' ? 'confirmed' : 'pairing'
-      } catch {
-        notify('Não foi possível entrar no Slot de Pareamento: conecte o backend da API.')
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 403) {
+          notify(error.message)
+          return 'suspended'
+        }
+        notify(describeError(error, 'Não foi possível entrar no Slot de Pareamento: verifique sua conexão.'))
         return 'error'
       } finally {
         setLoading(false)
@@ -316,7 +469,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setMeetings((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
       notify('Check-in Final atualizado!')
     } catch {
-      notify('Não foi possível confirmar o Check-in Final: conecte o backend da API.')
+      notify('Não foi possível confirmar o Check-in Final: verifique sua conexão.')
     } finally {
       setLoading(false)
     }
@@ -334,7 +487,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!activeMeeting) return false
       setLoading(true)
       try {
-        await submitFeedback(activeMeeting.id, {
+        const result = await submitFeedback(activeMeeting.id, {
           satisfaction,
           safety,
           attendedCount,
@@ -342,17 +495,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
           comment,
           meetAgain,
         })
-        setMeetings((prev) =>
-          prev.map((m) =>
-            m.id === activeMeeting.id
-              ? { ...m, status: 'concluido', satisfaction, safety, safetyIncident: incident }
-              : m,
-          ),
-        )
+        setMeetings((prev) => prev.map((m) => (m.id === result.meeting.id ? result.meeting : m)))
+        setProfile((curr) => ({
+          ...curr,
+          commitmentPoints: result.commitmentPoints,
+          accountStatus: result.accountStatus,
+        }))
         notify('Avaliação enviada! Obrigado por contribuir com a comunidade.')
         return true
       } catch {
-        notify('Não foi possível enviar a avaliação: conecte o backend da API.')
+        notify('Não foi possível enviar a avaliação: verifique sua conexão.')
         return false
       } finally {
         setLoading(false)
@@ -365,14 +517,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!activeMeeting) return false
     setLoading(true)
     try {
-      await cancelEarly(activeMeeting.id)
-      setMeetings((prev) =>
-        prev.map((m) => (m.id === activeMeeting.id ? { ...m, status: 'cancelado' } : m)),
-      )
+      const updated = await cancelEarly(activeMeeting.id)
+      setMeetings((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
       notify('Desistência prévia registrada sem penalidade de compromisso.')
       return true
     } catch {
-      notify('Não foi possível registrar a desistência prévia: conecte o backend da API.')
+      notify('Não foi possível registrar a desistência prévia: verifique sua conexão.')
       return false
     } finally {
       setLoading(false)
@@ -410,7 +560,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         patchProfile,
         signIn,
         signUp,
+        requestPasswordReset,
         signOut,
+        refreshMeetings,
         refreshLocation,
         refreshZeroTurn,
         submitRequest,

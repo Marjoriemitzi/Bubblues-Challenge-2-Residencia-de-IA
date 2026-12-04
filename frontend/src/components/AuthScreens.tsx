@@ -108,7 +108,7 @@ export function Login({
   back: () => void
   goSignup: () => void
   goForgot: () => void
-  done: (email: string) => void
+  done: (email: string, password: string) => void | Promise<void>
 }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -134,7 +134,7 @@ export function Login({
           className="signup-form"
           onSubmit={(e) => {
             e.preventDefault()
-            if (canSubmit) done(email.trim())
+            if (canSubmit) done(email.trim(), password)
           }}
         >
           <span className="eyebrow">Acesso de Membro</span>
@@ -162,10 +162,10 @@ export function Login({
 
 export function ForgotPassword({
   back,
-  onNotify,
+  onSend,
 }: {
   back: () => void
-  onNotify: (msg: string) => void
+  onSend: (email: string) => Promise<boolean>
 }) {
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
@@ -184,8 +184,9 @@ export function ForgotPassword({
             onSubmit={(e) => {
               e.preventDefault()
               if (email.includes('@')) {
-                setSent(true)
-                onNotify('Instruções de recuperação enviadas para o seu e-mail.')
+                onSend(email.trim()).then((ok) => {
+                  if (ok) setSent(true)
+                })
               }
             }}
           >
@@ -222,7 +223,7 @@ export function Signup({
 }: {
   back: () => void
   goLogin: () => void
-  done: (name: string) => void
+  done: (form: { name: string; email: string; password: string; birthdate: string }) => void | Promise<void>
   onOpenLegal: (tab: 'terms' | 'privacy') => void
 }) {
   const [form, setForm] = useState({ name: '', email: '', password: '', birthdate: '', terms: false })
@@ -263,7 +264,13 @@ export function Signup({
           className="signup-form"
           onSubmit={(event) => {
             event.preventDefault()
-            if (canSubmit) done(form.name.trim())
+            if (canSubmit)
+              done({
+                name: form.name.trim(),
+                email: form.email.trim(),
+                password: form.password,
+                birthdate: form.birthdate,
+              })
           }}
         >
           <span className="eyebrow">Crie sua conta</span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   formatWheelchairLabel,
   type InterpretedIntent,
@@ -7,15 +7,15 @@ import {
   type ScheduledMeeting,
   type VerifiedVenue,
 } from '../data/bubblesData'
+import { ApiError, transcribeAudio } from '../services/api'
 import { Header, Icon, Logo, Stepper, type IconName, type Screen } from './Icons'
 
-interface SpeechRecognitionLike {
-  lang: string
-  interimResults: boolean
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
-  onerror: (() => void) | null
-  onend: (() => void) | null
-  start: () => void
+/** Limite de gravação do pedido falado. */
+const MAX_RECORDING_MS = 60_000
+
+function pickAudioMime(): string | undefined {
+  const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']
+  return candidates.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m))
 }
 
 export function EvidenceModal({
@@ -100,7 +100,17 @@ export function Home({
   onQuickChoose: (venue: VerifiedVenue) => void
   onNotify: (msg: string) => void
 }) {
-  const [listening, setListening] = useState(false)
+  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'recording' | 'transcribing'>('idle')
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const stopTimerRef = useRef<number | null>(null)
+
+  useEffect(() => () => {
+    // Ao sair da tela, solta o microfone
+    if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current)
+    const rec = recorderRef.current
+    if (rec && rec.state !== 'inactive') rec.stop()
+    rec?.stream.getTracks().forEach((t) => t.stop())
+  }, [])
   const firstName = profile.name.trim().split(/\s+/)[0] || 'visitante'
 
   const examples = [
@@ -118,33 +128,52 @@ export function Home({
     },
   ]
 
-  const handleVoice = () => {
-    const win = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike
-    }
-    const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition
-    if (!SpeechCtor) {
-      onNotify('Captura de voz indisponível neste navegador. Digite seu pedido abaixo.')
+  const handleVoice = async () => {
+    if (voiceStatus === 'transcribing') return
+    if (voiceStatus === 'recording') {
+      recorderRef.current?.stop()
       return
     }
-    const recognition = new SpeechCtor()
-    recognition.lang = 'pt-BR'
-    recognition.interimResults = false
-    setListening(true)
-    recognition.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript
-      if (transcript) {
-        onChangeRequest(transcript)
-        onNotify('Pedido capturado por voz com sucesso.')
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      onNotify('Gravação de voz indisponível neste navegador. Digite seu pedido abaixo.')
+      return
+    }
+    let stream: MediaStream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch {
+      onNotify('Permita o acesso ao microfone para falar seu pedido, ou digite no campo.')
+      return
+    }
+    const mimeType = pickAudioMime()
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+    const chunks: Blob[] = []
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunks.push(e.data)
+    }
+    recorder.onstop = async () => {
+      if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current)
+      stream.getTracks().forEach((t) => t.stop())
+      recorderRef.current = null
+      setVoiceStatus('transcribing')
+      try {
+        const audio = new Blob(chunks, { type: recorder.mimeType || mimeType || 'audio/webm' })
+        const { text } = await transcribeAudio(audio)
+        const current = request.trim()
+        onChangeRequest((current ? `${current} ${text}` : text).slice(0, 500))
+        onNotify('Pedido transcrito. Confira o texto e toque em "Encontrar meu grupo".')
+      } catch (error) {
+        onNotify(error instanceof ApiError ? error.message : 'Não consegui transcrever o áudio. Digite seu pedido.')
+      } finally {
+        setVoiceStatus('idle')
       }
     }
-    recognition.onerror = () => {
-      setListening(false)
-      onNotify('Não foi possível acessar o microfone. Você pode digitar seu pedido.')
-    }
-    recognition.onend = () => setListening(false)
-    recognition.start()
+    recorderRef.current = recorder
+    recorder.start()
+    setVoiceStatus('recording')
+    stopTimerRef.current = window.setTimeout(() => {
+      if (recorder.state !== 'inactive') recorder.stop()
+    }, MAX_RECORDING_MS)
   }
 
   return (
@@ -179,12 +208,15 @@ export function Home({
             />
             <button
               type="button"
-              className={`mic-button ${listening ? 'listening' : ''}`}
-              aria-label="Gravar pedido por voz"
-              onClick={handleVoice}
+              data-testid="voice-button"
+              className={`mic-button ${voiceStatus === 'recording' ? 'listening' : ''}`}
+              aria-label={voiceStatus === 'recording' ? 'Parar gravação e transcrever' : 'Gravar pedido por voz'}
+              aria-busy={voiceStatus === 'transcribing'}
+              disabled={voiceStatus === 'transcribing'}
+              onClick={() => void handleVoice()}
             >
               <Icon name="mic" size={28}/>
-              <span>{listening ? 'Ouvindo...' : 'Falar'}</span>
+              <span>{voiceStatus === 'recording' ? 'Parar' : voiceStatus === 'transcribing' ? 'Transcrevendo…' : 'Falar'}</span>
             </button>
           </div>
           <div className="request-bottom"><small>Seu texto não fica armazenado após a interpretação (LGPD).</small><span>{request.length}/500</span></div>

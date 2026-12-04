@@ -12,7 +12,8 @@
       },
       "ios": {
         "simulator": true
-      }
+      },
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
@@ -23,16 +24,18 @@
         "simulator": true
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.bubbles.example.com/api"
-      }
+        "EXPO_PUBLIC_API_BASE_URL": "https://bubbles-api.northcentralus.cloudapp.azure.com/api"
+      },
+      "channel": "preview"
     },
     "production": {
       "android": {
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.bubbles.example.com/api"
-      }
+        "EXPO_PUBLIC_API_BASE_URL": "https://bubbles-api.northcentralus.cloudapp.azure.com/api"
+      },
+      "channel": "production"
     }
   },
   "submit": {

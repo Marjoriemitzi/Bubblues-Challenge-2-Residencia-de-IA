@@ -1,7 +1,12 @@
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs'
-import { NavigationContainer, type LinkingOptions } from '@react-navigation/native'
+import {
+  NavigationContainer,
+  createNavigationContainerRef,
+  type LinkingOptions,
+} from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import * as Linking from 'expo-linking'
+import { useEffect, useRef } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, type IconName } from '../components/Icons'
@@ -17,6 +22,7 @@ import type { MainTabParamList, RootStackParamList } from './types'
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
 const Tab = createBottomTabNavigator<MainTabParamList>()
+const navigationRef = createNavigationContainerRef<RootStackParamList>()
 
 const linking: LinkingOptions<RootStackParamList> = {
   prefixes: ['bubbles://', Linking.createURL('/')],
@@ -101,7 +107,17 @@ function MainTabsNavigator() {
 }
 
 export function RootNavigator() {
-  const { ready } = useApp()
+  const { ready, sessionEmail } = useApp()
+  const previousSession = useRef(sessionEmail)
+
+  // Sessão encerrada fora da tela de Perfil (ex.: token expirado → 401): volta ao Welcome.
+  useEffect(() => {
+    const hadSession = previousSession.current !== null
+    previousSession.current = sessionEmail
+    if (hadSession && !sessionEmail && navigationRef.isReady()) {
+      navigationRef.reset({ index: 0, routes: [{ name: 'Welcome' }] })
+    }
+  }, [sessionEmail])
 
   if (!ready) {
     return (
@@ -113,9 +129,10 @@ export function RootNavigator() {
 
   return (
     <View style={styles.root}>
-      <NavigationContainer linking={linking}>
+      <NavigationContainer ref={navigationRef} linking={linking}>
         <Stack.Navigator
-          initialRouteName="Welcome"
+          // Sessão persistida (token + e-mail) abre direto nas abas principais
+          initialRouteName={sessionEmail ? 'MainTabs' : 'Welcome'}
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: colors.creamSoft },

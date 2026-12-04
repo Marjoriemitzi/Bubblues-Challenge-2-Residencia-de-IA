@@ -138,14 +138,18 @@ export function LoginScreen({
 }: NativeStackScreenProps<RootStackParamList, 'Login'>) {
   const insets = useSafeAreaInsets()
   const type = useTypography()
-  const { signIn } = useApp()
+  const { signIn, notify, loading } = useApp()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const canSubmit = email.includes('@') && password.length >= 6
+  const canSubmit = email.includes('@') && password.length >= 6 && !loading
 
   const handleLogin = async () => {
     if (!canSubmit) return
-    await signIn(email)
+    const error = await signIn(email, password)
+    if (error) {
+      notify(error)
+      return
+    }
     navigation.reset({
       index: 0,
       routes: [{ name: 'MainTabs', params: { screen: 'Home' } }],
@@ -253,14 +257,14 @@ export function ForgotPasswordScreen({
 }: NativeStackScreenProps<RootStackParamList, 'ForgotPassword'>) {
   const insets = useSafeAreaInsets()
   const type = useTypography()
-  const { notify } = useApp()
+  const { requestPasswordReset } = useApp()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!email.includes('@')) return
-    setSent(true)
-    notify('Instruções de recuperação enviadas para o seu e-mail.')
+    const ok = await requestPasswordReset(email)
+    if (ok) setSent(true)
   }
 
   return (
@@ -333,7 +337,7 @@ export function SignupScreen({
 }: NativeStackScreenProps<RootStackParamList, 'Signup'>) {
   const insets = useSafeAreaInsets()
   const type = useTypography()
-  const { signUp, openLegal } = useApp()
+  const { signUp, openLegal, notify, loading } = useApp()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [birthdate, setBirthdate] = useState('')
@@ -345,11 +349,16 @@ export function SignupScreen({
     email.includes('@') &&
     password.length >= 8 &&
     birthdate.trim().length >= 8 &&
-    terms
+    terms &&
+    !loading
 
   const handleSignup = async () => {
     if (!canSubmit) return
-    await signUp(name, email)
+    const error = await signUp(name, email, password, birthdate)
+    if (error) {
+      notify(error)
+      return
+    }
     navigation.navigate('Preferences', { mode: 'onboarding' })
   }
 
@@ -475,6 +484,8 @@ export function SignupScreen({
 
           <View style={styles.termsRow}>
             <Switch
+              testID="signup-terms"
+              accessibilityLabel="Aceito os Termos de uso e a Política de privacidade"
               value={terms}
               onValueChange={setTerms}
               trackColor={{ false: colors.line, true: colors.orange }}
