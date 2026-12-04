@@ -1,0 +1,9 @@
+# Provisiona a VM e publica a stack (postgres + api + caddy).
+#   ansible-playbook site.yml --ask-vault-pass
+- name: Provisionar e publicar o Bubbles na VM Azure
+  hosts: bubbles
+  become: true
+  roles:
+    - base
+    - docker
+    - app

@@ -1,0 +1,27 @@
+# Diretório da aplicação na VM
+app_dir: /opt/bubbles
+compose_project: bubbles
+compose_files: "-f docker-compose.yml -f deploy/docker-compose.prod.yml"
+# Serviços de longa duração; db-migrate e airflow-init sobem como dependências one-shot.
+# A UI do Airflow (airflow-webserver) não sobe em produção.
+compose_services: "postgres api caddy airflow-scheduler"
+
+# DAGs na VM: agendamento ativo; pipeline OSM pausado (roda no Airflow local + make seed)
+airflow_dags_active:
+  - bubbles_agendamento_encontros
+airflow_dags_paused:
+  - bubbles_pipeline_dados_osm
+airflow_admin_user: admin
+
+# Raiz do repositório na máquina que roda o Ansible
+repo_root: "{{ playbook_dir }}/../.."
+
+swap_size_mb: 2048
+
+# Variáveis não secretas do .env de produção
+db_name: pipeline_brasilia
+db_user: postgres
+deepseek_model: deepseek-flash
+retrieval_mode: llm
+communication_mode: llm
+langfuse_base_url: https://cloud.langfuse.com

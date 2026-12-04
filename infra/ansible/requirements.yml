@@ -1,0 +1,4 @@
+collections:
+  - name: ansible.posix      # synchronize, sysctl
+  - name: community.docker   # docker_compose_v2
+  - name: community.general  # ufw (não usado por padrão)

@@ -11,3 +11,4 @@ __pycache__/
 audio_outputs/.DS_Store
 *.zip
 .DS_Store
+deploy/web/
