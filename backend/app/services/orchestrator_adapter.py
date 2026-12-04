@@ -30,6 +30,7 @@ from orchestrator.contracts import (  # noqa: E402
 )
 from orchestrator.evidence_store import PostgresEvidenceStore  # noqa: E402
 from orchestrator.graph import run as run_graph  # noqa: E402
+from orchestrator.observabilidade import observar  # noqa: E402
 from orchestrator.retrieval_factory import montar_grafo  # noqa: E402
 from orchestrator.validation_tool import EvidenceValidator  # noqa: E402
 
@@ -597,14 +598,25 @@ class DiscoveryService:
         profile: MemberProfileSchema,
         coordinates: Optional[CoordinatesSchema] = None,
     ) -> List[VerifiedVenueSchema]:
-        catalog = self._load_zero_turn_catalog(profile, coordinates)
+        # Tracing: só contagens, categorias e place_ids. Acessibilidade, tolerância sensorial e
+        # interesses do Perfil Base não vão para o trace (dados pessoais, LGPD).
+        with observar("zero_turn.carregar_catalogo", "retriever",
+                      metadata={"com_coordenadas": coordinates is not None,
+                                "raio_km": float(profile.max_radius_km)}) as obs:
+            catalog = self._load_zero_turn_catalog(profile, coordinates)
+            obs.update(output={"candidatos": len(catalog)})
         perfil_base = {
             "acessibilidade_fisica": profile.wheelchair_required,
             "wheelchair_required": profile.wheelchair_required,
             "tolerancia_sensorial": profile.noise_tolerance,
             "interesses": list(profile.interests),
         }
-        selected = _recomendar_zero_turn(perfil_base, catalog, k=3)
+        with observar("zero_turn.selecionar", "chain",
+                      metadata={"candidatos": len(catalog), "n_interesses": len(profile.interests)}) as obs:
+            selected = _recomendar_zero_turn(perfil_base, catalog, k=3)
+            obs.update(output={"place_ids": [str(loc["place_id"]) for loc in selected],
+                               "categorias": [loc.get("categoria") for loc in selected]},
+                       **({"level": "WARNING", "status_message": "nenhum local compatível"} if not selected else {}))
         venues: List[VerifiedVenueSchema] = []
         for idx, loc in enumerate(selected):
             dist_km = float(loc.get("distancia_m", 0.0)) / 1000.0

@@ -25,6 +25,7 @@ from ..schemas.discovery import (
     ZeroTurnRequest,
 )
 from ..services.orchestrator_adapter import DiscoveryService, get_discovery_service
+from ..tracing import plataforma as plataforma_do_pedido
 
 logger = logging.getLogger("bubbles.discovery")
 
@@ -94,22 +95,13 @@ def transcribe_intent_audio(request: Request, audio: UploadFile = File(...)) -> 
     """
     settings = get_settings()
     request_id = getattr(request.state, "request_id", None)
-    plataforma = _plataforma(request.headers.get("user-agent", ""))
+    plataforma = plataforma_do_pedido(request.headers.get("user-agent", ""))
     meta = {"request_id": request_id, "plataforma": plataforma, "arquivo": audio.filename,
             "content_type": audio.content_type}
 
     with contexto_trace("voz", tags=["voz", plataforma], metadata={"request_id": str(request_id)}):
         with observar("voz.transcrever_pedido", "chain", metadata=meta) as obs:
             return _transcrever(audio, settings, obs, meta)
-
-
-def _plataforma(user_agent: str) -> str:
-    ua = user_agent.lower()
-    if "okhttp" in ua or "android" in ua:
-        return "android"
-    if "darwin" in ua or "cfnetwork" in ua or "iphone" in ua:
-        return "ios"
-    return "web" if "mozilla" in ua else "outro"
 
 
 def _transcrever(audio: UploadFile, settings: Any, obs: Any, meta: dict) -> TranscriptionResponse:
