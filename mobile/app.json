@@ -5,7 +5,7 @@
     "scheme": "bubbles",
     "version": "1.0.0",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "sdkVersion"
     },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -30,7 +30,14 @@
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -52,7 +59,23 @@
           "locationWhenInUsePermission": "Permitir que o Bubbles acesse sua localização para sugerir locais públicos verificados no DF e validar o Check-in Final."
         }
       ],
-      "expo-notifications"
-    ]
+      "expo-notifications",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "O Bubbles usa o microfone apenas para transcrever o seu pedido falado. O áudio não é armazenado.",
+          "recordAudioAndroid": true
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6d15604a-147c-4235-92e3-d5016d4e3772"
+      }
+    },
+    "owner": "yansantoss",
+    "updates": {
+      "url": "https://u.expo.dev/6d15604a-147c-4235-92e3-d5016d4e3772"
+    }
   }
 }

@@ -3,6 +3,7 @@ import { useFocusEffect, type CompositeScreenProps } from '@react-navigation/nat
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useCallback, useEffect, useState } from 'react'
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -26,6 +27,7 @@ import {
 } from '../components/Primitives'
 import type { MainTabParamList, RootStackParamList } from '../navigation/types'
 import { openExternalLink } from '../services/nativeFeatures'
+import { formatElapsed, useVoiceRequest } from '../services/voiceInput'
 import { useApp } from '../state/AppContext'
 import { colors, radii, shadows, useTypography } from '../theme/tokens'
 import {
@@ -80,6 +82,23 @@ export function HomeScreen({ navigation }: HomeProps) {
     notify,
   } = useApp()
 
+  // Pedido falado → Whisper (servidor) → texto no campo; o áudio não é guardado (RNF02)
+  const handleTranscribed = useCallback(
+    (text: string) => {
+      const current = requestText.trim()
+      setRequestText((current ? `${current} ${text}` : text).slice(0, 500))
+      notify('Pedido transcrito. Confira o texto e toque em "Encontrar meu grupo".')
+    },
+    [requestText, setRequestText, notify],
+  )
+  const voice = useVoiceRequest(handleTranscribed, notify)
+  const micLabel =
+    voice.status === 'recording'
+      ? `Parar ${formatElapsed(voice.elapsedMs)}`
+      : voice.status === 'transcribing'
+        ? 'Ouvindo…'
+        : 'Falar'
+
   useFocusEffect(
     useCallback(() => {
       refreshZeroTurn()
@@ -104,10 +123,6 @@ export function HomeScreen({ navigation }: HomeProps) {
     } else if (outcome === 'pairing') {
       navigation.navigate('PairingSlot')
     }
-  }
-
-  const handleVoiceHint = () => {
-    notify('Toque no campo acima e use o microfone do teclado do celular para ditar seu pedido.')
   }
 
   const handleRefreshGps = async () => {
@@ -171,13 +186,28 @@ export function HomeScreen({ navigation }: HomeProps) {
               textAlignVertical="top"
             />
             <Pressable
+              testID="voice-button"
               accessibilityRole="button"
-              accessibilityLabel="Gravar pedido por voz"
-              onPress={handleVoiceHint}
-              style={({ pressed }) => [styles.micButton, pressed && { opacity: 0.85 }]}
+              accessibilityLabel={
+                voice.status === 'recording' ? 'Parar gravação e transcrever' : 'Gravar pedido por voz'
+              }
+              accessibilityState={{ busy: voice.status === 'transcribing' }}
+              disabled={voice.status === 'transcribing'}
+              onPress={voice.toggle}
+              style={({ pressed }) => [
+                styles.micButton,
+                voice.status === 'recording' && styles.micButtonRecording,
+                pressed && { opacity: 0.85 },
+              ]}
             >
-              <Icon name="mic" size={24} color={colors.ink} />
-              <Text style={styles.micText}>Falar</Text>
+              {voice.status === 'transcribing' ? (
+                <ActivityIndicator size="small" color={colors.ink} />
+              ) : (
+                <Icon name="mic" size={24} color={voice.status === 'recording' ? colors.pureWhite : colors.ink} />
+              )}
+              <Text style={[styles.micText, voice.status === 'recording' && { color: colors.pureWhite }]}>
+                {micLabel}
+              </Text>
             </Pressable>
           </View>
           <View style={styles.requestBottom}>
@@ -881,6 +911,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     paddingVertical: 10,
+  },
+  micButtonRecording: {
+    backgroundColor: colors.orange,
   },
   micText: {
     fontSize: 12,

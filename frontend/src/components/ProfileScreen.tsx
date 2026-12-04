@@ -12,6 +12,7 @@ export function Profile({
   onEditInterests,
   onEditStyle,
   onOpenLegal,
+  onSignOut,
 }: {
   profile: MemberProfile
   activeMeeting: ScheduledMeeting | null
@@ -22,6 +23,7 @@ export function Profile({
   onEditInterests: () => void
   onEditStyle: () => void
   onOpenLegal: (tab: 'terms' | 'privacy') => void
+  onSignOut: () => void
 }) {
   const [openSection, setOpenSection] = useState<'region' | 'privacy' | 'accessibility' | 'name' | null>(null)
 
@@ -221,6 +223,10 @@ export function Profile({
             </div>
           </section>
         )}
+
+        <button type="button" className="text-button centered" onClick={onSignOut}>
+          Sair da conta
+        </button>
       </main>
     </>
   )
