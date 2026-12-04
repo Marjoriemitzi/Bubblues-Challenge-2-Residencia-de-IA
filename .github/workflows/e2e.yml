@@ -1,0 +1,86 @@
+name: E2E (API real + Expo Web + Web)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COMPOSE: docker compose -p bubbles-e2e -f docker-compose.yml -f docker-compose.e2e.yml
+
+jobs:
+  e2e:
+    name: Stack real + Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # O docker-compose.yml base referencia env_file: .env (o override E2E o ignora,
+      # mas o arquivo precisa existir para o compose validar a configuracao).
+      - name: Criar .env vazio
+        run: touch .env
+
+      - name: Subir Postgres + API
+        run: $COMPOSE up -d --build --wait postgres api
+
+      - name: Seed do catalogo E2E + embeddings
+        run: ./tests/e2e/seed.sh
+
+      - name: Testes unitarios do backend (dentro do container da API)
+        run: $COMPOSE exec -T -w /app/backend api python -m pytest -q -p no:cacheprovider
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: E2E do backend (pytest + httpx contra a API real)
+        working-directory: tests/e2e/backend
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -v
+        env:
+          E2E_BASE_URL: http://localhost:18000
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Dependencias (mobile + web)
+        run: |
+          npm ci --prefix mobile --no-audit --no-fund
+          npm ci --prefix frontend --no-audit --no-fund
+          npx --prefix mobile playwright install --with-deps chromium
+
+      - name: Playwright - app Expo (react-native-web)
+        working-directory: mobile
+        run: npx playwright test
+
+      - name: Playwright - web Vite
+        working-directory: frontend
+        run: npx playwright test
+
+      - name: Logs da API em caso de falha
+        if: failure()
+        run: $COMPOSE logs api --tail 300
+
+      - name: Relatorios Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-reports
+          path: |
+            mobile/playwright-report
+            frontend/playwright-report
+          if-no-files-found: ignore
+
+      - name: Derrubar stack
+        if: always()
+        run: $COMPOSE down -v
