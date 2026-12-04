@@ -68,6 +68,12 @@ async def lifespan(_app: FastAPI):
 
     yield
 
+    try:
+        from orchestrator.observabilidade import descarregar  # noqa: PLC0415
+
+        descarregar()  # envia traces pendentes do Langfuse antes de encerrar
+    except Exception:  # noqa: BLE001
+        pass
     close_pool()
     logger.info("Backend Bubbles encerrado.")
 

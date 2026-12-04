@@ -61,6 +61,23 @@ Os testes rodam em containers (`python:3.11-slim` e `mcr.microsoft.com/playwrigh
 - **Limite de uso:** as transcrições são atendidas uma por vez. Um pedido na fila por mais de 45 s recebe 503 e o app sugere digitar.
 - **E2E:** `mobile/e2e/voice.spec.ts` e `frontend/e2e/voice.spec.ts` usam um microfone falso do Chromium com `tests/e2e/fixtures/pedido-voz.wav`.
 
+## 6.2 Tracing no Langfuse
+
+O tracing é ativado pelas chaves `LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY` (no vault, para produção), com `LANGFUSE_BASE_URL=https://us.cloud.langfuse.com`. Sem chave, ou sob pytest, `orchestrator/observabilidade.py` não faz nada.
+
+| Trace | Observações | O que mostra |
+|---|---|---|
+| `voz` (tags `voz`, `android`/`ios`/`web`) | `voz.transcrever_pedido` → `whisper.transcrever` (generation) | Texto captado, duração do áudio e da fala (VAD), confiança por segmento (`avg_logprob`, `no_speech_prob`), tempos de fila/carga/transcrição. Recusas e erros aparecem como `WARNING`/`ERROR` com a etapa (`formato`, `tamanho`, `vazio`, `fila`, `whisper (...)`, `sem_fala`). |
+| `intencao` (tag `nlu`) | `api.intent` → `llm.chat` | Interpretação do pedido (atividade, região) e as chamadas ao DeepSeek. |
+| `recomendacao` (tag `busca`) | `pedido` → nós do grafo → tools e gate | Busca híbrida, auditoria e caminho percorrido no LangGraph. |
+
+**Privacidade:**
+- O áudio nunca é enviado ao Langfuse.
+- O texto transcrito só vai para o trace com `LANGFUSE_LOG_TRANSCRIPTS=true`. Em produção esse valor vem de `langfuse_log_transcripts` em `group_vars`.
+- O conteúdo das mensagens ao LLM só vai com `LANGFUSE_LOG_CONTENT=1`, que fica desligado em produção.
+
+**Leitura pela API:** o Langfuse Cloud removeu `/api/public/traces` em 16/11/2026. Use `GET /api/public/v2/observations` e agrupe por `traceId`.
+
 ## 7. Deploy na Azure (VM `bubbles-vm`, North Central US)
 
 O que vai para a VM: `postgres`, `api`, `caddy` (HTTPS automático) e o **`airflow-scheduler`**, sem a interface web do Airflow. `db-migrate` e `airflow-init` rodam como dependências one-shot.

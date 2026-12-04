@@ -7,6 +7,9 @@ Regras:
   - RNF02: o NLU manda o TEXTO LIVRE do usuario ao LLM, entao por padrao NAO se grava conteudo de mensagens (so numero de
     mensagens, papeis, nomes de tools, tokens). `LANGFUSE_LOG_CONTENT=1` liga o conteudo (so para depuracao local).
     Mensagens de excecao tambem nao vao para o trace (podem conter dados); so o nome da classe.
+  - Entrada por voz: `LANGFUSE_LOG_TRANSCRIPTS=1` grava o TEXTO transcrito pelo Whisper (para ver o que foi captado).
+    O audio em si nunca vai para o trace.
+  - `contexto_trace(...)` agrupa as observacoes de uma requisicao num trace com nome e tags.
   - Observacoes aninhadas: dentro de um experimento do Langfuse elas viram filhas do trace do item automaticamente.
 
 Uso:
@@ -33,6 +36,11 @@ def _verdadeiro(nome: str, padrao: str = "") -> bool:
 
 def logar_conteudo() -> bool:
     return _verdadeiro("LANGFUSE_LOG_CONTENT")
+
+
+def logar_transcricoes() -> bool:
+    """Grava no trace o texto transcrito do audio (o audio nunca e enviado)."""
+    return _verdadeiro("LANGFUSE_LOG_TRANSCRIPTS")
 
 
 def configurar(cliente: Any) -> None:
@@ -117,10 +125,12 @@ def observar(nome: str, tipo: str = "span", *, input: Any = None, metadata: Opti
     try:
         yield _Seguro(obs)
     except BaseException as exc:
-        try:
-            obs.update(level="ERROR", status_message=type(exc).__name__)  # so a classe: a mensagem pode ter dados
-        except Exception:  # noqa: BLE001
-            pass
+        # Erros HTTP (ex.: HTTPException do FastAPI) ja chegam anotados por quem os levantou: preserva o motivo.
+        if getattr(exc, "status_code", None) is None:
+            try:
+                obs.update(level="ERROR", status_message=type(exc).__name__)  # so a classe: a mensagem pode ter dados
+            except Exception:  # noqa: BLE001
+                pass
         try:
             cm.__exit__(type(exc), exc, exc.__traceback__)
         except Exception:  # noqa: BLE001
@@ -131,6 +141,31 @@ def observar(nome: str, tipo: str = "span", *, input: Any = None, metadata: Opti
             cm.__exit__(None, None, None)
         except Exception:  # noqa: BLE001
             pass
+
+
+@contextmanager
+def contexto_trace(nome: str, *, tags: Optional[list] = None, user_id: Optional[str] = None,
+                   session_id: Optional[str] = None, metadata: Optional[Dict[str, str]] = None) -> Iterator[None]:
+    """Da nome e tags ao trace das observacoes criadas dentro do bloco (no-op sem Langfuse)."""
+    cm = None
+    if cliente() is not None:
+        try:
+            from langfuse import propagate_attributes  # noqa: PLC0415
+
+            ambiente = os.getenv("LANGFUSE_TRACING_ENVIRONMENT") or os.getenv("APP_ENV") or None
+            cm = propagate_attributes(trace_name=nome, tags=tags, user_id=user_id, session_id=session_id,
+                                      metadata=metadata, environment=ambiente)
+            cm.__enter__()
+        except Exception:  # noqa: BLE001
+            cm = None
+    try:
+        yield
+    finally:
+        if cm is not None:
+            try:
+                cm.__exit__(None, None, None)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def resumo_mensagens(mensagens: Any) -> Dict[str, Any]:

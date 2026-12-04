@@ -24,4 +24,6 @@ db_user: postgres
 deepseek_model: deepseek-flash
 retrieval_mode: llm
 communication_mode: llm
-langfuse_base_url: https://cloud.langfuse.com
+langfuse_base_url: https://us.cloud.langfuse.com   # regiao da conta (chaves so valem na propria regiao)
+# Grava no trace o texto transcrito do audio (o audio nunca vai). Desligue se nao precisar auditar a voz.
+langfuse_log_transcripts: true

@@ -111,3 +111,39 @@ def test_entrada_por_voz_desativada(client, capturado, monkeypatch):
     finally:
         get_settings.cache_clear()
     assert r.status_code == 503
+
+
+def test_trace_registra_motivo_da_recusa(client, capturado):
+    from orchestrator import observabilidade
+    from orchestrator.tests.test_audio_input import _FakeLangfuse
+
+    fake = _FakeLangfuse()
+    observabilidade.configurar(fake)
+    try:
+        r = client.post("/api/intent/transcribe", files={"audio": ("x.txt", b"oi", "text/plain")},
+                        headers={"user-agent": "okhttp/4.12"})
+    finally:
+        observabilidade.configurar(None)
+    assert r.status_code == 415
+    (obs,) = [o for o in fake.observacoes if o["nome"] == "voz.transcrever_pedido"]
+    assert obs["metadata"]["plataforma"] == "android"
+    final = obs["updates"][-1]
+    assert final["level"] == "WARNING" and final["status_message"] == "formato: HTTP 415"
+    assert final["output"]["etapa"] == "formato"
+
+
+def test_trace_de_sucesso_tem_status_e_duracao(client, capturado):
+    from orchestrator import observabilidade
+    from orchestrator.tests.test_audio_input import _FakeLangfuse
+
+    fake = _FakeLangfuse()
+    observabilidade.configurar(fake)
+    try:
+        r = client.post("/api/intent/transcribe", files={"audio": ("p.m4a", b"AUDIO", "audio/m4a")})
+    finally:
+        observabilidade.configurar(None)
+    assert r.status_code == 200
+    (obs,) = [o for o in fake.observacoes if o["nome"] == "voz.transcrever_pedido"]
+    metas = [u["metadata"] for u in obs["updates"] if "metadata" in u]
+    assert metas[-1]["bytes"] == 5 and metas[-1]["formato"] == ".m4a" and "fila_ms" in metas[-1]
+    assert obs["updates"][-1]["output"] == {"status": 200, "caracteres": len("Quero um café tranquilo na Asa Sul")}
