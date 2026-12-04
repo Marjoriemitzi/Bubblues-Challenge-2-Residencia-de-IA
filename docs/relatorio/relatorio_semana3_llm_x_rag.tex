@@ -1,0 +1,284 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{url}
+\urlstyle{tt}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\newcommand{\pat}{Precision@3}
+\newtcolorbox{aviso}[1][]{colback=orange!8,colframe=orange!70!black,title=#1,fonttitle=\bfseries}
+\newtcolorbox{destaque}[1][]{colback=blue!5,colframe=blue!50!black,title=#1,fonttitle=\bfseries}
+
+\title{\textbf{Avalia\c{c}\~ao Comparativa LLM $\times$ RAG e Otimiza\c{c}\~ao de M\'etricas}\\[0.4em]
+\large Bubbles --- Encontros Presenciais Seguros para Combate \`a Solid\~ao\\
+Semana 3 --- Resid\^encia em IA (TIC-IA), Grupo 10}
+\author{Equipe Bubbles}
+\date{Novembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este documento consolida o estudo comparativo entre LLM pura e diferentes formas de uso de RAG (com e sem LLM)
+no projeto Bubbles, que recomenda locais seguros de Brasília para pequenos encontros presenciais. Foram comparadas
+quatro arquiteturas sobre 18 casos de teste, com \textbf{chamadas reais à API do DeepSeek}
+(\texttt{deepseek-chat}, temperatura 0), avaliando \pat, presença dos locais no catálogo verificado,
+fundamentação, abstenção correta, latência e tokens. Também se descreve a calibração dos pesos do score híbrido.
+Os resultados reais divergem em pontos importantes do relatório inicial, que usava um benchmark simulado;
+as diferenças e as limitações do experimento estão registradas explicitamente.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Contexto e objetivo}
+
+O Bubbles ajuda pessoas em situação de isolamento social (em especial adultos e idosos) a formar vínculos
+presenciais em grupos de 3 a 8 pessoas, em estabelecimentos e espaços públicos verificados de Brasília. Erros têm
+impacto real: recomendar um local fechado, inexistente ou inacessível a uma pessoa cadeirante pode inviabilizar o
+encontro ou colocar os participantes em risco.
+
+O desafio da Semana 3 teve três frentes:
+\begin{enumerate}[nosep]
+  \item comparar empiricamente \textbf{LLM pura} versus \textbf{RAG};
+  \item investigar \textbf{diferentes formas de usar RAG} (com e sem LLM), explicando \emph{o que muda e por que muda};
+  \item \textbf{melhorar as métricas} e fundamentar a escolha de modelos.
+\end{enumerate}
+
+%=====================================================================
+\section{Metodologia}
+
+\subsection{Conjunto de testes}
+Os testes usam \textbf{18 casos} (TC-01 a TC-18, \texttt{docs/avaliacao/pedidos\_teste.json}): 15 pedidos regulares
+(idosos com restrição de mobilidade, jogos de tabuleiro, clubes de leitura, veganos, cinéfilos, tutores de pets
+etc.), 1 pedido ambíguo (TC-16), 1 impossível (TC-17: cafeteria vegana com pista de patinação no gelo às 03:30) e
+1 fora de escopo (TC-18: frete e mudança). Os dois últimos exigem \textbf{abstenção}.
+
+\subsection{Ambiente do experimento}
+\begin{itemize}[nosep]
+  \item \textbf{LLM:} DeepSeek \texttt{deepseek-chat}, temperatura 0, chamadas reais. Latência e tokens vêm da resposta
+        da API (soma das chamadas de cada consulta; as chamadas do juiz, descrito abaixo, não entram).
+  \item \textbf{Catálogo:} 25 POIs de Brasília mantidos em memória (\texttt{scripts/eval\_benchmark.js}).
+  \item \textbf{Recuperação:} cosseno entre vetores \textbf{manuais de 16 dimensões} (consulta e POI) e score
+        multifatorial. \textbf{Não} foram usados PostGIS, pgvector nem o modelo de embeddings de 768 dimensões.
+\end{itemize}
+
+\subsection{Métricas e como foram medidas}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Métrica} & \textbf{Cálculo neste experimento} \\
+\midrule
+\pat & Fração dos locais citados que constam em \texttt{locais\_esperados\_relevantes} (no TC-16, qualquer POI público verificado), média dos 16 pedidos não-abstenção. \\
+Locais no catálogo & Fração dos locais citados que casam (por nome) com um POI do catálogo verificado. \emph{Não} prova inexistência no mundo real (ver Seção~\ref{sec:limites}). \\
+Fundamentação & Por consulta: todos os locais citados estão no catálogo, respeitam acessibilidade e raio exigidos, e (Testes 3 e 4) um \textbf{juiz LLM} não aponta afirmação sem suporte nos fatos do catálogo. \\
+Abstenção correta & Resposta sem nenhum local nos casos TC-17 e TC-18. \\
+Latência / tokens & Medidos na API; no Teste 2, tempo do ranking em memória. \\
+\bottomrule
+\end{tabularx}
+\caption{Métricas.}
+\end{table}
+
+%=====================================================================
+\section{Os quatro testes: o que muda e por que muda}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Teste} & \textbf{Pipeline} & \textbf{Característica central} \\
+\midrule
+1. LLM pura & Consulta $\to$ LLM & Só memória paramétrica \\
+2. RAG sem LLM & Embedding $\to$ cosseno (limiar 0,5) $\to$ lista & Recuperação pura, sem texto \\
+3. RAG clássico & Cosseno ($k{=}3$) $\to$ prompt $\to$ LLM & Contexto bruto, sem filtros nem NLU \\
+4. RAG modular (Bubbles) & NLU (LLM) + guardrails $\to$ score híbrido $\to$ LLM \emph{grounded} $\to$ validador & Camadas desacopladas \\
+\bottomrule
+\end{tabularx}
+\caption{Arquiteturas comparadas.}
+\end{table}
+
+\paragraph{Teste 1 --- LLM pura.} A consulta vai direto ao modelo, que devolve até 3 locais em JSON.
+\paragraph{Teste 2 --- RAG sem LLM.} Cosseno entre consulta e POIs; devolve o Top-3 sem texto e abstém-se se o
+melhor cosseno ficar abaixo de 0,5.
+\paragraph{Teste 3 --- RAG clássico.} Cosseno puro ($w_v=1$), sem filtros; os 3 vizinhos entram no prompt de uma
+LLM geradora, que escolhe quais citar.
+\paragraph{Teste 4 --- RAG modular.} (1)~NLU feita por LLM extrai um contrato com escopo, viabilidade e restrições
+(a abstenção vem daqui, \emph{não} do rótulo do caso de teste); (2)~score multifatorial
+\begin{equation}
+  \text{Score} = w_v\,\text{Similaridade} + w_d\,\text{Distância} + w_r\,\text{Reputação} + w_c\,\text{Compatibilidade}
+\end{equation}
+sobre o catálogo, com as restrições extraídas pela NLU; (3)~geração acolhedora restrita aos POIs validados;
+(4)~validador determinístico que bloqueia a citação de locais do catálogo fora do Top-3 (não chegou a atuar).
+
+%=====================================================================
+\section{Resultados}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccrr@{}}
+\toprule
+\textbf{Configuração} & \textbf{\pat} & \textbf{No catál.} & \textbf{Fundam.} & \textbf{Abst.} & \textbf{Latência} & \textbf{Tokens} \\
+\midrule
+1. LLM pura                    & 31,3\% & 39,6\%  & 0,0\%  & 100,0\% & 2328 ms & 362 \\
+2. RAG sem LLM                 & 79,2\% & 100,0\% & 100,0\% & 50,0\% & $\approx$1 ms & 0 \\
+3. RAG clássico                & 87,5\%$^{*}$ & 100,0\% & 37,5\% & 100,0\% & 1854 ms & 565 \\
+4A. Modular (pesos Sem. 2) & 60,4\% & 100,0\% & 75,0\% & 100,0\% & 3076 ms & 938 \\
+\textbf{4B. Modular (otimizado)} & \textbf{68,8\%} & 100,0\% & 75,0\% & 100,0\% & 3142 ms & 940 \\
+4C. Modular (refinado) & 66,7\% & 100,0\% & 68,8\% & 100,0\% & 3087 ms & 941 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados reais (DeepSeek, 18 casos; fonte: \texttt{resultados\_semana3\_deepseek.json}).
+$^{*}$Calculada sobre os locais efetivamente citados, em média cerca de 2 por consulta, o que a favorece.}
+\label{tab:resultados}
+\end{table}
+
+\paragraph{O que os dados mostram.}
+\begin{itemize}
+  \item \textbf{LLM pura:} dos 48 locais citados, 29 não casam com o catálogo (ex.: ``Café Secreto'', ``Vegana Praia'',
+        ``Lanchonete Universitária'') e a \pat{} é baixa (31,3\%). Porém \textbf{o DeepSeek se absteve corretamente} no
+        TC-17 e no TC-18, ao contrário do que o relatório inicial afirmava (0\%).
+  \item \textbf{RAG sem LLM:} \pat{} de 79,2\%, latência desprezível e custo zero, mas \textbf{errou o TC-17}: devolveu
+        três cafeterias (cosseno 0,625, acima do limiar). O acerto no TC-18 é um artefato: o vetor de consulta do
+        TC-18 é nulo, então o cosseno é 0 e o limiar dispara. Sem NLU, o sistema não ``entende'' o escopo.
+  \item \textbf{RAG clássico:} maior \pat{} (87,5\%), mas \textbf{fundamentação de apenas 37,5\%}: em 10 das 16
+        consultas o juiz apontou afirmações sem suporte nos fatos (ex.: ``pistas planas'', ``sombra de árvores'',
+        ``ambiente reservado''), ou menções a POIs fora do contexto. Diferentemente do esperado, a LLM abstém-se
+        nos pedidos TC-17 e TC-18 ao receber contexto claramente inadequado.
+  \item \textbf{RAG modular:} 100\% de abstenção \emph{por NLU}, 100\% no catálogo e fundamentação de 75\%
+        (4 consultas reprovadas contra 10 do Teste 3). Em compensação a \pat{} é menor que a do RAG clássico e a
+        latência é cerca de 70\% maior (três chamadas ao modelo, mais NLU e geração).
+  \item \textbf{Latência:} nenhuma configuração com LLM cumpre a meta de $<1000$ ms; o Teste 4 fica por volta de
+        3,1 s, contra 1,9 s do Teste 3.
+\end{itemize}
+
+%=====================================================================
+\section{Melhoria de métricas}
+
+\subsection{Calibração dos pesos do score}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Configuração} & $w_v$ & $w_d$ & $w_r$ & $w_c$ & \textbf{\pat (real)} \\
+\midrule
+Inicial (Semana 2)      & 0,40 & 0,25 & 0,15 & 0,20 & 60,4\% \\
+\textbf{Otimizada (4B)} & 0,45 & 0,15 & 0,15 & 0,25 & \textbf{68,8\%} ($+8{,}3$ p.p.) \\
+Refinada (4C)           & 0,50 & 0,05 & 0,15 & 0,30 & 66,7\% ($+6{,}3$ p.p.) \\
+\bottomrule
+\end{tabular}
+\caption{Pesos testados e \pat{} obtida na execução real.}
+\end{table}
+
+A hipótese da Semana 3 é que $w_d=0{,}25$ penalizava em excesso locais temáticos mais distantes (em Brasília, 4 a
+6 km são normais). Reduzir $w_d$ e elevar $w_v$ e $w_c$ \textbf{melhorou} a \pat{} (+8,3 p.p. em 4B), mas reduzi-lo
+ainda mais (4C) \textbf{não} ajudou. A configuração \textbf{4B} é, portanto, a melhor medida e a mantida.
+Mesmo assim, cada consulta vale 6,25 p.p. de \pat{} média (16 consultas), então diferenças de poucos pontos não são
+estatisticamente conclusivas.
+
+\subsection{Modelos}
+\begin{itemize}
+  \item \textbf{LLM:} o experimento usou \texttt{deepseek-chat}. Não foram executados GPT-4o-mini nem Llama 3.3 70B;
+        as comparações de latência e custo desses modelos no relatório inicial são estimativas, não medições.
+  \item \textbf{Embeddings:} o modelo local \texttt{paraphrase-multilingual-mpnet-base-v2} (768 dim.) é a escolha de
+        produto por privacidade, latência e ausência de limites de taxa, mas \textbf{não foi exercitado} neste
+        benchmark, que usa vetores manuais de 16 dimensões.
+\end{itemize}
+
+%=====================================================================
+\section{Decisão para o produto}
+
+\begin{destaque}[Arquitetura recomendada]
+\textbf{RAG modular com NLU estruturada}, pesos $(w_v, w_d, w_r, w_c) = (0{,}45;\,0{,}15;\,0{,}15;\,0{,}25)$.
+Justificativa: foi a única a combinar abstenção correta por raciocínio explícito (NLU) com fundamentação
+substancialmente melhor que a do RAG clássico (75\% contra 37,5\%).
+\end{destaque}
+
+Pontos a resolver antes de considerar a decisão sólida:
+\begin{itemize}[nosep]
+  \item \textbf{Latência:} cerca de 3,1 s contra a meta de 1 s; avaliar modelo mais rápido, NLU em paralelo à
+        busca ou cache.
+  \item \textbf{Fundamentação:} 25\% das consultas ainda têm afirmações sem suporte (ex.: ``tomadas'', ``banquinhos
+        à sombra''); endurecer o prompt e exibir apenas atributos presentes nos metadados.
+  \item \textbf{Teste 2 no TC-17:} um filtro de escopo/viabilidade barato (regras ou NLU leve) tornaria o RAG sem
+        LLM competitivo em latência e custo.
+\end{itemize}
+
+%=====================================================================
+\section{Limitações e ressalvas}
+\label{sec:limites}
+
+\begin{aviso}[Diferença em relação ao relatório inicial]
+O benchmark original (\texttt{benchmark\_semana3\_llm\_rag.js}) \textbf{não chamava nenhuma LLM}: respostas da LLM
+pura, latências, tokens e abstenções do TC-17/TC-18 eram valores fixos no código. Por isso seus números
+(ex.: \pat{} de 16,7\%, abstenção de 0\% da LLM pura, \pat{} de 75,0\% e 77,1\% do Bubbles) \textbf{não devem ser
+usados}. Este documento substitui aqueles resultados pelos da execução real
+(\texttt{benchmark\_semana3\_deepseek.js}). Os gráficos do relatório antigo foram removidos pelo mesmo motivo.
+\end{aviso}
+
+\begin{itemize}
+  \item \textbf{``Existência'' é presença no catálogo.} O catálogo tem só 25 POIs. A LLM pura pode citar lugares
+        reais que não estão nele (ex.: Parque Ecológico do Guará, Livraria Cultura); o número de 39,6\% é um \emph{limite
+        inferior} de existência real, e não uma taxa de alucinação. Confirmar a existência exigiria checagem externa
+        (OSM/Google).
+  \item \textbf{Embeddings artificiais.} Consulta e POIs usam vetores de 16 dimensões escritos à mão, e o vetor do
+        TC-18 é nulo. A qualidade da recuperação (e, portanto, a \pat{} dos Testes 2 a 4) não representa o
+        sistema com pgvector e embeddings reais.
+  \item \textbf{Juiz LLM não validado.} A fundamentação depende de um juiz (o mesmo DeepSeek, temperatura 0) que
+        pode ser rigoroso ou inconsistente (ex.: marcou como não sustentada a menção a POIs fora do contexto).
+        Convém amostrar manualmente suas decisões.
+  \item \textbf{\pat{} do Teste 3} é calculada sobre menos de 3 locais quando a LLM escolhe citar menos.
+  \item \textbf{Amostra pequena e única execução.} Há 16 consultas regulares e 2 de abstenção; os pesos foram
+        ajustados e avaliados nos mesmos casos (risco de \emph{overfitting}), e cada configuração foi executada uma
+        vez. Faltam um conjunto de validação separado e repetições.
+  \item \textbf{Latência de rede.} Inclui o tempo de ida e volta à API do DeepSeek a partir de uma máquina local,
+        e não reflete produção.
+\end{itemize}
+
+%=====================================================================
+\section{Artefatos e reprodução}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Artefato} & \textbf{Caminho} \\
+\midrule
+Benchmark real (DeepSeek) & \path{docs/relatorio/benchmark_semana3_deepseek.js} \\
+Resultados reais (JSON, com respostas e notas do juiz) & \path{docs/relatorio/resultados_semana3_deepseek.json} \\
+Casos de teste e catálogo & \path{docs/avaliacao/pedidos_teste.json}, \path{scripts/eval_benchmark.js} \\
+Benchmark simulado (descartado) & \path{scripts/benchmark_semana3_llm_rag.js} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+O script foi escrito para ficar em \texttt{scripts/} da branch \texttt{feat/semana3-llm-rag}, onde importa
+\texttt{eval\_benchmark.js}. Para reproduzir:
+\begin{verbatim}
+# .env na raiz com DEEPSEEK_KEY=<chave> (nao versionar)
+node scripts/benchmark_semana3_deepseek.js
+\end{verbatim}
+
+\end{document}
