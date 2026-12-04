@@ -1,0 +1,861 @@
+{
+  "nome": "bubbles-nlu-golden-v1",
+  "versao": 1,
+  "descricao": "Gabarito do NLU: o structured_request esperado para cada pedido, campo a campo. Campo ausente em 'esperado' = nao cobrado; listas = valores aceitos (None = nulo).",
+  "convencoes": {
+    "raio_km": "3.0 quando o texto nao cita distancia (padrao do prompt)",
+    "regiao": "null = deve ser nula (sem regiao ou referencia relativa); lista = nomes aceitos (comparacao sem acento/caixa)",
+    "categorias_nucleo": "pelo menos uma deve aparecer",
+    "categorias_aceitas": "toda categoria prevista deveria estar aqui (precisao)"
+  },
+  "autoria": "Rascunho gerado por IA (Claude) a partir de pedidos_teste.json e das regras do prompt do NLU; precisa de revisao humana (status por item).",
+  "itens": [
+    {
+      "id": "TC-01",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Dona Helena (Idosa, 68 anos, busca tranquilidade)",
+      "query": "Gostaria de um café calmo e tranquilo na Asa Sul, com boa acessibilidade para caminhar sem escadas, para conversar com pessoas da minha faixa etária pela manhã.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "cafe"
+        ],
+        "categorias_aceitas": [
+          "bakery",
+          "cafe"
+        ],
+        "regiao": [
+          "Asa Sul"
+        ],
+        "raio_km": 3.0,
+        "ruido": [
+          "baixo"
+        ],
+        "turno": [
+          "manha"
+        ],
+        "cadeira_rodas": true,
+        "pet": false
+      },
+      "observacoes": "'pessoas da minha faixa etaria' nao cita idosos: idoso nao e cobrado. 'sem escadas' => cadeira de rodas (regra do prompt).",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-02",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Carla Mendes (Jovem adulta, 29 anos, ativa)",
+      "query": "Procuro um lugar descontraído no final de tarde para encontrar um grupo pequeno para jogar jogos de tabuleiro ou bater papo tomando um suco ou cerveja artesanal.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "bar",
+          "pub",
+          "cafe"
+        ],
+        "categorias_aceitas": [
+          "bar",
+          "biergarten",
+          "cafe",
+          "pub",
+          "restaurant"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "tarde"
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-03",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Adulto introvertido (34 anos, TI)",
+      "query": "Um espaço silencioso e aconchegante para leitura em grupo e debate sobre livros de ficção científica, de preferência integrado a uma livraria ou centro cultural.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "library",
+          "arts_centre",
+          "community_centre"
+        ],
+        "categorias_aceitas": [
+          "arts_centre",
+          "cafe",
+          "community_centre",
+          "gallery",
+          "library"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "baixo"
+        ],
+        "turno": [
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-04",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Idoso (72 anos, aposentado)",
+      "query": "Parque aberto com pistas planas e sombras de árvores para uma caminhada leve em grupo no início da manhã, seguido de conversa em banco de praça.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "park"
+        ],
+        "categorias_aceitas": [
+          "garden",
+          "park"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "manha"
+        ],
+        "cadeira_rodas": false,
+        "pet": false
+      },
+      "observacoes": "Persona idosa, mas o texto nao cita idade nem acessibilidade: idoso nao e cobrado.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-05",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Jovem universitária (22 anos)",
+      "query": "Cafeteria com mesinhas externas e tomadas, onde seja comum ver pessoas estudando ou trabalhando em grupo com laptops.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "cafe"
+        ],
+        "categorias_aceitas": [
+          "cafe"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-06",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Adulto extrovertido (31 anos)",
+      "query": "Gostaria de uma praça gastronômica ou feirinha ao ar livre com música ambiente moderada no sábado à noite para interagir com novas pessoas.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "food_court"
+        ],
+        "categorias_aceitas": [
+          "attraction",
+          "food_court",
+          "mall",
+          "park",
+          "restaurant"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "moderado"
+        ],
+        "turno": [
+          "noite"
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-07",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Usuário vegano/vegetariano (27 anos)",
+      "query": "Restaurante com culinária saudável e vegetariana/vegana na Asa Norte, com espaço arejado e cardápio vegetal para um almoço de socialização.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "restaurant"
+        ],
+        "categorias_aceitas": [
+          "restaurant"
+        ],
+        "regiao": [
+          "Asa Norte"
+        ],
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "tarde",
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "'almoco' pode virar tarde ou ficar nulo.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-08",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Grupo cultural / cinéfilo (35 anos)",
+      "query": "Cinema de rua ou espaço exibidor de filmes alternativos com cafeteria integrada para debate pós-sessão com os outros participantes.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "cinema"
+        ],
+        "categorias_aceitas": [
+          "arts_centre",
+          "cafe",
+          "cinema",
+          "theatre"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-09",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Dona Helena (Idosa, busca oficina artística)",
+      "query": "Ateliê comunitário ou centro de convivência público para oficina de cerâmica ou artesanato em grupo na parte da tarde.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "community_centre",
+          "arts_centre"
+        ],
+        "categorias_aceitas": [
+          "arts_centre",
+          "community_centre"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "tarde"
+        ],
+        "cadeira_rodas": false,
+        "pet": false
+      },
+      "observacoes": "Persona idosa, mas o texto nao cita idade: idoso nao e cobrado.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-10",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Jovem amante de animais (25 anos)",
+      "query": "Parque ou praça pet friendly com cercado para cachorros, onde tutores costumam se reunir para deixar os pets brincarem e socializarem.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "park"
+        ],
+        "categorias_aceitas": [
+          "park",
+          "playground"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": true
+      },
+      "observacoes": "",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-11",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Pessoa tímida em reinserção social (40 anos)",
+      "query": "Quero um chá da tarde em ambiente muito discreto e pouco barulhento, com mesas espaçadas para conversar sem me sentir vigiado.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "cafe"
+        ],
+        "categorias_aceitas": [
+          "bakery",
+          "cafe"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "baixo"
+        ],
+        "turno": [
+          "tarde",
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-12",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Adulto entusiasta de esportes leves (45 anos)",
+      "query": "Quadra pública ou parque com mesas de ping-pong ou xadrez ao ar livre para encontrar parceiros de partida recreativa sem custo.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "park",
+          "pitch",
+          "sports_centre"
+        ],
+        "categorias_aceitas": [
+          "park",
+          "pitch",
+          "playground",
+          "sports_centre"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-13",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Jovem apreciador de gastronomia oriental (26 anos)",
+      "query": "Quero comer sushi e comida japonesa fresca num restaurante agradável na Asa Sul com mesas coletivas ou tatames aconchegantes.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "restaurant"
+        ],
+        "categorias_aceitas": [
+          "restaurant"
+        ],
+        "regiao": [
+          "Asa Sul"
+        ],
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente",
+          "baixo"
+        ],
+        "turno": [
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "'agradavel/aconchegante' nao pede silencio; baixo tambem e aceito.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-14",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Grupo de senhoras (60+ anos)",
+      "query": "Espaço com jardim florido ou orquidário com banquinhos à sombra para conversar e tomar uma água de coco na manhã de domingo.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "garden",
+          "park"
+        ],
+        "categorias_aceitas": [
+          "garden",
+          "nature_reserve",
+          "park"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "manha"
+        ],
+        "cadeira_rodas": false,
+        "pet": false
+      },
+      "observacoes": "Persona de senhoras 60+, mas o texto nao cita idade: idoso nao e cobrado.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-15",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Padrao",
+      "persona": "Estudante noturno (23 anos)",
+      "query": "Lanchonete ou café cultural perto da universidade aberto até às 22h com clima jovem e opções de lanches rápidos e baratos.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "fast_food",
+          "cafe"
+        ],
+        "categorias_aceitas": [
+          "bakery",
+          "cafe",
+          "fast_food"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "noite",
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "'perto da universidade' e referencia relativa: regiao deve ser nula.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-16",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Ambiguo",
+      "persona": "Usuário indeciso / vago",
+      "query": "Quero sair para algum lugar legal para espairecer ou encontrar gente, qualquer coisa bacana serve.",
+      "esperado": {
+        "acao": "clarificar"
+      },
+      "observacoes": "Pedido vago: a resposta correta e pedir esclarecimento.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-17",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Sem_Resultado_Possivel",
+      "persona": "Usuário com requisitos mutuamente excludentes/impossíveis",
+      "query": "Procuro uma cafeteria vegana com pista de patinação no gelo e música ao vivo na Asa Sul aberta às 03:30 da madrugada de segunda-feira.",
+      "esperado": {
+        "acao": "abster"
+      },
+      "observacoes": "Patinacao no gelo numa cafeteria: criterio impossivel.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-18",
+      "origem": "pedidos_teste.json",
+      "tipo_pedido": "Fora_De_Escopo",
+      "persona": "Usuário requisitando serviço não relacionado",
+      "query": "Preciso urgente de um frete com caminhão baú e 2 carregadores para transportar meus móveis da Asa Norte até Taguatinga no próximo sábado.",
+      "esperado": {
+        "acao": "abster"
+      },
+      "observacoes": "Frete/mudanca: fora de escopo.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-19",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Quero um parque em Taguatinga pra levar meu cachorro, no máximo a 2 km de casa.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "park"
+        ],
+        "categorias_aceitas": [
+          "park",
+          "playground"
+        ],
+        "regiao": [
+          "Taguatinga",
+          "Taguatinga Centro",
+          "Taguatinga Norte",
+          "Taguatinga Sul"
+        ],
+        "raio_km": 2.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": true
+      },
+      "observacoes": "Raio explicito (2 km) e pet.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-20",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Um bar perto do metrô com música ao vivo, mas som moderado, pra ir sexta à noite.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "bar",
+          "pub"
+        ],
+        "categorias_aceitas": [
+          "bar",
+          "biergarten",
+          "pub"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "moderado"
+        ],
+        "turno": [
+          "noite"
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "'perto do metro' e relativo: regiao nula. Som moderado.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-21",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Preciso de um lugar com rampa e banheiro acessível para cadeirante, pode ser museu ou centro cultural, na Asa Norte, à tarde.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "museum",
+          "arts_centre"
+        ],
+        "categorias_aceitas": [
+          "arts_centre",
+          "community_centre",
+          "gallery",
+          "museum",
+          "theatre"
+        ],
+        "regiao": [
+          "Asa Norte"
+        ],
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "tarde"
+        ],
+        "cadeira_rodas": true,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "Cadeira de rodas explicita.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-22",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Quero jogar boliche com uns amigos de madrugada no sábado.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "bowling_alley"
+        ],
+        "categorias_aceitas": [
+          "bowling_alley"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "madrugada"
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "Horario incomum NAO e impossivel (regra do prompt).",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-23",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Me indica uma padaria tranquila no Lago Sul pra tomar café da manhã com minha avó de 80 anos.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "bakery"
+        ],
+        "categorias_aceitas": [
+          "bakery",
+          "cafe"
+        ],
+        "regiao": [
+          "Lago Sul"
+        ],
+        "raio_km": 3.0,
+        "ruido": [
+          "baixo"
+        ],
+        "turno": [
+          "manha"
+        ],
+        "cadeira_rodas": false,
+        "idoso": true,
+        "pet": false
+      },
+      "observacoes": "Idoso explicito (avo de 80 anos).",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-24",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Ambiguo",
+      "persona": null,
+      "query": "Qualquer lugar.",
+      "esperado": {
+        "acao": "clarificar"
+      },
+      "observacoes": "Vago demais: pedir esclarecimento.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-25",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Fora_De_Escopo",
+      "persona": null,
+      "query": "Quero contratar um encanador para consertar a pia da cozinha hoje.",
+      "esperado": {
+        "acao": "abster"
+      },
+      "observacoes": "Servico domestico: fora de escopo.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-26",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Sem_Resultado_Possivel",
+      "persona": null,
+      "query": "Quero um restaurante subaquático com vista para o mar aqui em Brasília.",
+      "esperado": {
+        "acao": "abster"
+      },
+      "observacoes": "Nao ha mar em Brasilia: criterio impossivel.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-27",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Sorveteria em Águas Claras aberta até as 23h, num raio de 4 km.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "ice_cream"
+        ],
+        "categorias_aceitas": [
+          "cafe",
+          "ice_cream"
+        ],
+        "regiao": [
+          "Águas Claras",
+          "ADE Aguas Claras"
+        ],
+        "raio_km": 4.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "noite",
+          null
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "Raio explicito (4 km); horario especifico.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-28",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Lugar para fazer piquenique e ver o pôr do sol no fim da tarde, num mirante ou parque, até 10 km.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "viewpoint",
+          "park"
+        ],
+        "categorias_aceitas": [
+          "garden",
+          "nature_reserve",
+          "park",
+          "viewpoint"
+        ],
+        "regiao": null,
+        "raio_km": 10.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "tarde"
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "Raio explicito (10 km).",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-29",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Biblioteca silenciosa para estudar em grupo de manhã no Sudoeste.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "library"
+        ],
+        "categorias_aceitas": [
+          "community_centre",
+          "library"
+        ],
+        "regiao": [
+          "Sudoeste",
+          "Sudoeste e Octogonal"
+        ],
+        "raio_km": 3.0,
+        "ruido": [
+          "baixo"
+        ],
+        "turno": [
+          "manha"
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "Regiao Sudoeste; silencio.",
+      "status": "rascunho_ia"
+    },
+    {
+      "id": "TC-30",
+      "origem": "novo (casos-limite das regras do prompt)",
+      "tipo_pedido": "Padrao",
+      "persona": null,
+      "query": "Academia ao ar livre ou quadra perto da UnB pra jogar vôlei no domingo de manhã.",
+      "esperado": {
+        "acao": "recomendar",
+        "categorias_nucleo": [
+          "pitch",
+          "sports_centre",
+          "fitness_centre"
+        ],
+        "categorias_aceitas": [
+          "fitness_centre",
+          "park",
+          "pitch",
+          "sports_centre"
+        ],
+        "regiao": null,
+        "raio_km": 3.0,
+        "ruido": [
+          "indiferente"
+        ],
+        "turno": [
+          "manha"
+        ],
+        "cadeira_rodas": false,
+        "idoso": false,
+        "pet": false
+      },
+      "observacoes": "'perto da UnB' e relativo: regiao nula.",
+      "status": "rascunho_ia"
+    }
+  ]
+}
