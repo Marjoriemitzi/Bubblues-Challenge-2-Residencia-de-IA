@@ -1,0 +1,25 @@
+# HTTPS automatico (Let's Encrypt) no FQDN da Azure, ex.:
+#   bubbles-api.northcentralus.cloudapp.azure.com
+{$BUBBLES_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# API FastAPI (o app Expo e o web usam /api/*)
+	@api path /api/* /health /ready /docs /docs/* /openapi.json /redoc
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	# Web Vite (SPA): arquivos estaticos com fallback para index.html
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}

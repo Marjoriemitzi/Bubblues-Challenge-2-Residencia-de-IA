@@ -1,0 +1,10 @@
+# Copie para vault.yml, preencha e criptografe:
+#   cp vault.yml.example vault.yml && ansible-vault encrypt vault.yml
+# Gere segredos fortes com: openssl rand -hex 32
+vault_db_password: "TROQUE-ME"
+vault_jwt_secret_key: "TROQUE-ME-com-64-hex"
+vault_airflow_admin_password: "TROQUE-ME"
+vault_deepseek_api_key: ""
+vault_openai_api_key: ""
+vault_langfuse_public_key: ""
+vault_langfuse_secret_key: ""

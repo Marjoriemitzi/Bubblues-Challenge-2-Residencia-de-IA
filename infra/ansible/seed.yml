@@ -1,0 +1,60 @@
+# Carrega o catálogo (places + regioes) do banco LOCAL para a VM e gera os embeddings.
+# O pipeline OSM roda no Airflow local; aqui só transferimos o resultado.
+#
+#   ../../scripts/dump_catalogo.sh            # gera infra/ansible/catalogo.dump
+#   ansible-playbook seed.yml --ask-vault-pass
+- name: Seed do catálogo de Locais Verificados
+  hosts: bubbles
+  become: true
+  vars:
+    seed_dump: "{{ playbook_dir }}/catalogo.dump"
+    compose: "docker compose -p {{ compose_project }} {{ compose_files }}"
+  tasks:
+    - name: Dump local existe
+      become: false
+      delegate_to: localhost
+      ansible.builtin.stat:
+        path: "{{ seed_dump }}"
+      register: dump
+      failed_when: not dump.stat.exists
+
+    - name: Enviar dump
+      ansible.builtin.copy:
+        src: "{{ seed_dump }}"
+        dest: "{{ app_dir }}/catalogo.dump"
+        mode: "0600"
+
+    - name: Substituir places/regioes pelo catálogo local
+      ansible.builtin.shell:
+        cmd: |
+          set -euo pipefail
+          {{ compose }} exec -T postgres psql -U {{ db_user }} -d {{ db_name }} -v ON_ERROR_STOP=1 \
+            -c "TRUNCATE places, regioes RESTART IDENTITY;"
+          {{ compose }} exec -T postgres pg_restore -U {{ db_user }} -d {{ db_name }} \
+            --data-only --no-owner --exit-on-error < catalogo.dump
+        chdir: "{{ app_dir }}"
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Gerar embeddings que faltarem (sentence-transformers na API)
+      ansible.builtin.command:
+        cmd: "{{ compose }} exec -T -w /app/data-pipeline api python gerar_embeddings.py"
+        chdir: "{{ app_dir }}"
+      register: emb
+      changed_when: "'processados' in emb.stdout"
+
+    - name: Remover dump da VM
+      ansible.builtin.file:
+        path: "{{ app_dir }}/catalogo.dump"
+        state: absent
+
+    - name: Estado do catálogo
+      ansible.builtin.command:
+        cmd: "{{ compose }} exec -T api curl -fsS http://localhost:8000/ready"
+        chdir: "{{ app_dir }}"
+      register: ready
+      changed_when: false
+
+    - name: Resumo
+      ansible.builtin.debug:
+        msg: "{{ (ready.stdout | from_json).database }}"

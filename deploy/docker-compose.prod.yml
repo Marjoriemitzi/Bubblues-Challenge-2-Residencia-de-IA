@@ -1,0 +1,88 @@
+# Override de PRODUCAO (VM Azure). Sobe postgres, api, caddy e o airflow-scheduler
+# (db-migrate e airflow-init rodam como dependencias one-shot). A UI do Airflow
+# (airflow-webserver) NAO sobe: acompanhe pelos logs do scheduler.
+# Na VM, so a DAG de agendamento fica ativa; o pipeline OSM fica pausado (roda local).
+#
+#   docker compose -p bubbles -f docker-compose.yml -f deploy/docker-compose.prod.yml \
+#     up -d --build --remove-orphans --wait postgres api caddy airflow-scheduler
+#
+# Requer no .env da VM: DB_PASSWORD, JWT_SECRET_KEY, BUBBLES_DOMAIN (gerado pelo Ansible).
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    ports: !reset []          # banco nunca exposto fora da rede Docker
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 1536m
+
+  db-migrate:
+    logging: *default-logging
+
+  api:
+    ports: !reset []          # acesso so via Caddy (HTTPS)
+    environment:
+      HF_HOME: /hf-cache      # cache dos modelos (embeddings + Whisper) sobrevive a rebuilds
+    volumes:
+      - hf_cache:/hf-cache
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+
+  caddy:
+    image: caddy:2.10-alpine
+    container_name: bubbles_caddy
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      BUBBLES_DOMAIN: ${BUBBLES_DOMAIN:?defina BUBBLES_DOMAIN no .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/web:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *default-logging
+
+  airflow-init:
+    logging: *default-logging
+
+  airflow-scheduler:
+    environment:
+      # DAGs novas nascem pausadas; o Ansible ativa so bubbles_agendamento_encontros.
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__PARALLELISM: "4"
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "2"
+      AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: "60"
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --local"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 120s
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 1536m
+
+  airflow-webserver:
+    profiles: ["airflow-ui"]   # nao sobe em producao
+
+volumes:
+  hf_cache:
+  caddy_data:
+  caddy_config:
