@@ -10,4 +10,9 @@ PyJWT>=2.9.0
 httpx>=0.27.0
 langgraph>=1.0
 openai>=1.40.0
+# Embedding da consulta (retrieval vetorial). No Docker o torch vem da wheel CPU-only.
+sentence-transformers>=3.0
+# Entrada por voz: Whisper local (CTranslate2/int8) e upload multipart
+faster-whisper>=1.1
+python-multipart>=0.0.9
 pytest>=8.0.0
