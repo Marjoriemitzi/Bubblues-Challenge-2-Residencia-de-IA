@@ -1,118 +1,117 @@
-# Diagramas de Arquitetura e Pipeline do Sistema
+# Diagramas de Arquitetura e Jornada do Membro
 
-Este documento apresenta a especificação técnica e visual da arquitetura de software e do pipeline de dados e usuário do projeto **Bubblues (Combate à Solidão via Encontros Presenciais em Locais Públicos Verificados)**.
+Este documento apresenta a especificação visual e técnica da arquitetura do **Bubbles** e da jornada ponta a ponta do **Membro** na busca por **Encontros** presenciais seguros (grupos de **3 a 8 Membros** em **Locais Verificados**).
 
-Conforme decisão de engenharia e corte de escopo, **o modelo de clusterização em lote não-supervisionada (clustering estático) foi completamente removido** da pipeline e substituído por uma **arquitetura RAG de Recuperação Vetorial Híbrida em Tempo Real** combinando `pgvector` e `PostGIS`.
+Conforme definido nos registros de decisão arquitetural ([ADR-0001](../adr/0001-rag-vetorial-sem-clusters.md), [ADR-0002](../adr/0002-privacidade-barreiras-e-hard-filters.md) e [ADR-0003](../adr/0003-mediacao-passiva-e-quorum-seguro.md)), o sistema utiliza **RAG vetorial e geoespacial em tempo real** (`pgvector` + `PostGIS`), sem clusterização estática em lote, com **Hard Filters** eliminatórios e **Abstenção Segura**.
 
 ---
 
-## 1. Diagrama de Arquitetura do Sistema
-
-A arquitetura adota uma abordagem modular baseada em serviços leves e banco de dados relacional enriquecido com suporte geoespacial e vetorial unificado no PostgreSQL.
+## 1. Diagrama de Arquitetura de Alto Nível
 
 ```mermaid
 flowchart TD
     subgraph ClientLayer["Camada de Interface (Cliente)"]
-        UI["App Mobile / Web (PWA)<br>• Cadastro guiado de perfil<br>• Chat conversacional em texto livre<br>• Visualização do Top-3 com justificativas<br>• Confirmação e Avaliação pós-encontro"]
+        WEB["Frontend Web (frontend/)<br/>React 19 + Vite 8 + Tailwind CSS 4<br/>• Perfil Base e Zero-Turn<br/>• Intenção de Encontro por texto ou voz<br/>• Auditoria Contrato 4 e Encontros"]
+        MOB["App Mobile (mobile/)<br/>Expo / React Native<br/>• Geolocalização e Notificações<br/>• Persistência local segura (RNF02)<br/>• Fluxo completo de Encontro"]
     end
 
-    subgraph GatewayLayer["Camada de Orquestração & API Gateway"]
-        API["API Gateway / Backend (FastAPI / Node.js)<br>• Autenticação & Autorização<br>• Gerenciamento de Sessão e Grupos<br>• Dispatcher de RAG e Guardrails"]
+    subgraph GatewayLayer["Camada de API & Orquestração (FastAPI + LangGraph)"]
+        API["API REST FastAPI + Caddy<br/>(branch feat/deploy-iac)<br/>• Auth JWT, Perfil Base e Encontros<br/>• STT local (faster-whisper)<br/>• Logs estruturados + Tratamento de erros"]
+        ORQ["Orquestrador LangGraph (orchestrator/)<br/>• NLU Agent (DeepSeek -> Contrato 2)<br/>• Descarte imediato de raw_query (RNF02)<br/>• Retrieval Agent (LLM tool use) + fallback Pipeline<br/>• RetrievalGate + EvidenceValidator (RNF01)<br/>• Communication Agent (LLM) + Áudio TTS"]
     end
 
-    subgraph AILayer["Camada de Inteligência Artificial"]
-        LLM["Motor LLM (Claude / Gemini)<br>• Interpretação de Intenção e 'Vibe'<br>• Classificador de Escopo e Viabilidade<br>• Gerador de Justificativas Fundamentadas"]
-        EMB["Modelo de Embeddings (ex: text-embedding-3 / BGE)<br>• Vetorização do Perfil do Usuário<br>• Vetorização da Consulta em Linguagem Natural"]
+    subgraph AILayer["Camada de Modelos & Observabilidade"]
+        LLM["DeepSeek LLM (deepseek-flash)<br/>• Interpretação NLU + Guardrails<br/>• Estratégia de busca (tool calling)<br/>• Redação fundamentada nas evidências"]
+        EMB["Embeddings Multilíngues<br/>paraphrase-multilingual-mpnet-base-v2<br/>• Vetores normalizados de 768 dimensões"]
+        LF["Langfuse Observability<br/>• Traces por pedido, nó, tool e LLM<br/>• Sem conteúdo PII por padrão (RNF02)"]
     end
 
     subgraph StorageLayer["Camada de Armazenamento Unificado (PostgreSQL)"]
-        direction TB
-        DB_REL["PostgreSQL Relacional<br>• Tabela 'usuarios' (dados cadastrais, nota)<br>• Tabela 'roles' (encontros, presenças)<br>• Tabela 'avaliacoes' (feedback pós-rolê)"]
-        DB_GEO["Extensão PostGIS<br>• Tabela 'locais' (POIs com Point geometry)<br>• Filtro espacial por raio: ST_DWithin()<br>• Validação de logradouro e bairros"]
-        DB_VEC["Extensão pgvector<br>• Índices HNSW / IVFFlat<br>• Embeddings de 1536d / 768d<br>• Similaridade de Cosseno (<=>)"]
+        DB_GEO["PostGIS + pgvector<br/>• places (4.527+ Locais Verificados, vector 768d)<br/>• regioes (RAs, bairros e quadras do DF)<br/>• ST_DWithin() + distância de cosseno"]
+        DB_AUD["Rastreabilidade & Encontros<br/>• evidencias_busca (parâmetros e retorno)<br/>• evidencias_auditoria (Contrato 4)<br/>• Tabelas de Membros e Slots (feat/deploy-iac)"]
     end
 
-    subgraph IngestionPipeline["Pipeline de Ingestão de Dados Externos (ETL)"]
-        OSM["OpenStreetMap / Overpass API<br>(Amenity, Cuisine, Wheelchair, Horários)"]
-        CLEAN["Pipeline ETL de Limpeza e Validação<br>• Filtragem de espaços comerciais/públicos (RNF01)<br>• Remoção de locais fechados ou privados<br>• Geocodificação reversa e tags de vibe"]
+    subgraph IngestionPipeline["Pipeline de Ingestão e Automação (data-pipeline/)"]
+        OSM["OpenStreetMap / Overpass API<br/>(amenity, wheelchair, opening_hours, tags)"]
+        CLEAN["Pipeline ETL & Curadoria<br/>• extract.py -> transform.py -> load.py<br/>• curadoria.sql + gerar_embeddings.py<br/>• encontro.py (Slots, Quórum e Pauta Quebra-Gelo)"]
+        AIRFLOW["Apache Airflow (feat/deploy-iac)<br/>• Quórum Mínimo e lembretes (*/5 min)<br/>• Atualização periódica OSM"]
     end
 
-    %% Conexões
-    UI <-->|HTTPS / REST / WebSocket| API
-    API <-->|Prompt de Intenção & Guardrails| LLM
-    API <-->|Geração de Vetores| EMB
-    API <-->|Consultas Relacionais| DB_REL
-    API <-->|Busca Híbrida: PostGIS + pgvector| DB_GEO
-    API <-->|Busca Vetorial & Reranking| DB_VEC
+    WEB <-->|"HTTPS / REST (/api/*)"| API
+    MOB <-->|"HTTPS / REST (/api/*)"| API
+    API -->|"Invoca fluxo e valida contratos"| ORQ
+    ORQ <-->|"Chat / Tool calling"| LLM
+    ORQ <-->|"Vetorização de consulta"| EMB
+    ORQ -->|"Busca híbrida e auditoria fail-closed"| DB_GEO
+    ORQ -->|"Grava rastros (consulta_id)"| DB_AUD
+    ORQ -.->|"Tracing sem PII"| LF
+    API -.->|"Tracing de rotas"| LF
 
-    OSM -->|Extração periódica| CLEAN
-    CLEAN -->|Upsert POIs Verificados| DB_GEO
-    CLEAN -->|Geração de Embeddings dos Locais| EMB
+    OSM -->|"Extração periódica"| CLEAN
+    CLEAN -->|"Gera vetores 768d"| EMB
+    CLEAN -->|"Popula catálogo verificado"| DB_GEO
+    AIRFLOW -.->|"Agenda rotinas"| CLEAN
+    AIRFLOW -.->|"Verifica Quórum e No-Show"| DB_AUD
 ```
 
 ---
 
-## 2. Diagrama de Pipeline de Dados e Fluxo do Usuário
+## 2. Jornada Completa do Membro (Ponta a Ponta)
 
-Este diagrama reflete o fluxo completo do usuário do cadastro até a avaliação pós-encontro, **com a remoção explícita da menção e dependência de "clusters"**, operando via matching semântico vetorial sob demanda.
+O fluxo abaixo ilustra o percurso completo na aplicação: desde a configuração do **Perfil Base** até a escolha do **Local Verificado**, alocação no **Slot de Pareamento** e avaliação pós-**Encontro**.
 
 ```mermaid
 flowchart TD
-    %% Nós do Fluxo de Cadastro
-    U([Usuário]) --> CAD["1. Cadastro na Plataforma<br>• Dados básicos do usuário<br>• Perguntas de perfil psicossocial<br>(gostos, hobbies, sociabilidade)"]
-    CAD --> VEC_USR["2. Vetorização do Perfil<br>• Geração de embedding do usuário<br>• Upsert no PostgreSQL + pgvector"]
+    U(["Membro"]) --> CAD["1. Ingresso & Perfil Base<br/>• Interesses e estilo de conversa<br/>• Acessibilidade Física (cadeira de rodas)<br/>• Tolerância Sensorial (baixo / moderado / indiferente)"]
 
-    %% Bifurcação de Escolha
-    VEC_USR --> CHOOSE{"Tipo de Interação?"}
+    CAD --> CHOOSE{"2. Modo de Descoberta"}
 
-    %% Fluxo Sem Escolha (Recomendação Passiva)
-    CHOOSE -->|Sugestões Pré-definidas| PASSIVE["3A. Busca por Perfil Base<br>• Consulta semântica pgvector (embedding usuário)<br>• Filtro PostGIS por raio de distância<br>• Score composto (0.4*Google + 0.6*App)"]
-    PASSIVE --> CARDS["Recomendações com base na afinidade geral"]
+    CHOOSE -->|"Zero-Turn (sem digitar)"| PASSIVE["3A. Sugestões Prontas (3 categorias)<br/>• Filtragem por Perfil Base e proximidade<br/>• Garantia de Acessibilidade Física"]
+    PASSIVE --> SLOT
 
-    %% Fluxo Com Escolha (Linguagem Natural)
-    CHOOSE -->|Texto Livre / Desejo Pontual| ACTIVE["3B. Ideia em Linguagem Natural<br>Ex: 'Quero um café tranquilo na Asa Sul<br>para conversar sobre livros'"]
-    ACTIVE --> NLU["4. Interpretação LLM & Guardrails<br>• Extração de entidades (atividade, vibe, horário)<br>• Validação de Escopo & Viabilidade<br>• Detecção de Ambiguidades"]
+    CHOOSE -->|"Texto livre ou Voz"| ACTIVE["3B. Intenção de Encontro<br/>Ex.: 'Quero um café calmo na Asa Sul<br/>para conversar sobre livros'"]
+    ACTIVE --> NLU["4. NLU Agent (DeepSeek -> Contrato 2)<br/>• Extrai atividade, Vibe, região, turno e barreiras<br/>• Descarta raw_query após extração (RNF02)"]
 
-    %% Guardrail Branch
-    NLU --> CHECK_SCOPE{"Validação de Escopo?"}
-    CHECK_SCOPE -->|Fora de Escopo / Impossível| ABSTAIN["Abstenção Transparente & Segura<br>• Recusa educada de fretes/serviços<br>• Notificação de filtros sem resultado<br>• Sugestão amigável de ajuste"]
-    
-    CHECK_SCOPE -->|Pedido Válido| RAG_SEARCH["5. Recuperação Híbrida (RAG)<br>• SELECT PostGIS: ST_DWithin(local, user_pt, raio)<br>• SELECT pgvector: Cosine_Distance(query_vec, poi_vec)<br>• Validação RNF01: is_public_verified = TRUE"]
-    
-    RAG_SEARCH --> RERANK["6. Reranking Multi-Fatorial<br>• Score = w_v*Vetorial + w_d*Distancia +<br>  w_r*Reputacao + w_c*Compatibilidade"]
+    NLU --> CHECK_SCOPE{"Pedido válido e claro?"}
+    CHECK_SCOPE -->|"Fora de escopo / Impossível"| ABSTAIN["Abstenção Segura<br/>• Recusa transparente (ex.: frete ou critério inexistente)<br/>• Sugestão de ajuste do pedido"]
+    CHECK_SCOPE -->|"Ambíguo (clarification_needed)"| CLARIFY["Pergunta de Esclarecimento<br/>• Pede confirmação antes de buscar"]
+    CHECK_SCOPE -->|"intent_valid = true"| CONFIRM_INTENT["5. Confirmação do Pedido na UI<br/>• Membro revisa ou ajusta filtros extraídos"]
 
-    RERANK --> TOP3["7. Apresentação do Top-3 com Justificativa<br>• Opção 1: Alinhamento ótimo<br>• Opção 2: Alternativa equilibrada<br>• Opção 3: Sugestão para experimentar"]
+    CONFIRM_INTENT --> RAG_SEARCH["6. Retrieval Híbrido (RAG + Tool Use)<br/>• resolver_regiao() na tabela regioes<br/>• PostGIS ST_DWithin + pgvector cosseno<br/>• Hard Filters eliminatórios (ADR-0002)"]
 
-    %% Convergência e Formação de Grupo
-    CARDS --> SELECT_ROLE["8. Usuário Escolhe a Opção"]
-    TOP3 --> SELECT_ROLE
-    
-    SELECT_ROLE --> GROUP_ASSIGN["9. Alocação em Grupo Compatível<br>• Grupo pequeno (3 a 4 pessoas desconhecidas)<br>• Detalhes do rolê (local público, data, horário)"]
+    RAG_SEARCH --> GATE{"7. Gate de Auditoria (RNF01)<br/>EvidenceValidator"}
+    GATE -->|"Reprovado (ex.: horário/barreira)<br/>e retry < 2"| REQUERY["Reconsulta com Hard Filters<br/>• Exclui place_id reprovado e refaz busca"]
+    REQUERY --> GATE
+    GATE -->|"Sem candidatos ou esgotado"| ABSTAIN
+    GATE -->|"Aprovado + gravado no Postgres"| COM["8. Communication Agent + TTS<br/>• Redige resposta apenas com fatos auditados<br/>• Gera áudio opcional (OpenAI TTS / voz local)"]
 
-    %% Confirmação e Presença
-    GROUP_ASSIGN --> NOTIF_24["Notificação 24h antes"]
-    NOTIF_24 --> NOTIF_2["Notificação 2h antes"]
-    NOTIF_2 --> CONFIRM["10. Confirmação Final de Presença<br>(30 a 60 min antes do evento)<br>• Quórum mínimo: metade + 1 confirmado"]
+    COM --> TOP3["9. Top-3 Locais Verificados<br/>• Decomposição do score (Contrato 4)<br/>• Link oficial do OpenStreetMap"]
+    TOP3 --> SLOT["10. Slot de Pareamento (3 a 8 Membros)<br/>• Agrupamento por Local Verificado, turno e afinidade"]
 
-    CONFIRM --> MEET["11. Realização do Encontro Presencial<br>em Espaço Público Verificado"]
+    SLOT --> CHECKIN["11. Check-in Final (30 a 60 min antes)<br/>• Quórum Mínimo >= 3 Membros confirmados<br/>• Desistência Prévia isenta de penalidade<br/>• Liberação da Pauta Quebra-Gelo (3 tópicos)"]
+    CHECKIN -->|"Quórum < 3"| CANCEL["Cancelamento preventivo (cancelado_quorum)"]
+    CHECKIN -->|"Quórum >= 3"| MEET["12. Encontro Presencial<br/>em Local Verificado"]
 
-    %% Avaliação Pós-Rolê
-    MEET --> FEEDBACK["12. Avaliação Pós-Rolê (Feedback)<br>• Presença efetiva (combate ao no-show)<br>• Avaliação da adequação do local (1 a 5)<br>• Satisfação com o grupo e segurança"]
-
-    FEEDBACK --> RETRO["13. Retroalimentação da Base<br>• Atualização da nota ponderada do local<br>• Ajuste de reputação do usuário<br>• Atualização de histórico no PostgreSQL"]
+    MEET --> FEEDBACK["13. Avaliação Pós-Encontro<br/>• Satisfação, segurança e presença efetiva<br/>• Atualiza Reputação Comunitária e No-Show"]
 ```
 
 ---
 
-## 3. Principais Mudanças em Relação ao Rascunho Anterior
+## 3. Decisões Arquiteturais e Fórmula de Score
 
-1. **Eliminação do "Clustering com base no embedding":**
-   - O rascunho anterior dependia de uma etapa síncrona ou em lote de clusterização de usuários para habilitar sugestões personalizadas, gerando *race conditions* descritas pela própria equipe no fluxo original.
-   - **Solução implementada:** O sistema adota consultas vetoriais dinâmicas no `pgvector` indexadas via HNSW, calculando distâncias semânticas sob demanda sem necessidade de re-clusterizar toda a base a cada novo usuário.
-2. **Integração Nativa de Guardrails e Abstenção:**
-   - Adicionada a camada de verificação semântica de escopo e viabilidade antes da busca no banco, garantindo que solicitações impossíveis ou fora de escopo sejam tratadas com abstenção transparente (100% de acerto no benchmark).
-3. **Fórmula de Score Consolidada:**
-   - A pontuação de reputação agora combina a avaliação histórica comunitária e externa:
-     $$\text{Score}_{\text{reputação}} = 0.4 \times \text{Google} + 0.6 \times \text{Usuários App}$$
-   - Ponderada conjuntamente com a similaridade semântica vetorial ($w_v = 0.40$), proximidade física ($w_d = 0.25$) e compatibilidade de ambiente ($w_c = 0.20$).
+1. **RAG Vetorial em Tempo Real sem Clusters ([ADR-0001](../adr/0001-rag-vetorial-sem-clusters.md)):**
+   - A clusterização estática em lote foi descartada para evitar obsolescência de grupos e *race conditions*. As recomendações combinam vetores de 768 dimensões no `pgvector` e filtros espaciais no `PostGIS` sob demanda.
+2. **Privacidade e Hard Filters ([ADR-0002](../adr/0002-privacidade-barreiras-e-hard-filters.md)):**
+   - **RNF02 (LGPD):** `raw_query` é zerado logo após o NLU (`_scrub_raw_query` em `orchestrator/graph.py`) e não é persistido no banco nem enviado ao Langfuse por padrão.
+   - **Acessibilidade Física:** quando exigida, aceita exclusivamente estabelecimentos com `wheelchair=yes` explícito no OpenStreetMap.
+   - **RNF01 (Zero Alucinação):** detalhes completos do protocolo de auditoria estão em [arquitetura_agentes.md](../arquitetura_agentes.md).
+3. **Mediação Passiva e Quórum Seguro ([ADR-0003](../adr/0003-mediacao-passiva-e-quorum-seguro.md)):**
+   - Encontros ocorrem apenas em **Locais Verificados** com grupos de **3 a 8 Membros** e **Quórum Mínimo** de 3 confirmações no **Check-in Final**, evitando encontros 1-a-1 ou salas vazias.
+4. **Fórmula de Score Multi-Fatorial (`data-pipeline/score.py`):**
+   - Cada candidato recebe uma pontuação de $0$ a $1$ auditada matematicamente pelo `EvidenceValidator`:
 
+   $$\text{Score}_{\text{total}} = 0{,}40 \cdot S_{\text{vetorial}} + 0{,}25 \cdot S_{\text{distância}} + 0{,}15 \cdot S_{\text{reputação}} + 0{,}20 \cdot S_{\text{compatibilidade}}$$
+
+   - Onde a **Reputação Comunitária** pondera notas externas e vivência dos Membros no aplicativo (com valor neutro $0{,}5$ quando ausente):
+
+   $$\text{Nota}_{\text{reputação}} = 0{,}4 \times \text{Google} + 0{,}6 \times \text{Membros do App}$$
