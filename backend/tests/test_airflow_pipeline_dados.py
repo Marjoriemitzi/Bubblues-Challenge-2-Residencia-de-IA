@@ -61,3 +61,36 @@ def test_verify_catalog_integrity_aprova_e_reprova_quando_vazio():
     empty_row = {"total_places": 0, "verified_places": 0, "embedded_places": 0}
     with pytest.raises(RuntimeError):
         mod.verify_catalog_integrity(conn_factory=lambda: _Conn(empty_row), min_places=1)
+
+
+def test_run_enrich_google_reviews_faz_skip_sem_chave(monkeypatch):
+    mod = _load_dag_module()
+    monkeypatch.delenv("GOOGLE_PLACES_API_KEY", raising=False)
+    chamado = {"count": 0}
+
+    def fake_runner(*args, **kwargs):
+        chamado["count"] += 1
+        raise AssertionError("Nao deveria executar enriquecer_google.py sem chave")
+
+    res = mod.run_enrich_google_reviews(runner=fake_runner)
+    assert res["status"] == "skipped"
+    assert chamado["count"] == 0
+
+
+def test_run_enrich_google_reviews_executa_quando_ha_chave():
+    mod = _load_dag_module()
+    comandos = []
+
+    class _Proc:
+        returncode = 0
+        stderr = ""
+
+    def fake_runner(cmd, **kwargs):
+        comandos.append(cmd)
+        return _Proc()
+
+    res = mod.run_enrich_google_reviews(runner=fake_runner, api_key="fake-key", limite=15)
+    assert res["status"] == "ok"
+    assert res["limite"] == 15
+    assert any("enriquecer_google.py" in part for part in comandos[0])
+    assert "--limite" in comandos[0] and "15" in comandos[0]

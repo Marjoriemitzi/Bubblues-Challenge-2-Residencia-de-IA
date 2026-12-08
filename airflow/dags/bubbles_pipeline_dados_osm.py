@@ -35,15 +35,20 @@ def default_connection_factory() -> psycopg.Connection:
     )
 
 
-def _run_script(script_name: str, runner: CommandRunner = subprocess.run) -> None:
+def _run_script(
+    script_name: str,
+    runner: CommandRunner = subprocess.run,
+    extra_args: Optional[list[str]] = None,
+) -> None:
     script_path = DATA_PIPELINE_DIR / script_name
     if not script_path.is_file():
         raise FileNotFoundError(f"Script do pipeline não encontrado: {script_path}")
     env = os.environ.copy()
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = f"{REPO_ROOT}:{DATA_PIPELINE_DIR}:{existing_pp}".strip(":")
+    cmd = [sys.executable, str(script_path), *(extra_args or [])]
     proc = runner(
-        [sys.executable, str(script_path)],
+        cmd,
         cwd=str(DATA_PIPELINE_DIR),
         env=env,
         capture_output=True,
@@ -68,10 +73,26 @@ def run_transform_and_load(runner: CommandRunner = subprocess.run) -> Dict[str, 
     return {"stage": "transform_and_load", "status": "ok"}
 
 
+def run_enrich_google_reviews(
+    runner: CommandRunner = subprocess.run,
+    api_key: Optional[str] = None,
+    limite: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Executa o enriquecimento via Google Places quando houver chave configurada."""
+    key = (api_key if api_key is not None else os.getenv("GOOGLE_PLACES_API_KEY", "")).strip()
+    if not key:
+        logger.warning("GOOGLE_PLACES_API_KEY ausente; pulando enriquecimento do Google Places.")
+        return {"stage": "enrich_google_reviews", "status": "skipped", "reason": "missing_api_key"}
+
+    max_lote = limite if limite is not None else int(os.getenv("GOOGLE_ENRICH_LIMIT", "50"))
+    _run_script("enriquecer_google.py", runner=runner, extra_args=["--limite", str(max_lote)])
+    return {"stage": "enrich_google_reviews", "status": "ok", "limite": max_lote}
+
+
 def run_curation_and_embeddings(
     conn_factory: ConnectionFactory = default_connection_factory,
     runner: CommandRunner = subprocess.run,
-) -> Dict[str, str]:
+) -> Dict[str, Any]:
     curadoria_path = DATA_PIPELINE_DIR / "curadoria.sql"
     if curadoria_path.is_file():
         sql = curadoria_path.read_text(encoding="utf-8")
@@ -80,8 +101,13 @@ def run_curation_and_embeddings(
                 cur.execute(sql)
             conn.commit()
         logger.info("curadoria.sql aplicada com sucesso.")
+    google_res = run_enrich_google_reviews(runner=runner)
     _run_script("gerar_embeddings.py", runner=runner)
-    return {"stage": "curation_and_embeddings", "status": "ok"}
+    return {
+        "stage": "curation_and_embeddings",
+        "status": "ok",
+        "google_reviews": google_res["status"],
+    }
 
 
 def verify_catalog_integrity(
@@ -96,7 +122,8 @@ def verify_catalog_integrity(
                 SELECT
                     COUNT(*) AS total_places,
                     COUNT(*) FILTER (WHERE osm_id IS NOT NULL) AS verified_places,
-                    COUNT(*) FILTER (WHERE embedding IS NOT NULL) AS embedded_places
+                    COUNT(*) FILTER (WHERE embedding IS NOT NULL) AS embedded_places,
+                    COUNT(*) FILTER (WHERE nota_google IS NOT NULL) AS google_rated_places
                 FROM places
                 """
             )
@@ -105,6 +132,7 @@ def verify_catalog_integrity(
     total_places = int(stats.get("total_places", 0))
     verified_places = int(stats.get("verified_places", 0))
     embedded_places = int(stats.get("embedded_places", 0))
+    google_rated_places = int(stats.get("google_rated_places", 0))
 
     if total_places < min_places or verified_places < min_places or embedded_places < min_places:
         raise RuntimeError(
@@ -117,6 +145,7 @@ def verify_catalog_integrity(
         "total_places": total_places,
         "verified_places": verified_places,
         "embedded_places": embedded_places,
+        "google_rated_places": google_rated_places,
     }
 
 

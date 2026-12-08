@@ -83,4 +83,16 @@ JOIN grupos g
     ON p.grupo_tipo = g.grupo_tipo
     AND p.grupo_id = g.grupo_id;
 
+
+UPDATE places p
+SET
+    nota_google = g.nota_google,
+    total_avaliacoes_google = g.total_avaliacoes
+FROM google_avaliacoes g
+WHERE p.osm_type = g.osm_type
+  AND p.osm_id = g.osm_id
+  AND g.status = 'encontrado'
+  AND g.nota_google IS NOT NULL;
+
+
 COMMIT;

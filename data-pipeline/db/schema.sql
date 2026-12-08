@@ -40,6 +40,8 @@ ALTER TABLE places
     ADD COLUMN IF NOT EXISTS embedding vector(768),
     ADD COLUMN IF NOT EXISTS nota_google NUMERIC(3, 2)
         CHECK (nota_google BETWEEN 0 AND 5),
+    ADD COLUMN IF NOT EXISTS total_avaliacoes_google INTEGER
+        CHECK (total_avaliacoes_google >= 0),
     ADD COLUMN IF NOT EXISTS nota_app NUMERIC(3, 2)
         CHECK (nota_app BETWEEN 0 AND 5);
 
@@ -97,3 +99,23 @@ CREATE TABLE IF NOT EXISTS evidencias_auditoria (
 
 CREATE INDEX IF NOT EXISTS idx_evidencias_auditoria_query ON evidencias_auditoria (query_id);
 CREATE INDEX IF NOT EXISTS idx_evidencias_auditoria_consulta ON evidencias_auditoria (consulta_id);
+
+-- Cache persistente das avaliacoes da Google Places API (New).
+-- Sem FK para places: sobrevive ao TRUNCATE de curadoria.sql e evita reconsumir cota.
+CREATE TABLE IF NOT EXISTS google_avaliacoes (
+    osm_type VARCHAR(20) NOT NULL,
+    osm_id BIGINT NOT NULL,
+    google_place_id TEXT,
+    display_name TEXT,
+    nota_google NUMERIC(3, 2) CHECK (nota_google BETWEEN 0 AND 5),
+    total_avaliacoes INTEGER CHECK (total_avaliacoes >= 0),
+    reviews_resumo TEXT,
+    match_distancia_m DOUBLE PRECISION,
+    status VARCHAR(30) NOT NULL
+        CHECK (status IN ('encontrado', 'nao_encontrado', 'ambiguo', 'erro')),
+    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (osm_type, osm_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_google_avaliacoes_status
+    ON google_avaliacoes (status);

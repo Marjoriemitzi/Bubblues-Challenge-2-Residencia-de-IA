@@ -12,6 +12,8 @@ PESOS = {
 PESO_NOTA_GOOGLE = 0.4
 PESO_NOTA_APP = 0.6
 NOTA_MAXIMA = 5.0
+MEDIA_PRIOR_GOOGLE = 3.5
+PESO_PRIOR_GOOGLE = 20
 
 # Valor de um fator sem dado: nao premia nem pune o lugar.
 VALOR_NEUTRO = 0.5
@@ -34,13 +36,36 @@ def fator_distancia(distancia_m):
     return limitar(1 / (1 + distancia_m / ESCALA_DISTANCIA_M))
 
 
-def fator_reputacao(nota_google, nota_app):
-    """Devolve (valor, origem). Com uma so nota, usa essa nota sozinha."""
-    if nota_google is not None and nota_app is not None:
-        nota = PESO_NOTA_GOOGLE * float(nota_google) + PESO_NOTA_APP * float(nota_app)
-        origem = "nota_google_e_app"
-    elif nota_google is not None:
-        nota, origem = float(nota_google), "nota_google"
+def nota_google_bayesiana(
+    nota_google,
+    total_avaliacoes,
+    media_prior=MEDIA_PRIOR_GOOGLE,
+    peso_prior=PESO_PRIOR_GOOGLE,
+):
+    """Suaviza nota_google pelo volume de avaliacoes: (v * R + m * C) / (v + m)."""
+    r = float(nota_google)
+    v = max(0, int(total_avaliacoes))
+    return (v * r + peso_prior * media_prior) / (v + peso_prior)
+
+
+def fator_reputacao(nota_google, nota_app, total_avaliacoes_google=None):
+    """Devolve (valor, origem). Com total_avaliacoes_google, aplica media bayesiana."""
+    if nota_google is not None:
+        if total_avaliacoes_google is not None:
+            ng = nota_google_bayesiana(nota_google, total_avaliacoes_google)
+            origem_google = "nota_google_bayes"
+        else:
+            ng = float(nota_google)
+            origem_google = "nota_google"
+    else:
+        ng = None
+        origem_google = None
+
+    if ng is not None and nota_app is not None:
+        nota = PESO_NOTA_GOOGLE * ng + PESO_NOTA_APP * float(nota_app)
+        origem = f"{origem_google}_e_app"
+    elif ng is not None:
+        nota, origem = ng, origem_google
     elif nota_app is not None:
         nota, origem = float(nota_app), "nota_app"
     else:
@@ -94,12 +119,20 @@ def fator_compatibilidade(tags, etiquetas_desejadas):
     return limitar(math.fsum(notas) / len(notas)), "etiquetas_osm"
 
 
-def calcular_score(similaridade, distancia_m, nota_google, nota_app, tags, etiquetas_desejadas):
+def calcular_score(
+    similaridade,
+    distancia_m,
+    nota_google,
+    nota_app,
+    tags,
+    etiquetas_desejadas,
+    total_avaliacoes_google=None,
+):
     """Devolve (fatores, total), em que total e a soma das contribuicoes."""
     medidas = {
         "similaridade": (limitar(similaridade), "pgvector_cosseno"),
         "distancia": (fator_distancia(distancia_m), "postgis"),
-        "reputacao": fator_reputacao(nota_google, nota_app),
+        "reputacao": fator_reputacao(nota_google, nota_app, total_avaliacoes_google),
         "compatibilidade": fator_compatibilidade(tags, etiquetas_desejadas),
     }
     fatores = [
