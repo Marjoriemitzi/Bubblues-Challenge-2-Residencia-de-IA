@@ -6,6 +6,7 @@ import argparse
 import json
 import math
 import os
+from pathlib import Path
 import re
 import time
 import unicodedata
@@ -322,6 +323,8 @@ def enriquecer_lote(
 
 
 def main() -> None:
+    raiz_env = Path(__file__).resolve().parents[1] / ".env"
+    load_dotenv(dotenv_path=raiz_env)
     load_dotenv()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limite", type=int, default=25)
