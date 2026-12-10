@@ -1,0 +1,158 @@
+{
+ "meta": {
+  "descricao": "Busca (Retrieval com tools) com DeepSeek depois da correcao do raio (fix/busca-raio-agente): mesmos 12 casos e intencoes congeladas do comparativo",
+  "quando": "2026-12-10T19:03:46+00:00"
+ },
+ "casos": [
+  {
+   "id": "J-01",
+   "fallback": false,
+   "locais": [
+    "The Coffee",
+    "Magrelas Café",
+    "Nosso Quadrado"
+   ],
+   "distancias": "3/3 ate 3 km: 0.32, 0.26, 1.72",
+   "dentro_do_raio": 1.0,
+   "juiz_media": 0.9375,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=10155/337/0; consulta_id=94273a05-ec73-4417-83b8-19b9813fa88c"
+  },
+  {
+   "id": "J-02",
+   "fallback": false,
+   "locais": [
+    "Praça da Pec Comunitaria 1/3",
+    "Praça dos Eucaliptos",
+    "Praça do Cidadão"
+   ],
+   "distancias": "3/3 ate 3 km: 0.35, 0.75, 0.56",
+   "dentro_do_raio": 1.0,
+   "juiz_media": 0.6875,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=10640/345/0; consulta_id=ef8c03e9-e696-4eea-848d-c55c7e937781"
+  },
+  {
+   "id": "J-03",
+   "fallback": false,
+   "locais": [
+    "Bar e Restaurante do Cabeça",
+    "Bar dos amigos",
+    "Adega da Cachaça"
+   ],
+   "distancias": "3/3 ate 3 km: 0.2, 1.69, 0.93",
+   "dentro_do_raio": 1.0,
+   "juiz_media": 0.5,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=10506/343/0; consulta_id=be331ead-eda9-4b39-b400-1a268fea626e"
+  },
+  {
+   "id": "J-04",
+   "fallback": false,
+   "locais": [
+    "Starbucks"
+   ],
+   "distancias": "0/1 ate 3 km: 5.84",
+   "dentro_do_raio": 0,
+   "juiz_media": 0.5,
+   "nota_agente": "agente llm: 1 aprovado(s); passos=5; tools=buscar_lugaresx2,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=13788/594/0; consulta_id=1a904bcf-7069-49d1-99ab-b17ea4be8605"
+  },
+  {
+   "id": "J-05",
+   "fallback": false,
+   "locais": [
+    "Espaço Cultural Alexandre Innecco",
+    "studiozin e Buraco TT",
+    "Parque nacional de Brasília"
+   ],
+   "distancias": "1/3 ate 3 km: 5.16, 5.23, 2.83",
+   "dentro_do_raio": 0.3333333333333333,
+   "juiz_media": 0.4792,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=6; tools=buscar_lugaresx3,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=17724/735/0; consulta_id=ec394480-672d-466e-8937-9ce6349f592f"
+  },
+  {
+   "id": "J-06",
+   "fallback": false,
+   "locais": [
+    "Nova Opção",
+    "Armazém 21",
+    "WM Buffet Eventos"
+   ],
+   "distancias": "3/3 ate 3 km: 0.46, 0.94, 0.5",
+   "dentro_do_raio": 1.0,
+   "juiz_media": 0.5,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=10351/333/0; consulta_id=6d51b86c-9bbd-469d-a8ed-32a842963215"
+  },
+  {
+   "id": "J-07",
+   "fallback": false,
+   "locais": [],
+   "distancias": null,
+   "dentro_do_raio": 0,
+   "juiz_media": 0,
+   "nota_agente": "agente llm: o agente nao encontrou resultado adequado; passos=6; tools=buscar_lugaresx3,listar_categoriasx1,resolver_regiaox1; reconsultas=0; tokens=15101/602/0; consulta_id=None"
+  },
+  {
+   "id": "J-08",
+   "fallback": false,
+   "locais": [
+    "area verde na qe 20",
+    "Praça Marrom Glacê",
+    "Praça Cívica"
+   ],
+   "distancias": "3/3 ate 3 km: 0.71, 0.84, 1.02",
+   "dentro_do_raio": 1.0,
+   "juiz_media": 0.6875,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=9073/324/0; consulta_id=a9284f82-f882-4d61-a608-9fd23806e0d7"
+  },
+  {
+   "id": "J-09",
+   "fallback": false,
+   "locais": [
+    "Casa do Reggae",
+    "Bar Bosa",
+    "Bar e Buteco"
+   ],
+   "distancias": "0/3 ate 3 km: 5.06, 5.3, 4.92",
+   "dentro_do_raio": 0,
+   "juiz_media": 0.375,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=10577/355/0; consulta_id=66379cfa-c42b-4c74-8c18-cb864cf9f756"
+  },
+  {
+   "id": "J-10",
+   "fallback": false,
+   "locais": [
+    "Bosque do Sudoeste - Parque Urbano",
+    "canteiro central do Parque bosque do Sudoeste.",
+    "Praça das Motos"
+   ],
+   "distancias": "3/3 ate 3 km: 0.6, 0.61, 1.48",
+   "dentro_do_raio": 1.0,
+   "juiz_media": 0.75,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=10299/363/0; consulta_id=21effb62-83c4-4fbb-89be-a9d5727f973e"
+  },
+  {
+   "id": "J-11",
+   "fallback": false,
+   "locais": [
+    "lojas boom",
+    "Villa Verde Cafeteria e Produtos Naturais",
+    "Cafe Du Centre Jardim Botânico"
+   ],
+   "distancias": "1/3 ate 3 km: 2.01, 3.87, 5.9",
+   "dentro_do_raio": 0.3333333333333333,
+   "juiz_media": 0.625,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=8829/325/0; consulta_id=7aaa1a40-abf0-45ec-9c55-00576255fe58"
+  },
+  {
+   "id": "J-12",
+   "fallback": false,
+   "locais": [
+    "Biblioteca Central da UnB",
+    "SESI Lab",
+    "Biblioteca Pedro Aleixo"
+   ],
+   "distancias": "1/3 ate 3 km: 1.73, 3.71, 4.74",
+   "dentro_do_raio": 0.3333333333333333,
+   "juiz_media": 0.375,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=5; tools=buscar_lugaresx2,listar_categoriasx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=13798/569/0; consulta_id=e6531dea-cbd4-4bc1-86cd-4b20bfdbe450"
+  }
+ ]
+}

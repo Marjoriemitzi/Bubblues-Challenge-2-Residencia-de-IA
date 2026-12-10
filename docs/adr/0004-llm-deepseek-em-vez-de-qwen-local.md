@@ -164,8 +164,8 @@ Por que o Qwen falha:
 
 Na busca, **a tese não se confirma em qualidade**. Nos 6 pedidos pareados, o Qwen 14B ficou igual ou melhor, e o
 DeepSeek devolveu lugares fora do raio do perfil (5 a 6 km com raio de 3 km, em J-04 e J-09). Com só 6 pedidos, a
-diferença não é conclusiva. Mas isso aponta um defeito do agente com DeepSeek, que fica registrado abaixo como
-pendência.
+diferença não é conclusiva. Parte disso era um defeito, já corrigido, e parte é ampliação legítima do raio. Os
+detalhes estão em "Consequências".
 
 O DeepSeek ganha na busca **como o usuário a vê**: ele nunca cai no fallback e entrega local em mais pedidos.
 
@@ -185,8 +185,23 @@ A qualidade da busca, quando o Qwen termina, é parecida. Esse não é o motivo 
 
 ## Consequências e pendências
 
-- **Pendência:** o Retrieval Agent com DeepSeek às vezes sai do raio do perfil. Isso aconteceu em J-04 e J-09, com
-  lugares a ~5 km para um raio de 3 km. Vale investigar o prompt e a ferramenta `buscar_lugares`.
+- **Saída do raio na busca com DeepSeek (J-04 e J-09): investigada e corrigida.** Eram três situações diferentes:
+  - **J-09, defeito do agente.** Depois de resolver Samambaia, o agente fez uma 2ª busca com o centro ~8 km a leste.
+    A `distancia_km` (1,2 km) era medida desse centro novo, e os lugares ficavam a ~5 km de Samambaia. Agora
+    `buscar_lugares` recusa um centro que não seja uma região devolvida por `resolver_regiao` (com folga de 1 km). Sem
+    região resolvida, as buscas seguintes ficam no centro da primeira.
+  - **Defeito da busca, no pipeline também.** Quando o raio dobrava por falta de resultado, os lugares eram
+    reordenados só pelo score, e um lugar mais longe com texto mais parecido tirava do top quem estava dentro do raio.
+    Agora a ampliação só completa a lista: quem está dentro do raio pedido vem sempre primeiro.
+  - **J-04, sem defeito.** Há 10 cafés a menos de 3 km de Águas Claras, mas nenhum tem `wheelchair=yes` no OSM, e o
+    pedido exige cadeira de rodas. Ampliar o raio é o comportamento esperado: a busca marca `raio_ampliado` e a
+    resposta avisa o usuário. O Qwen 14B ficou "dentro do raio" porque escolheu outro centro (a ADE Águas Claras,
+    3,3 km ao sul).
+
+  Depois da correção, "dentro do raio" do DeepSeek nos 12 pedidos foi de 0,58 para 0,64, e o J-09 passou de 0 para 1.
+  O juiz ficou igual (0,53). O que sobra fora do raio são ampliações legítimas, sinalizadas ao usuário. Os dados estão
+  em `docs/avaliacao/busca/raio_pos_correcao_deepseek.json`. As tabelas acima são do eval original, anterior à
+  correção.
 - **Os fallbacks continuam obrigatórios.** São eles que permitem trocar de modelo, ou perder o LLM, sem quebrar o
   app. O eval mostra que o desenho funciona: mesmo com o Qwen 7B, as respostas e as pautas saíram, pelo fallback
   quando o modelo falhou.
