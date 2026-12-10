@@ -32,6 +32,7 @@ import { formatElapsed, useVoiceRequest } from '../services/voiceInput'
 import { useApp } from '../state/AppContext'
 import { colors, radii, shadows, useTypography } from '../theme/tokens'
 import {
+  formatOpenSlotLabel,
   formatWheelchairLabel,
   type NoiseTolerance,
   type VerifiedVenue,
@@ -699,6 +700,14 @@ export function RecommendationsScreen({
                           {venue.groupSize} pessoas (3 a 8)
                         </Text>
                       </View>
+                      {formatOpenSlotLabel(venue.openSlotMembers) ? (
+                        <View style={styles.factRow} testID="open-slot">
+                          <Icon name="people" size={16} color={colors.orange} />
+                          <Text style={[styles.openSlotText, { fontSize: type.caption }]}>
+                            {formatOpenSlotLabel(venue.openSlotMembers)}
+                          </Text>
+                        </View>
+                      ) : null}
                     </View>
 
                     <View style={styles.chipsWrap}>
@@ -921,6 +930,11 @@ const styles = StyleSheet.create({
   },
   mutedCaption: {
     color: colors.muted,
+    lineHeight: 18,
+  },
+  openSlotText: {
+    color: colors.ink,
+    fontWeight: '700',
     lineHeight: 18,
   },
   mutedSmall: {

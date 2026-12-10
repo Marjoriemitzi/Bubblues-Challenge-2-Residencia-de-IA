@@ -1,0 +1,53 @@
+{
+  "alvo": "sequencial_com_slot",
+  "modo": "llm",
+  "commit": "slot-aberto",
+  "membros": 5,
+  "simulacoes": 10,
+  "quando": "2026-12-10T17:39:40.477508+00:00",
+  "buscas_distintas": 134,
+  "grupos": {
+    "G-04": {
+      "desejo": "exposicao ou espaco cultural no Plano Piloto, sabado a tarde",
+      "top1": {
+        "chance_grupo": 1.0,
+        "maior_slot_medio": 4.9,
+        "top1_igual_sem_slot": 1.0,
+        "km_a_mais_medio": 0.0,
+        "km_a_mais_max": 0.0,
+        "score_a_menos_max": 0.0802,
+        "cards_com_contagem": 0.8
+      },
+      "acaso": {
+        "chance_grupo": 0.7,
+        "maior_slot_medio": 2.8,
+        "top1_igual_sem_slot": 1.0,
+        "km_a_mais_medio": 0.0,
+        "km_a_mais_max": 0.0,
+        "score_a_menos_max": 0.0647,
+        "cards_com_contagem": 0.8
+      }
+    },
+    "G-06": {
+      "desejo": "cafe tranquilo a tarde, sem citar regiao, Membros em RAs vizinhas",
+      "top1": {
+        "chance_grupo": 0.5,
+        "maior_slot_medio": 2.7,
+        "top1_igual_sem_slot": 0.94,
+        "km_a_mais_medio": 0.005,
+        "km_a_mais_max": 0.29,
+        "score_a_menos_max": 0.038,
+        "cards_com_contagem": 0.44
+      },
+      "acaso": {
+        "chance_grupo": 0.1,
+        "maior_slot_medio": 2.0,
+        "top1_igual_sem_slot": 0.9,
+        "km_a_mais_medio": -0.034,
+        "km_a_mais_max": 0.49,
+        "score_a_menos_max": 0.0478,
+        "cards_com_contagem": 0.46
+      }
+    }
+  }
+}

@@ -30,10 +30,16 @@ test('web: cadastro → onboarding → pedido → recomendações → slot → s
     .getByPlaceholder(/Quero um café tranquilo na Asa Sul/)
     .fill('Quero um café tranquilo na Asa Sul no sábado à tarde')
   await page.getByRole('button', { name: /Encontrar meu grupo/ }).click()
+  const recommendations = page.waitForResponse((r) => r.url().endsWith('/api/recommendations'), { timeout: 90_000 })
   await page.getByRole('button', { name: /Está certinho/ }).click()
+  const venues = (await (await recommendations).json()) as Array<{ openSlotMembers?: number | null }>
 
   const enter = page.getByRole('button', { name: /Entrar no Slot de Pareamento/ }).first()
   await expect(enter).toBeVisible({ timeout: 90_000 })
+  // Slot em formação (o E2E de backend deixa um): o card mostra só quantas pessoas já entraram
+  if (venues.some((v) => v.openSlotMembers)) {
+    await expect(page.getByTestId('open-slot').first()).toContainText(/já entr(ou|aram)/)
+  }
   const slot = page.waitForResponse((r) => r.url().endsWith('/api/meetings/slots'))
   await enter.click()
   expect((await slot).status()).toBe(201)

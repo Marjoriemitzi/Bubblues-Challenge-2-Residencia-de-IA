@@ -60,6 +60,9 @@ class VerifiedVenueSchema(CamelModel):
     icebreakers: Tuple[str, str, str]
     categories: List[str] = Field(default_factory=list)
     score_decomposition: ScoreDecompositionSchema = Field(alias="scoreDecomposition")
+    # Quantas pessoas já estão no Slot de Pareamento em formação deste local, no dia e turno do card.
+    # Só a contagem: quem são nunca sai da API. None = nenhum slot aberto compatível.
+    open_slot_members: Optional[int] = Field(default=None, alias="openSlotMembers", ge=1, le=8)
 
 
 class InterpretedIntentSchema(CamelModel):

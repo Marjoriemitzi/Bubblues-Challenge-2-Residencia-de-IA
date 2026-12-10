@@ -86,6 +86,8 @@ class Settings(BaseSettings):
 
     # Orquestrador / IA
     retrieval_mode: str = Field(default="llm", alias="RETRIEVAL_MODE")
+    # Busca favorece locais com Slot de Pareamento em formação e com vaga no dia/turno pedido
+    busca_favorecer_slot_aberto: bool = Field(default=True, alias="BUSCA_FAVORECER_SLOT_ABERTO")
     communication_mode: str = Field(default="llm", alias="COMMUNICATION_MODE")
     communication_audio_enabled: bool = Field(default=False, alias="COMMUNICATION_AUDIO_ENABLED")
     warmup_embeddings_on_start: bool = Field(default=False, alias="WARMUP_EMBEDDINGS_ON_START")

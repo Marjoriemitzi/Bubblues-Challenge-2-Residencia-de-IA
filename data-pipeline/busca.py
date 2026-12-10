@@ -210,11 +210,17 @@ def buscar(
     texto_consulta=None,
     tolerancia_ruido="indiferente",
     tolerancia_sensorial=None,
+    prioridade=None,
 ):
     """Devolve o top-k com decomposicao e grava (e confirma) o registro de evidencia.
 
     `tipos` filtra por `places.categoria` (ex.: ["cafe", "park"]). Se houver menos
     de k candidatos elegiveis, o raio e ampliado uma unica vez.
+
+    `prioridade` (opcional): funcao que recebe os place_ids elegiveis DENTRO do raio pedido (nunca os
+    do raio ampliado) e devolve {place_id: bonus}. O bonus so muda a ORDEM (score + bonus); o score e
+    a decomposicao continuam os da formula, e o registro guarda os bonus aplicados. Os candidatos sao
+    os mesmos de sempre: nenhum local entra por causa do bonus (RNF01).
     """
     _validar_parametros(latitude, longitude, embedding_consulta, raio_m, k)
     tipos = [t.strip().lower() for t in tipos] if tipos else None
@@ -249,10 +255,23 @@ def buscar(
             tolerancia_efetiva,
         )
 
+    bonus = {}
+    if prioridade is not None:
+        no_raio = [str(linha["place_id"]) for linha in linhas if linha["distancia_m"] <= raio_m]
+        if no_raio:
+            bonus = {
+                str(pid): float(b)
+                for pid, b in (prioridade(no_raio) or {}).items()
+                if str(pid) in set(no_raio) and b and b > 0
+            }
+
     pontuados = sorted(
         (_pontuar(linha, etiquetas_desejadas) for linha in linhas),
         key=lambda p: chave_ordenacao(
-            p["total"], p["linha"]["distancia_m"], p["linha"]["osm_type"], p["linha"]["osm_id"]
+            p["total"] + bonus.get(str(p["linha"]["place_id"]), 0.0),
+            p["linha"]["distancia_m"],
+            p["linha"]["osm_type"],
+            p["linha"]["osm_id"],
         ),
     )
     resultados = [
@@ -278,6 +297,8 @@ def buscar(
         "pesos": PESOS,
         "resultados": resultados,
     }
+    if bonus:
+        registro["prioridade"] = {"bonus_ordenacao": bonus}
     validar_evidencia(registro)
     _registrar_evidencia(conexao, registro)
     return registro

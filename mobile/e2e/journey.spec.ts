@@ -53,13 +53,21 @@ test.describe('Jornada do Membro no app (Expo Web)', () => {
     // Recomendações reais (PostGIS + pgvector + Gate de Auditoria) vindas do seed [E2E]
     const recResponse = await recommendations
     expect(recResponse.status()).toBe(200)
-    const venues = (await recResponse.json()) as Array<{ name: string; isPublicVerified: boolean }>
+    const venues = (await recResponse.json()) as Array<{
+      name: string
+      isPublicVerified: boolean
+      openSlotMembers?: number | null
+    }>
     expect(venues.length).toBeGreaterThan(0)
     expect(venues[0].name).toContain('[E2E]')
     expect(venues.every((v) => v.isPublicVerified)).toBe(true)
 
     const enterSlot = page.getByRole('button', { name: 'Entrar no Slot de Pareamento' }).first()
     await expect(enterSlot).toBeVisible()
+    // Slot em formação (o E2E de backend deixa um): o card mostra só quantas pessoas já entraram
+    if (venues.some((v) => v.openSlotMembers)) {
+      await expect(page.getByText(/(pessoa já entrou|pessoas já entraram)$/).first()).toBeVisible()
+    }
 
     const slotResponse = page.waitForResponse((r) => r.url().endsWith('/api/meetings/slots'))
     await enterSlot.click()

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  formatOpenSlotLabel,
   formatWheelchairLabel,
   type InterpretedIntent,
   type MemberProfile,
@@ -511,6 +512,11 @@ export function Recommendations({
                         <span><Icon name="calendar" size={17}/>{venue.time}</span>
                         <span><Icon name="route" size={17}/>{venue.distanceLabel}</span>
                         <span><Icon name="people" size={17}/>{venue.groupSize} pessoas (3 a 8)</span>
+                        {formatOpenSlotLabel(venue.openSlotMembers) && (
+                          <span className="open-slot" data-testid="open-slot">
+                            <Icon name="people" size={17}/>{formatOpenSlotLabel(venue.openSlotMembers)}
+                          </span>
+                        )}
                       </div>
                       <div className="venue-badges">
                         <span className="venue-badge">{formatWheelchairLabel(venue.wheelchair)}</span>

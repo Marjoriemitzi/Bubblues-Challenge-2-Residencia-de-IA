@@ -1,6 +1,6 @@
-# Convergência do pareamento (deterministic, e55d36d)
+# Convergência do pareamento (deterministic, slot-aberto)
 
-2026-12-10T12:35 UTC · 2 rodadas por frase · slot = local + dia + turno
+2026-12-10T13:16 UTC · 2 rodadas por frase · slot = local + dia + turno
 
 | Grupo | Desejo | Mesma frase: top-1 igual | Frases diferentes: algum slot em comum | Par (1º card) | Par (card ao acaso) | Grupo de 3 entre 5 (1º card) | Grupo de 3 entre 5 (ao acaso) | Slots distintos |
 |---|---|---|---|---|---|---|---|---|

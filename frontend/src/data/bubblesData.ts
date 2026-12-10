@@ -43,6 +43,8 @@ export interface VerifiedVenue {
   icebreakers: [string, string, string]
   categories: string[]
   scoreDecomposition: ScoreDecomposition
+  /** Pessoas já no slot em formação deste local, no dia e turno do card (ausente: nenhum slot aberto). */
+  openSlotMembers?: number | null
 }
 
 export interface InterpretedIntent {
@@ -119,4 +121,10 @@ export function formatWheelchairLabel(wheelchair: VerifiedVenue['wheelchair']): 
   if (wheelchair === 'yes') return 'Acesso plano (PCD)'
   if (wheelchair === 'limited') return 'Acesso parcial'
   return 'Sem acesso plano'
+}
+
+/** Quantas pessoas já estão no Slot de Pareamento deste card. Só a contagem: nunca quem são. */
+export function formatOpenSlotLabel(members: number | null | undefined): string | null {
+  if (!members || members < 1) return null
+  return members === 1 ? '1 pessoa já entrou' : `${members} pessoas já entraram`
 }
