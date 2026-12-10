@@ -6,6 +6,7 @@ Pulado sem banco. Cria locais e Membros próprios e apaga tudo no fim.
 from __future__ import annotations
 
 import uuid
+from datetime import timedelta, timezone
 
 import psycopg
 import pytest
@@ -18,6 +19,9 @@ from backend.app.services.meeting_service import (
     VenueNotVerifiedError,
 )
 from backend.app.services.member_repository import PostgresMemberRepository
+
+BRT = timezone(timedelta(hours=-3))
+MESES = ("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ")
 
 
 @pytest.fixture
@@ -155,3 +159,44 @@ def test_slot_separa_dia_e_turno_do_mesmo_local(db):
     por_id = {t["id"]: t for t in turnos}
     assert por_id[a.id]["turno"] == "manha" and por_id[c.id]["turno"] == "noite"
     assert por_id[a.id]["scheduled_at"] < por_id[c.id]["scheduled_at"]
+
+
+def test_slots_abertos_conta_quem_entrou_pelo_card_da_busca(db):
+    """A busca acha, com a chave do pedido, o slot em que Membros entraram pelo card (mesmo dia e turno)."""
+    from backend.app.services.orchestrator_adapter import slot_do_pedido
+    from backend.app.services.slots_abertos import PostgresSlotsAbertos
+
+    repo, (cafe, parque), m = db
+    slots = PostgresSlotsAbertos()
+    base = repo.lookup_venue_from_db(cafe)
+    turno, inicio = slot_do_pedido("Sábado à tarde")
+    sabado = base.model_copy(update={"hours_range": "15:00 — 17:00", "date_day": f"{inicio.astimezone(BRT).day:02d}",
+                                     "date_month": MESES[inicio.astimezone(BRT).month - 1]})
+    assert slots.contar([cafe, parque], turno, inicio) == {}
+
+    a = repo.join_slot(m[0], cafe, "café", venue_hint=sabado)
+    repo.join_slot(m[1], cafe, "café", venue_hint=sabado)
+    repo.join_slot(m[2], cafe, "café", venue_hint=sabado.model_copy(update={"hours_range": "09:30 — 11:30"}))
+    assert slots.contar([cafe, parque], turno, inicio) == {cafe: 2}
+    assert slots.contar([cafe], "manha", inicio) == {}  # mesmo local, outro horário: outra chave
+
+    repo.cancel_early(m[1], a.id)  # desistência não conta
+    assert slots.contar([cafe], turno, inicio) == {cafe: 1}
+    repo.cancel_early(m[0], a.id)  # slot vazio não atrai ninguém
+    assert slots.contar([cafe], turno, inicio) == {}
+
+
+def test_slots_abertos_ignora_slot_lotado(db):
+    from backend.app.services.orchestrator_adapter import slot_do_pedido
+    from backend.app.services.slots_abertos import PostgresSlotsAbertos
+
+    repo, (cafe, _), m = db
+    turno, inicio = slot_do_pedido("Sábado à tarde")
+    sabado = repo.lookup_venue_from_db(cafe).model_copy(update={
+        "hours_range": "15:00 — 17:00", "date_day": f"{inicio.astimezone(BRT).day:02d}",
+        "date_month": MESES[inicio.astimezone(BRT).month - 1]})
+    for i in range(8):
+        repo.join_slot(m[i], cafe, "café", venue_hint=sabado)
+    assert PostgresSlotsAbertos().contar([cafe], turno, inicio) == {}  # lotado: não aceita mais ninguém
+    repo.join_slot(m[8], cafe, "café", venue_hint=sabado)  # abre outro slot, com 1 pessoa
+    assert PostgresSlotsAbertos().contar([cafe], turno, inicio) == {cafe: 1}

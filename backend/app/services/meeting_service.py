@@ -239,15 +239,21 @@ def horario_do_slot(venue: VerifiedVenueSchema, now: datetime) -> Tuple[str, dat
     "domingo à noite" do mesmo local. Card sem data legível (ou no passado, ou a mais de 31 dias) vira
     daqui a 2 dias no turno do card, como antes.
     """
+    return horario_de(venue.hours_range, venue.date_day, venue.date_month, now)
+
+
+def horario_de(hours_range: Optional[str], date_day: Optional[str], date_month: Optional[str],
+               now: datetime) -> Tuple[str, datetime]:
+    """(turno, início em UTC) a partir da faixa de horário e da data de um card (ver `horario_do_slot`)."""
     hora, minuto = 15, 0
-    m = _RE_HORA.search(venue.hours_range or "")
+    m = _RE_HORA.search(hours_range or "")
     if m and int(m.group(1)) < 24:
         hora, minuto = int(m.group(1)), int(m.group(2) or 0)
     turno = _turno_da_hora(hora)
 
     local = now.astimezone(_BRT)
     try:
-        dia, mes = int(venue.date_day), _MESES.index((venue.date_month or "").strip().upper()[:3]) + 1
+        dia, mes = int(date_day or ""), _MESES.index((date_month or "").strip().upper()[:3]) + 1
         inicio = local.replace(month=mes, day=dia, hour=hora, minute=minuto, second=0, microsecond=0)
         if inicio < local - timedelta(days=1):  # dezembro pedindo janeiro: ano seguinte
             inicio = inicio.replace(year=inicio.year + 1)
@@ -277,6 +283,7 @@ def _verified_venue(db_venue: VerifiedVenueSchema, hint: Optional[VerifiedVenueS
             "osm_url": db_venue.osm_url,
             "osm_label": db_venue.osm_label,
             "categories": db_venue.categories,
+            "open_slot_members": None,  # contagem do momento da busca: o encontro tem a sua
         }
     )
 

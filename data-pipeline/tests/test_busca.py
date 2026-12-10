@@ -280,3 +280,75 @@ def test_consulta_sem_resultado_tambem_gera_evidencia(conexao):
 def test_parametros_invalidos_sao_recusados(conexao, ajuste):
     with pytest.raises(ValueError):
         executar(conexao, **ajuste)
+
+
+# ------------------------------------------------------------------ prioridade (slot de pareamento aberto)
+def ids_por_nome(con):
+    with con.cursor() as cur:
+        return {nome: str(pid) for pid, nome in cur.execute("SELECT place_id, nome FROM places").fetchall()}
+
+
+def test_prioridade_sobe_o_local_sem_mudar_o_score(conexao):
+    for indice, metros in enumerate([100, 200, 300, 400]):
+        inserir(conexao, f"L{indice}", metros=metros)
+    ids = ids_por_nome(conexao)
+    sem = executar(conexao, k=3)
+    vistos = []
+
+    def prioridade(place_ids):
+        vistos.extend(place_ids)
+        return {ids["L3"]: 0.2}
+
+    com = executar(conexao, k=3, prioridade=prioridade)
+
+    assert nomes(com) == ["L3", "L0", "L1"]
+    assert sorted(vistos) == sorted(ids.values())  # consultou todos os elegiveis do raio, nao so o top-k
+    score_l0 = {r["local"]["nome"]: r["score_total"] for r in sem["resultados"]}["L0"]
+    assert {r["local"]["nome"]: r["score_total"] for r in com["resultados"]}["L0"] == score_l0
+    assert com["prioridade"] == {"bonus_ordenacao": {ids["L3"]: 0.2}}
+    assert [r["posicao"] for r in com["resultados"]] == [1, 2, 3]
+    validar_evidencia(com)
+    assert "prioridade" not in sem
+
+
+def test_prioridade_vale_so_dentro_do_raio_pedido(conexao):
+    """Com o raio ampliado, o local alem do raio do Membro nao ganha bonus (o slot fica longe demais)."""
+    inserir(conexao, "A", metros=100)
+    inserir(conexao, "longe", metros=1500)
+    ids = ids_por_nome(conexao)
+    vistos = []
+
+    def prioridade(place_ids):
+        vistos.extend(place_ids)
+        return {ids["longe"]: 0.5, "999999": 0.5}  # id fora dos candidatos e ignorado
+
+    registro = executar(conexao, raio_m=1000, k=5, prioridade=prioridade)
+
+    assert registro["raio"]["ampliado"] is True
+    assert vistos == [ids["A"]]
+    assert nomes(registro) == ["A", "longe"]
+    assert "prioridade" not in registro
+
+
+def test_prioridade_nao_traz_local_que_o_filtro_barrou(conexao):
+    """RNF01 / barreiras: o bonus nao recoloca quem a busca excluiu (ex.: ruido alto para quem pediu calmo)."""
+    inserir(conexao, "calmo", metros=100, tags={"noise_level": "baixo"})
+    inserir(conexao, "barulhento", metros=100, tags={"noise_level": "alto"})
+    ids = ids_por_nome(conexao)
+
+    registro = executar(conexao, k=2, tolerancia_sensorial="baixo",
+                        prioridade=lambda _ids: {ids["barulhento"]: 1.0})
+
+    assert nomes(registro) == ["calmo"]
+
+
+def test_bonus_pequeno_so_desempata_quase_empate(conexao):
+    """O bonus do slot aberto (no maximo 0,035) nao passa na frente de um local claramente mais aderente."""
+    inserir(conexao, "aderente", metros=100, embedding=eixo(0))
+    inserir(conexao, "pouco_aderente", metros=100, embedding=eixo(1))  # similaridade 0: 0,40 a menos
+    inserir(conexao, "quase_igual", metros=300, embedding=eixo(0))  # so um pouco mais longe
+    ids = ids_por_nome(conexao)
+
+    registro = executar(conexao, k=3, prioridade=lambda _ids: {ids["pouco_aderente"]: 0.035, ids["quase_igual"]: 0.035})
+
+    assert nomes(registro) == ["quase_igual", "aderente", "pouco_aderente"]

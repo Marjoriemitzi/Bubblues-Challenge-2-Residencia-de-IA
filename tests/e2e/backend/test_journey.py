@@ -84,3 +84,22 @@ def test_reset_de_senha_em_ambiente_de_teste(client: httpx.Client, member: dict)
     assert r.status_code == 200
     r = client.post("/api/auth/login", json={"email": member["email"], "password": "NovaSenha#2026"})
     assert r.status_code == 200
+
+
+def test_busca_mostra_quantas_pessoas_ja_estao_no_slot(client: httpx.Client, member: dict) -> None:
+    """Depois que alguém entra no slot de um card, a mesma busca mostra a contagem (nunca quem é)."""
+    intent, venues = _recommend(client, member)
+    assert venues
+    venue = venues[0]
+    r = client.post(
+        "/api/meetings/slots",
+        headers=member["headers"],
+        json={"placeId": venue["placeId"], "activity": intent["activity"], "venue": venue},
+    )
+    assert r.status_code == 201, r.text
+
+    _, depois = _recommend(client, member)
+    mesmo = next((v for v in depois if v["placeId"] == venue["placeId"]), None)
+    assert mesmo is not None, "o local com slot aberto saiu do top-3"
+    assert (mesmo.get("openSlotMembers") or 0) >= 1
+    assert not any(k in mesmo for k in ("members", "memberIds", "participants"))

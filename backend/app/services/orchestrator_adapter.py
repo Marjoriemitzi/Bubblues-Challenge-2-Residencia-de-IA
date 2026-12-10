@@ -17,6 +17,8 @@ from ..schemas.discovery import (
     VerifiedVenueSchema,
 )
 from ..schemas.member import MemberProfileSchema
+from .meeting_service import horario_de
+from .slots_abertos import PostgresSlotsAbertos, SemSlotsAbertos, SlotsAbertos, bonus_slot_aberto
 
 ensure_repo_paths()
 
@@ -32,6 +34,7 @@ from orchestrator.contracts import (  # noqa: E402
 from orchestrator.evidence_store import PostgresEvidenceStore  # noqa: E402
 from orchestrator.graph import run as run_graph  # noqa: E402
 from orchestrator.observabilidade import observar  # noqa: E402
+from orchestrator.retrieval_common import _pipeline as _data_pipeline  # noqa: E402
 from orchestrator.retrieval_factory import montar_grafo  # noqa: E402
 from orchestrator.validation_tool import EvidenceValidator  # noqa: E402
 
@@ -178,6 +181,16 @@ def _next_meeting_slot(when_label: str) -> tuple[str, str, str, str, str]:
     weekday = _WEEKDAYS_PT[target.weekday()]
     time_label = f"{when_label or 'Sábado à tarde'} · {hours_range}"
     return day, month, weekday, hours_range, time_label
+
+
+def slot_do_pedido(when_label: str, now: Optional[datetime] = None) -> tuple[str, datetime]:
+    """(turno, início) do Slot de Pareamento em que o Membro cairia escolhendo um card desta busca.
+
+    Todos os cards de uma busca têm o mesmo dia e faixa de horário (vindos do `when` da intenção), então a
+    chave do slot por local é place_id + este par — a mesma conta de `join_slot` (`horario_do_slot`).
+    """
+    day, month, _, hours_range, _ = _next_meeting_slot(when_label)
+    return horario_de(hours_range, day, month, now or datetime.now(timezone.utc))
 
 
 def _format_when_from_temporal(temporal: TemporalConstraints, dia: Optional[str] = None) -> str:
@@ -477,9 +490,41 @@ class DiscoveryService:
         *,
         categories_loader: Optional[Callable[[], List[str]]] = None,
         zero_turn_catalog_loader: Optional[Callable[[MemberProfileSchema, Optional[CoordinatesSchema]], List[Dict[str, Any]]]] = None,
+        slots_abertos: Optional[SlotsAbertos] = None,
     ) -> None:
         self._categories_loader = categories_loader
         self._zero_turn_catalog_loader = zero_turn_catalog_loader
+        self._slots_abertos = slots_abertos
+
+    def _slots(self) -> SlotsAbertos:
+        if self._slots_abertos is not None:
+            return self._slots_abertos
+        return PostgresSlotsAbertos() if get_settings().busca_favorecer_slot_aberto else SemSlotsAbertos()
+
+    def _contar_slots(self, place_ids: Sequence[str], turno: str, inicio: datetime) -> Dict[str, int]:
+        """Contagem de pessoas por slot aberto. Falha aqui nunca derruba a busca: só perde o sinal."""
+        try:
+            return self._slots().contar(place_ids, turno, inicio)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Slots abertos indisponíveis (%s); busca segue sem o sinal.", type(exc).__name__)
+            return {}
+
+    def _buscar_com_prioridade(self, turno: str, inicio: datetime) -> Callable[..., dict]:
+        """`busca.buscar` que sobe, entre os candidatos dentro do raio do Membro, os locais com slot aberto.
+
+        Entra no grafo pelo colaborador `buscar_fn` (o mesmo nos modos llm e deterministic): os candidatos,
+        o score e o gate de auditoria (RNF01) não mudam; só a ordem, e o registro de evidência guarda o bônus.
+        """
+        buscar = _data_pipeline()[0].buscar
+
+        def prioridade(place_ids: Sequence[str]) -> Dict[str, float]:
+            contagem = self._contar_slots(place_ids, turno, inicio)
+            return {pid: bonus_slot_aberto(n) for pid, n in contagem.items()}
+
+        def buscar_fn(*args: Any, **kwargs: Any) -> dict:
+            return buscar(*args, prioridade=prioridade, **kwargs)
+
+        return buscar_fn
 
     def _load_categories(self) -> List[str]:
         if self._categories_loader is not None:
@@ -541,8 +586,12 @@ class DiscoveryService:
         def _preparsed_nlu(_state: Dict[str, Any]) -> Dict[str, Any]:
             return {"structured_request": structured_req.model_dump(), "note": "structured_request pré-validado"}
 
+        turno, inicio = slot_do_pedido(intent.when)
         validator = EvidenceValidator(store=PostgresEvidenceStore())
-        graph = montar_grafo(_preparsed_nlu, modo=mode, k=k_fetch, validator=validator)
+        graph = montar_grafo(
+            _preparsed_nlu, modo=mode, k=k_fetch, validator=validator,
+            buscar_fn=self._buscar_com_prioridade(turno, inicio),
+        )
         state = run_graph(graph, "(estruturado)", req_id, audio_enabled=False)
 
         search_resp = state.get("search_response")
@@ -553,6 +602,7 @@ class DiscoveryService:
         ev_by_id = {e.place_id: e for e in evidences}
         items = search_resp.items[page_offset * 3 : (page_offset + 1) * 3]
         region_clean = intent.region.split("·")[0].strip() if intent.region else "Brasília"
+        no_slot = self._contar_slots([str(i.place_id) for i in items], turno, inicio) if items else {}
 
         return [
             search_item_to_verified_venue(
@@ -562,7 +612,7 @@ class DiscoveryService:
                 when_label=intent.when,
                 vibe=intent.vibe,
                 region_fallback=region_clean,
-            )
+            ).model_copy(update={"open_slot_members": no_slot.get(str(item.place_id))})
             for idx, item in enumerate(items)
         ]
 

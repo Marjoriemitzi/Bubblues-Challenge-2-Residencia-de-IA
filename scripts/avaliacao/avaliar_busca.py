@@ -9,9 +9,12 @@ Subcomandos:
   convergencia  para cada grupo de docs/avaliacao/busca/grupos_convergencia_v1.json (mesmo desejo escrito de
                 jeitos diferentes), roda cada frase N vezes e mede se os Membros cairiam no mesmo Slot de
                 Pareamento (local + dia + turno), com a chance de formar grupo (quorum 3).
+                Com --sequencial, os Membros chegam um por vez e entram no slot do card escolhido; o proximo
+                ja ve esses slots (sinal de slot aberto). --sem-slot-aberto desliga o sinal (linha de base).
 
   python scripts/avaliacao/avaliar_busca.py juiz [--so J-01,J-04] [--juiz-modelo deepseek-chat]
   python scripts/avaliacao/avaliar_busca.py convergencia [--so G-01] [--rodadas 2] [--modo llm|deterministic]
+  python scripts/avaliacao/avaliar_busca.py convergencia --sequencial [--sem-slot-aberto] [--simulacoes 20]
 
 Saidas: docs/avaliacao/busca/resultados/<alvo>_<modo>_<commit>.json e <alvo>_<modo>_ultimo.md.
 Precisa de DEEPSEEK_API_KEY e do catalogo no PostgreSQL (DB_*). Os pedidos sao sinteticos: nenhum dado de
@@ -26,6 +29,7 @@ import os
 import subprocess
 import sys
 import time
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -98,14 +102,16 @@ def executar(servico: Any, texto: str, perfil: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
-def _servico(modo: str) -> Any:
+def _servico(modo: str, slots_abertos: Any = None) -> Any:
     os.environ["RETRIEVAL_MODE"] = modo
     from backend.app.config import get_settings  # noqa: PLC0415
 
     get_settings.cache_clear()
     from backend.app.services.orchestrator_adapter import DiscoveryService  # noqa: PLC0415
+    from backend.app.services.slots_abertos import SemSlotsAbertos  # noqa: PLC0415
 
-    return DiscoveryService()
+    # A avaliacao nunca le nem grava slots reais: sem simulacao, o sinal fica desligado.
+    return DiscoveryService(slots_abertos=slots_abertos or SemSlotsAbertos())
 
 
 # ------------------------------------------------------------------ juiz
@@ -168,12 +174,116 @@ def _md_juiz(s: Dict[str, Any]) -> str:
 
 
 # ------------------------------------------------------------------ convergencia
+def _frases(g: Dict[str, Any]) -> List[tuple]:
+    out = []
+    for f in g["frases"]:
+        texto, regiao = (f["texto"], f.get("regiao")) if isinstance(f, dict) else (f, None)
+        out.append((texto, {**g["perfil"], **({"region": regiao} if regiao else {})}))
+    return out
+
+
+def cmd_sequencial(args: argparse.Namespace, grupos: List[Dict[str, Any]]) -> None:
+    """Membros chegando um por vez: cada um busca, escolhe um card e entra no slot dele (em memoria).
+
+    Com o sinal ligado, a busca de quem chega depois ve os slots abertos; com --sem-slot-aberto, nao.
+    Mede a chance de algum slot juntar o quorum (3) e, para a aderencia, quanto o 1o card mudou em relacao
+    a busca sem nenhum slot (mesmo local? quantos km a mais? score da formula menor?).
+    """
+    import random  # noqa: PLC0415
+    import threading  # noqa: PLC0415
+
+    from backend.app.services.meeting_service import horario_do_slot  # noqa: PLC0415
+    from backend.app.services.slots_abertos import MemoriaSlotsAbertos, SemSlotsAbertos  # noqa: PLC0415
+
+    cache: Dict[tuple, Dict[str, Any]] = {}
+    trava = threading.Lock()
+
+    def buscar(texto: str, perfil: Dict[str, Any], mem: Any) -> Dict[str, Any]:
+        estado = frozenset(mem.slots.items()) if not args.sem_slot_aberto else frozenset()
+        chave = (texto, json.dumps(perfil, sort_keys=True), estado)
+        if chave not in cache:
+            provedor = SemSlotsAbertos() if args.sem_slot_aberto else mem
+            ex = executar(_servico(args.modo, provedor), texto, perfil)
+            with trava:
+                cache[chave] = ex
+        return cache[chave]
+
+    def simular(g: Dict[str, Any], semente: int, escolha: str) -> Dict[str, Any]:
+        rng = random.Random(semente)
+        mem = MemoriaSlotsAbertos()
+        frases = _frases(g)
+        top1 = []
+        for _ in range(args.membros):
+            texto, perfil = rng.choice(frases)
+            ex = buscar(texto, perfil, mem)
+            if not ex["cards"]:
+                continue
+            base = buscar(texto, perfil, MemoriaSlotsAbertos())  # mesma busca sem nenhum slot
+            # Ao acaso entre os cards, sem depender da ordem (a ordem e o que o sinal muda; aqui conta o conjunto)
+            card = ex["cards"][0] if escolha == "top1" else rng.choice(sorted(ex["cards"], key=lambda c: c["placeId"]))
+            v = card["venue"]
+            from backend.app.schemas.discovery import VerifiedVenueSchema  # noqa: PLC0415
+
+            turno, inicio = horario_do_slot(VerifiedVenueSchema.model_validate(v), datetime.now(timezone.utc))
+            mem.entrar(card["placeId"], turno, inicio)
+            b0, e0 = base["cards"][0]["venue"], ex["cards"][0]["venue"]
+            top1.append({"igual": b0["placeId"] == e0["placeId"],
+                         "km_a_mais": round(e0["distanceKm"] - b0["distanceKm"], 2),
+                         "score_a_menos": round(b0["scoreDecomposition"]["total"] - e0["scoreDecomposition"]["total"], 4),
+                         "mostrou_contagem": any(c["venue"].get("openSlotMembers") for c in ex["cards"])})
+        maior = max(mem.slots.values()) if mem.slots else 0
+        return {"grupo_formado": maior >= 3, "maior_slot": maior, "top1": top1}
+
+    por_grupo = {}
+    for g in grupos:
+        res = {}
+        for escolha in ("top1", "acaso"):
+            sementes = [zlib.crc32(f"{g['id']}|{i}".encode()) for i in range(args.simulacoes)]
+            with ThreadPoolExecutor(max_workers=args.paralelo) as pool:
+                sims = list(pool.map(lambda sm: simular(g, sm, escolha), sementes))
+            t1 = [t for s_ in sims for t in s_["top1"]]
+            res[escolha] = {
+                "chance_grupo": round(sum(s_["grupo_formado"] for s_ in sims) / len(sims), 4),
+                "maior_slot_medio": round(sum(s_["maior_slot"] for s_ in sims) / len(sims), 2),
+                "top1_igual_sem_slot": round(sum(t["igual"] for t in t1) / len(t1), 4) if t1 else None,
+                "km_a_mais_medio": round(sum(t["km_a_mais"] for t in t1) / len(t1), 3) if t1 else None,
+                "km_a_mais_max": max((t["km_a_mais"] for t in t1), default=None),
+                "score_a_menos_max": max((t["score_a_menos"] for t in t1), default=None),
+                "cards_com_contagem": round(sum(t["mostrou_contagem"] for t in t1) / len(t1), 4) if t1 else None,
+            }
+        por_grupo[g["id"]] = {"desejo": g["desejo"], **res}
+        print(f"  {g['id']}: top1 {res['top1']['chance_grupo']:.0%} · acaso {res['acaso']['chance_grupo']:.0%}", flush=True)
+
+    sinal = "sem_slot" if args.sem_slot_aberto else "com_slot"
+    saida = {"alvo": f"sequencial_{sinal}", "modo": args.modo, "commit": commit_atual(), "membros": args.membros,
+             "simulacoes": args.simulacoes, "quando": datetime.now(timezone.utc).isoformat(),
+             "buscas_distintas": len(cache), "grupos": por_grupo}
+    _salvar(f"sequencial_{sinal}", args.modo, saida, _md_sequencial(saida))
+
+
+def _md_sequencial(s: Dict[str, Any]) -> str:
+    linhas = [f"# Pareamento com Membros chegando em sequência ({s['alvo']}, {s['modo']}, {s['commit']})", "",
+              f"{s['quando'][:16]} UTC · {s['membros']} Membros por simulação · {s['simulacoes']} simulações · "
+              f"{s['buscas_distintas']} buscas distintas", "",
+              "| Grupo | Desejo | Grupo de 3 (1º card) | Grupo de 3 (card ao acaso) | 1º card igual ao da busca sem slots "
+              "| km a mais (média / máx) | Score da fórmula a menos (máx) |",
+              "|---|---|---|---|---|---|---|"]
+    for gid, g in s["grupos"].items():
+        t, a = g["top1"], g["acaso"]
+        linhas.append(f"| {gid} | {g['desejo']} | {_pct(t['chance_grupo'])} | {_pct(a['chance_grupo'])} | "
+                      f"{_pct(t['top1_igual_sem_slot'])} | {t['km_a_mais_medio']} / {t['km_a_mais_max']} | "
+                      f"{t['score_a_menos_max']} |")
+    return "\n".join(linhas)
+
+
 def cmd_convergencia(args: argparse.Namespace) -> None:
     from orchestrator.evals.convergencia import resumo_grupo  # noqa: PLC0415
 
     grupos = json.loads(ARQ_GRUPOS.read_text(encoding="utf-8"))["grupos"]
     if args.so:
         grupos = [g for g in grupos if g["id"] in set(args.so.split(","))]
+    if args.sequencial:
+        return cmd_sequencial(args, grupos)
     servico = _servico(args.modo)
 
     tarefas = []
@@ -246,7 +356,8 @@ def _salvar(alvo: str, modo: str, saida: Dict[str, Any], md: str) -> None:
     gravar(RESULTADOS / f"{base}_{saida['commit']}.json", saida)
     (RESULTADOS / f"{base}_ultimo.md").write_text(md + "\n", encoding="utf-8")
     print(f"\n{RESULTADOS / f'{base}_ultimo.md'}")
-    print(json.dumps(saida.get("resumo") or {k: {kk: vv for kk, vv in v.items() if kk.startswith("chance")}
+    print(json.dumps(saida.get("resumo") or {k: {kk: (vv["chance_grupo"] if isinstance(vv, dict) and "chance_grupo" in vv else vv)
+                                                  for kk, vv in v.items() if kk.startswith("chance") or kk in ("top1", "acaso")}
                                               for k, v in saida.get("grupos", {}).items()}, ensure_ascii=False, indent=1))
 
 
@@ -264,6 +375,10 @@ def main(argv: Optional[List[str]] = None) -> None:
         else:
             sp.add_argument("--rodadas", type=int, default=2, help="vezes que cada frase roda (mede a estabilidade)")
             sp.add_argument("--membros", type=int, default=5, help="Membros simulados por grupo")
+            sp.add_argument("--sequencial", action="store_true",
+                            help="Membros chegam um por vez e entram no slot escolhido (mede o sinal de slot aberto)")
+            sp.add_argument("--sem-slot-aberto", action="store_true", help="com --sequencial: desliga o sinal")
+            sp.add_argument("--simulacoes", type=int, default=20, help="com --sequencial: simulacoes por grupo")
     args = p.parse_args(argv)
     {"juiz": cmd_juiz, "convergencia": cmd_convergencia}[args.cmd](args)
 
