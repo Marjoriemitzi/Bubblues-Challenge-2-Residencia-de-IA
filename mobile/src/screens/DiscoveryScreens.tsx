@@ -583,6 +583,7 @@ export function RecommendationsScreen({
   const type = useTypography()
   const {
     recommendedVenues,
+    groupInsight,
     venuePageOffset,
     loading,
     loadRecommendations,
@@ -638,10 +639,20 @@ export function RecommendationsScreen({
           de conforto e acessibilidade.
         </Text>
 
+        {recommendedVenues.length > 0 && groupInsight.message ? (
+          <View style={styles.agentMessage} testID="agent-message" accessibilityLabel="Resposta do assistente">
+            <Icon name="sparkle" size={18} color={colors.orange} />
+            <Text style={[styles.agentMessageText, { fontSize: type.caption }]}>
+              {groupInsight.message}
+            </Text>
+          </View>
+        ) : null}
+
         {recommendedVenues.length > 0 ? (
           <View style={{ gap: 16 }}>
             {recommendedVenues.map((venue) => {
               const isSelected = selectedId === venue.placeId
+              const isHighlight = groupInsight.highlightPlaceId === venue.placeId
               const visualBg =
                 venue.tone === 'orange'
                   ? colors.orange
@@ -652,12 +663,25 @@ export function RecommendationsScreen({
                 <Pressable
                   key={venue.placeId}
                   onPress={() => setSelectedId(venue.placeId)}
-                  style={[styles.venueCard, isSelected && styles.venueCardSelected]}
+                  style={[
+                    styles.venueCard,
+                    isSelected && styles.venueCardSelected,
+                    isHighlight && styles.venueCardHighlight,
+                  ]}
                 >
                   <View style={[styles.venueVisual, { backgroundColor: visualBg }]}>
                     <View style={styles.venueTag}>
                       <Text style={styles.venueTagText}>{venue.tag}</Text>
                     </View>
+                    {isHighlight ? (
+                      <View
+                        style={styles.groupHighlightBadge}
+                        testID="group-highlight"
+                        accessibilityLabel={groupInsight.highlightReason ?? 'Mais chance de formar grupo'}
+                      >
+                        <Text style={styles.groupHighlightText}>Mais chance de formar grupo</Text>
+                      </View>
+                    ) : null}
                     <View style={styles.mapPin}>
                       <Icon name="location" size={22} color={colors.orange} />
                     </View>
@@ -1147,6 +1171,38 @@ const styles = StyleSheet.create({
   },
   venueTagText: {
     color: colors.brown,
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  agentMessage: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'flex-start',
+    backgroundColor: '#fff5df',
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 16,
+  },
+  agentMessageText: {
+    flex: 1,
+    color: colors.ink,
+    lineHeight: 19,
+  },
+  venueCardHighlight: {
+    borderWidth: 2,
+    borderColor: colors.orange,
+  },
+  groupHighlightBadge: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: colors.orange,
+    borderRadius: radii.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  groupHighlightText: {
+    color: colors.pureWhite,
     fontSize: 11,
     fontWeight: '800',
   },

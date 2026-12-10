@@ -1,6 +1,7 @@
 import type {
   InterpretedIntent,
   MemberProfile,
+  RecommendationsResult,
   ScheduledMeeting,
   VerifiedVenue,
 } from '../data/bubblesData'
@@ -185,6 +186,18 @@ export function fetchRecommendations(
   return requestJson<VerifiedVenue[]>('/recommendations', {
     method: 'POST',
     body: JSON.stringify({ intent, pageOffset }),
+  })
+}
+
+/** v2: cards + destaque do agente de grupo + resposta do agente de comunicação. */
+export function fetchRecommendationsV2(
+  intent: InterpretedIntent,
+  pageOffset = 0,
+  interests: string[] = [],
+): Promise<RecommendationsResult> {
+  return requestJson<RecommendationsResult>('/recommendations/v2', {
+    method: 'POST',
+    body: JSON.stringify({ intent, pageOffset, interests }),
   })
 }
 

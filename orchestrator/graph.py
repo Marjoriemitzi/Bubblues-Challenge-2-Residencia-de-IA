@@ -4,7 +4,9 @@ Fluxo:
 
     START -> nlu --(intent_valid=false | clarification_needed)--> communication -> END
               |                                                        ^
-              +--(ok)--> retrieval ------------------------------------+
+              +--(ok)--> retrieval --(evidencias aprovadas)--> group ---+   (group e opcional)
+                             |                                         ^
+                             +--(sem evidencia / falha)----------------+
 
 O laco busca -> auditoria -> reconsulta NAO e mais do grafo: acontece DENTRO do no `retrieval`
 (RetrievalPipeline ou, depois, o agente LLM), que sempre passa pelo gate de auditoria antes de
@@ -27,7 +29,7 @@ from typing import Callable
 
 from langgraph.graph import END, START, StateGraph
 
-from .contracts import EvidenceRecord, SearchResponse, StructuredRequest, ValidationFeedback
+from .contracts import EvidenceRecord, GroupPlan, SearchResponse, StructuredRequest, ValidationFeedback
 from .observabilidade import observar
 from .state import AgentState, TraceEntry
 
@@ -36,6 +38,7 @@ MAX_RETRIES = 2  # reconsultas que o Retrieval pode fazer apos o gate reprovar a
 NLU = "nlu_guardrail_agent"
 RETRIEVAL = "retrieval"
 COMMUNICATION = "communication_agent"
+GROUP = "group_agent"
 
 # Resposta fixa (sem LLM) usada se ate o Communication_Agent falhar.
 FALLBACK_MESSAGE = (
@@ -83,6 +86,20 @@ def route_after_retrieval(state: AgentState) -> Decision:
     return Decision(COMMUNICATION, "sem evidencias aprovadas: abstencao")
 
 
+def route_after_retrieval_com_grupo(state: AgentState) -> Decision:
+    """Com Group_Agent no grafo: evidencias aprovadas passam por ele; o resto vai direto ao Communication."""
+    d = route_after_retrieval(state)
+    if state.get("evidence_records") and not state.get("error"):
+        return Decision(GROUP, "evidencias aprovadas: plano de grupo antes da resposta")
+    return d
+
+
+def route_after_group(state: AgentState) -> Decision:
+    plano = state.get("group_plan")
+    destaque = plano.highlight_place_id if plano is not None else None
+    return Decision(COMMUNICATION, f"plano de grupo pronto (destaque={destaque})" if destaque else "sem plano de grupo")
+
+
 def _guard(route: Callable[[AgentState], Decision]) -> Callable[[AgentState], Decision]:
     """Se qualquer agente falhou (state['error']), desvia para abstencao segura."""
 
@@ -103,6 +120,7 @@ def _coerce(update: dict) -> dict:
         "structured_request": StructuredRequest,
         "search_response": SearchResponse,
         "validation_feedback": ValidationFeedback,
+        "group_plan": GroupPlan,
     }
     out = dict(update)
     for key, model in models.items():
@@ -127,6 +145,8 @@ def _node(
             kind = type(exc).__name__
             update: dict = {"error": f"{name}: {kind}"}
             note = f"falha do agente ({kind})"
+            if name == GROUP:  # o plano de grupo e um extra: sem ele a busca auditada continua valendo
+                update, note = {}, f"falha do agente ({kind}); segue sem plano de grupo"
             if name == NLU:
                 update["raw_query"] = None  # RNF02 vale mesmo quando o NLU falha
             if name == COMMUNICATION:
@@ -183,14 +203,17 @@ def build_graph(
     nlu: Agent,
     retrieval: Agent,
     communication: Agent,
+    group: Agent | None = None,
 ):
-    """Monta e compila o grafo (nlu -> retrieval -> communication). Os agentes entram por injecao.
+    """Monta e compila o grafo (nlu -> retrieval -> [group] -> communication). Os agentes entram por injecao.
+
+    `group` (opcional, Group_Agent) recebe os lugares auditados e devolve `group_plan` para o Communication.
 
     `retrieval` busca, audita (gate) e reconsulta; devolve search_response, evidence_records,
     validation_feedback e retry_count prontos. Ver RetrievalPipeline.
     """
     r_nlu = _guard(route_after_nlu)
-    r_retrieval = _guard(route_after_retrieval)
+    r_retrieval = _guard(route_after_retrieval_com_grupo if group is not None else route_after_retrieval)
 
     g = StateGraph(AgentState)
 
@@ -200,7 +223,12 @@ def build_graph(
 
     g.add_edge(START, NLU)
     g.add_conditional_edges(NLU, lambda s: r_nlu(s).next, [RETRIEVAL, COMMUNICATION])
-    g.add_edge(RETRIEVAL, COMMUNICATION)
+    if group is not None:
+        g.add_node(GROUP, _node(GROUP, group, route_after_group))
+        g.add_conditional_edges(RETRIEVAL, lambda s: r_retrieval(s).next, [GROUP, COMMUNICATION])
+        g.add_edge(GROUP, COMMUNICATION)
+    else:
+        g.add_edge(RETRIEVAL, COMMUNICATION)
     g.add_edge(COMMUNICATION, END)
 
     return g.compile()

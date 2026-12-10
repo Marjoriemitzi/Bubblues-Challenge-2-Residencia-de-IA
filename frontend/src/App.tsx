@@ -9,6 +9,7 @@ import {
   EMPTY_MEMBER_PROFILE,
   type InterpretedIntent,
   type MemberProfile,
+  type RecommendationsResult,
   type ScheduledMeeting,
   type VerifiedVenue,
 } from './data/bubblesData'
@@ -19,7 +20,7 @@ import {
   confirmCheckin,
   fetchMeetings,
   fetchProfile,
-  fetchRecommendations,
+  fetchRecommendationsV2,
   fetchZeroTurnRecommendations,
   forgotPasswordRequest,
   getAuthToken,
@@ -43,6 +44,7 @@ export default function App() {
   const [requestText, setRequestText] = useState('')
   const [intent, setIntent] = useState<InterpretedIntent | null>(null)
   const [recommendedVenues, setRecommendedVenues] = useState<VerifiedVenue[]>([])
+  const [groupInsight, setGroupInsight] = useState<Omit<RecommendationsResult, 'venues'>>({})
   const [zeroTurnVenues, setZeroTurnVenues] = useState<VerifiedVenue[]>([])
   const [venuePageOffset, setVenuePageOffset] = useState(0)
   const [meetings, setMeetings] = useState<ScheduledMeeting[]>([])
@@ -145,12 +147,14 @@ export default function App() {
   const handleLoadRecommendations = async (offset = 0) => {
     if (!intent) return
     try {
-      const venues = await fetchRecommendations(intent, offset)
+      const { venues, ...insight } = await fetchRecommendationsV2(intent, offset, profile.interests)
       setRecommendedVenues(venues)
+      setGroupInsight(insight)
       setVenuePageOffset(offset)
       navigate('recommendations')
     } catch {
       setRecommendedVenues([])
+      setGroupInsight({})
       navigate('recommendations')
       notify('Não foi possível buscar recomendações: verifique sua conexão.')
     }
@@ -333,6 +337,9 @@ export default function App() {
       {screen === 'recommendations' && (
         <Recommendations
           venues={recommendedVenues}
+          message={groupInsight.message}
+          highlightPlaceId={groupInsight.highlightPlaceId}
+          highlightReason={groupInsight.highlightReason}
           back={() => navigate('confirm')}
           choose={(venue) => handleEnterPairingSlot(venue)}
           onMoreOptions={() => handleLoadRecommendations(venuePageOffset + 1)}

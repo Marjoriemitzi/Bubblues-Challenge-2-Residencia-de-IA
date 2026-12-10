@@ -13,6 +13,7 @@ from ..regions import find_region_in_text, normalizar
 from ..schemas.discovery import (
     CoordinatesSchema,
     InterpretedIntentSchema,
+    RecommendationsResultSchema,
     ScoreDecompositionSchema,
     VerifiedVenueSchema,
 )
@@ -31,7 +32,10 @@ from orchestrator.contracts import (  # noqa: E402
     StructuredRequest,
     TemporalConstraints,
 )
+from orchestrator.communication import communication_agent as formatador_comunicacao  # noqa: E402
 from orchestrator.evidence_store import PostgresEvidenceStore  # noqa: E402
+from orchestrator.communication_agent import criar_comunicacao  # noqa: E402
+from orchestrator.group_agent import criar_grupo  # noqa: E402
 from orchestrator.graph import run as run_graph  # noqa: E402
 from orchestrator.observabilidade import observar  # noqa: E402
 from orchestrator.retrieval_common import _pipeline as _data_pipeline  # noqa: E402
@@ -573,8 +577,33 @@ class DiscoveryService:
         coordinates: Optional[CoordinatesSchema] = None,
         request_id: Optional[str] = None,
     ) -> List[VerifiedVenueSchema]:
+        """v1: só os cards. Sem Group_Agent e com o formatador sem LLM (a v1 não devolve o texto da resposta)."""
+        return self._recomendar(intent, page_offset=page_offset, request_id=request_id, com_grupo=False).venues
+
+    def recommend_v2(
+        self,
+        intent: InterpretedIntentSchema,
+        *,
+        page_offset: int = 0,
+        coordinates: Optional[CoordinatesSchema] = None,
+        request_id: Optional[str] = None,
+        interests: Sequence[str] = (),
+    ) -> RecommendationsResultSchema:
+        """v2: cards + resposta do Communication_Agent + destaque e pauta do Group_Agent."""
+        return self._recomendar(intent, page_offset=page_offset, request_id=request_id, com_grupo=True,
+                                interests=interests)
+
+    def _recomendar(
+        self,
+        intent: InterpretedIntentSchema,
+        *,
+        page_offset: int,
+        request_id: Optional[str],
+        com_grupo: bool,
+        interests: Sequence[str] = (),
+    ) -> RecommendationsResultSchema:
         if intent.status != "VALID":
-            return []
+            return RecommendationsResultSchema(venues=[])
 
         req_id = request_id or f"rec-{uuid.uuid4().hex[:10]}"
         structured_req = intent_to_structured_request(intent, req_id)
@@ -587,34 +616,57 @@ class DiscoveryService:
             return {"structured_request": structured_req.model_dump(), "note": "structured_request pré-validado"}
 
         turno, inicio = slot_do_pedido(intent.when)
+        extras: Dict[str, Any] = {"comunicacao": formatador_comunicacao}
+        if com_grupo:
+            # Communication_Agent (LLM, ou o formatador sem chave) sem áudio: a v2 devolve só o texto.
+            extras = {"comunicacao": criar_comunicacao(), "grupo": criar_grupo(
+                None if settings.has_deepseek_key else "deterministic",
+                contar_slots=lambda ids: self._contar_slots(ids, turno, inicio),
+                interesses=interests, offset=page_offset,
+            )}
         validator = EvidenceValidator(store=PostgresEvidenceStore())
         graph = montar_grafo(
             _preparsed_nlu, modo=mode, k=k_fetch, validator=validator,
-            buscar_fn=self._buscar_com_prioridade(turno, inicio),
+            buscar_fn=self._buscar_com_prioridade(turno, inicio), **extras,
         )
         state = run_graph(graph, "(estruturado)", req_id, audio_enabled=False)
 
         search_resp = state.get("search_response")
         evidences = state.get("evidence_records") or []
         if not search_resp or not search_resp.items:
-            return []
+            return RecommendationsResultSchema(venues=[], message=state.get("final_response") if com_grupo else None)
 
         ev_by_id = {e.place_id: e for e in evidences}
         items = search_resp.items[page_offset * 3 : (page_offset + 1) * 3]
         region_clean = intent.region.split("·")[0].strip() if intent.region else "Brasília"
-        no_slot = self._contar_slots([str(i.place_id) for i in items], turno, inicio) if items else {}
+        plano = state.get("group_plan")
+        no_slot = (dict(plano.open_slots) if plano is not None
+                   else self._contar_slots([str(i.place_id) for i in items], turno, inicio) if items else {})
+        ids = {str(i.place_id) for i in items}
+        destaque = plano.highlight_place_id if plano is not None and plano.highlight_place_id in ids else None
 
-        return [
-            search_item_to_verified_venue(
+        venues = []
+        for idx, item in enumerate(items):
+            venue = search_item_to_verified_venue(
                 item,
                 ev_by_id.get(item.place_id),
                 rank_index=idx,
                 when_label=intent.when,
                 vibe=intent.vibe,
                 region_fallback=region_clean,
-            ).model_copy(update={"open_slot_members": no_slot.get(str(item.place_id))})
-            for idx, item in enumerate(items)
-        ]
+                interests=interests,
+            )
+            update: Dict[str, Any] = {"open_slot_members": no_slot.get(str(item.place_id)) or None}
+            if destaque == str(item.place_id) and len(plano.icebreakers) == 3:
+                update["icebreakers"] = tuple(plano.icebreakers)  # pauta do Group_Agent vai para o encontro
+            venues.append(venue.model_copy(update=update))
+
+        return RecommendationsResultSchema(
+            venues=venues,
+            message=state.get("final_response") if com_grupo else None,
+            highlightPlaceId=destaque,
+            highlightReason=plano.highlight_reason if destaque else None,
+        )
 
     def _load_zero_turn_catalog(
         self,

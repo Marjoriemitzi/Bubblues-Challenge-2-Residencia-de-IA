@@ -30,9 +30,23 @@ test('web: cadastro → onboarding → pedido → recomendações → slot → s
     .getByPlaceholder(/Quero um café tranquilo na Asa Sul/)
     .fill('Quero um café tranquilo na Asa Sul no sábado à tarde')
   await page.getByRole('button', { name: /Encontrar meu grupo/ }).click()
-  const recommendations = page.waitForResponse((r) => r.url().endsWith('/api/recommendations'), { timeout: 90_000 })
+  const recommendations = page.waitForResponse((r) => r.url().endsWith('/api/recommendations/v2'), { timeout: 90_000 })
   await page.getByRole('button', { name: /Está certinho/ }).click()
-  const venues = (await (await recommendations).json()) as Array<{ openSlotMembers?: number | null }>
+  const result = (await (await recommendations).json()) as {
+    venues: Array<{ placeId: string; openSlotMembers?: number | null }>
+    message?: string | null
+    highlightPlaceId?: string | null
+  }
+  const venues = result.venues
+  // Agente de comunicação: a resposta auditada aparece acima dos cards
+  if (result.message) {
+    await expect(page.getByTestId('agent-message')).toBeVisible({ timeout: 90_000 })
+  }
+  // Agente de grupo: o card em destaque é um dos cards e ganha o selo
+  if (result.highlightPlaceId) {
+    expect(venues.some((v) => v.placeId === result.highlightPlaceId)).toBe(true)
+    await expect(page.getByTestId('group-highlight')).toHaveCount(1)
+  }
 
   const enter = page.getByRole('button', { name: /Entrar no Slot de Pareamento/ }).first()
   await expect(enter).toBeVisible({ timeout: 90_000 })

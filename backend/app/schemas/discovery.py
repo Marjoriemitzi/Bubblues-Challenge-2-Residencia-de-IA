@@ -102,6 +102,23 @@ class RecommendationsRequest(CamelModel):
     coordinates: Optional[CoordinatesSchema] = None
 
 
+class RecommendationsV2Request(RecommendationsRequest):
+    """Payload de POST /api/recommendations/v2: o mesmo da v1 + interesses do Perfil Base (para a pauta do grupo)."""
+
+    interests: List[str] = Field(default_factory=list, max_length=10)
+
+
+class RecommendationsResultSchema(CamelModel):
+    """Resposta de POST /api/recommendations/v2: os cards + o que o Group_Agent e o Communication_Agent fizeram."""
+
+    venues: List[VerifiedVenueSchema]
+    # Resposta do Communication_Agent: só fatos auditados, avisos obrigatórios e a frase do grupo.
+    message: Optional[str] = None
+    # Card que o Group_Agent destacou para formar grupo (um dos `venues`) e por quê.
+    highlight_place_id: Optional[str] = Field(default=None, alias="highlightPlaceId")
+    highlight_reason: Optional[str] = Field(default=None, alias="highlightReason")
+
+
 class ZeroTurnRequest(CamelModel):
     """Payload de POST /api/recommendations/zero-turn."""
 

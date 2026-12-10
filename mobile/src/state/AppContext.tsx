@@ -15,7 +15,7 @@ import {
   confirmCheckin,
   fetchMeetings,
   fetchProfile,
-  fetchRecommendations,
+  fetchRecommendationsV2,
   fetchZeroTurnRecommendations,
   forgotPasswordRequest,
   getAuthToken,
@@ -42,6 +42,7 @@ import {
   type Coordinates,
   type InterpretedIntent,
   type MemberProfile,
+  type RecommendationsResult,
   type ScheduledMeeting,
   type VerifiedVenue,
 } from '../types/bubblesData'
@@ -86,6 +87,8 @@ interface AppContextValue {
   requestText: string
   intent: InterpretedIntent | null
   recommendedVenues: VerifiedVenue[]
+  /** Resposta do agente de comunicação e destaque do agente de grupo (v2). */
+  groupInsight: Omit<RecommendationsResult, 'venues'>
   zeroTurnVenues: VerifiedVenue[]
   venuePageOffset: number
   meetings: ScheduledMeeting[]
@@ -139,6 +142,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [requestText, setRequestText] = useState('')
   const [intent, setIntent] = useState<InterpretedIntent | null>(null)
   const [recommendedVenues, setRecommendedVenues] = useState<VerifiedVenue[]>([])
+  const [groupInsight, setGroupInsight] = useState<Omit<RecommendationsResult, 'venues'>>({})
   const [zeroTurnVenues, setZeroTurnVenues] = useState<VerifiedVenue[]>([])
   const [venuePageOffset, setVenuePageOffset] = useState(0)
   const [meetings, setMeetings] = useState<ScheduledMeeting[]>([])
@@ -219,6 +223,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setRequestText('')
     setIntent(null)
     setRecommendedVenues([])
+    setGroupInsight({})
     setZeroTurnVenues([])
     setMeetings([])
     setActiveMeetingId(null)
@@ -414,19 +419,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!intent) return 'error'
       setLoading(true)
       try {
-        const venues = await fetchRecommendations(intent, offset, userCoordinates)
+        const { venues, ...insight } = await fetchRecommendationsV2(
+          intent,
+          offset,
+          userCoordinates,
+          profile.interests,
+        )
         setRecommendedVenues(venues)
+        setGroupInsight(insight)
         setVenuePageOffset(offset)
         return 'ok'
       } catch {
         setRecommendedVenues([])
+        setGroupInsight({})
         notify('Não foi possível buscar recomendações: verifique sua conexão.')
         return 'error'
       } finally {
         setLoading(false)
       }
     },
-    [intent, userCoordinates, notify],
+    [intent, userCoordinates, profile.interests, notify],
   )
 
   const enterPairingSlot = useCallback(
@@ -538,6 +550,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         requestText,
         intent,
         recommendedVenues,
+        groupInsight,
         zeroTurnVenues,
         venuePageOffset,
         meetings,
