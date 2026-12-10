@@ -101,11 +101,20 @@ def test_auth_gera_trace_com_rota_status_e_sem_credenciais(client, lf):
 
 
 def test_encontros_usam_o_modelo_da_rota_e_nao_o_id(client, lf):
-    r_slot = client.post("/api/meetings/slots", json={"placeId": "2723", "activity": "conversa e café"})
+    # Encontros exigem login: cadastra antes e descarta o trace do cadastro.
+    token = client.post(
+        "/api/auth/signup",
+        json={"name": "Membro Tracing", "email": "tracing@bubbles.df.br", "password": "senha-123-segura"},
+    ).json()["accessToken"]
+    h = {"Authorization": f"Bearer {token}"}
+    lf.eventos.clear()
+    lf.traces.clear()
+
+    r_slot = client.post("/api/meetings/slots", headers=h, json={"placeId": "2723", "activity": "conversa e café"})
     assert r_slot.status_code == 201
     meeting_id = r_slot.json()["id"]
-    assert client.post(f"/api/meetings/{meeting_id}/checkin").status_code == 200
-    assert client.post("/api/meetings/nao-existe/checkin").status_code == 404
+    assert client.post(f"/api/meetings/{meeting_id}/checkin", headers=h).status_code == 200
+    assert client.post("/api/meetings/nao-existe/checkin", headers=h).status_code == 404
 
     slot, checkin, inexistente = _api(lf)
     assert _meta(slot)["rota"] == "/api/meetings/slots"
