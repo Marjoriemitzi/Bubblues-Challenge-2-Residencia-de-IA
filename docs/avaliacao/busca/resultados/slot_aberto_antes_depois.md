@@ -1,8 +1,8 @@
 # Busca favorecendo Slots de Pareamento em formação: antes e depois
 
-Branch `feat/busca-slot-aberto` (a partir de `feat/regioes-e-avaliacao-busca`, `3fd1825`). Modo
-`deterministic` (sem DeepSeek: a conta estava sem saldo, então o `juiz` não rodou; a aderência foi medida em
-código, ver abaixo).
+Branch `feat/busca-slot-aberto` (a partir de `feat/regioes-e-avaliacao-busca`, `3fd1825`). Medidas
+principais no modo `deterministic`; juiz LLM e convergência sequencial também no modo `llm` (DeepSeek,
+`deepseek-flash`), nas seções finais.
 
 ## O que mudou
 
@@ -89,8 +89,53 @@ slot** (rodada com o Membro escolhendo o 1º card):
 - A categoria e os filtros duros não mudam (são os mesmos candidatos da busca). Acessibilidade e ruído
   continuam garantidos pela consulta e pelo gate.
 
-## Ainda falta
+## Juiz LLM com e sem slots abertos (comparação pareada)
 
-- Rodar o `juiz` (LLM-as-a-judge) antes e depois quando o DeepSeek tiver saldo:
-  `python scripts/avaliacao/avaliar_busca.py juiz` nas duas versões.
-- Rodar `--sequencial` no modo `llm`.
+`python scripts/avaliacao/avaliar_busca.py juiz --modo <modo> --slots-vizinhos`
+
+Para cada um dos 12 casos: busca sem slots; põe 2 pessoas em slots dos locais 4 a 6 da mesma busca (os logo
+abaixo do top-3, que o bônus poderia subir); busca de novo com o sinal, com a **mesma intenção**. As duas
+listas passam pelas mesmas notas de código e pelo mesmo juiz (`deepseek-flash`, temperatura 0).
+
+| Nota | deterministic: sem → com | llm: sem → com |
+|---|---|---|
+| `juiz_media` | 0,66 → 0,68 | 0,58 → 0,61 |
+| `juiz_pedido` | 0,66 → 0,69 | 0,54 → 0,59 |
+| `juiz_perfil` | 0,69 → 0,75 | 0,64 → 0,70 |
+| `juiz_intencao` | 0,78 → 0,81 | 0,73 → 0,68 |
+| `juiz_conjunto` | 0,50 → 0,47 | 0,41 → 0,45 |
+| `juiz_sem_violacao` | 0,70 → 0,70 | 0,45 → 0,42 |
+| `busca_dentro_do_raio` | 0,93 → 0,93 | 0,73 → 0,70 |
+| `busca_acessibilidade_exigida` | 1,00 → 1,00 | 1,00 → 1,00 |
+
+- Mesmo com slots plantados logo abaixo do top-3 (o pior caso para a aderência), a média do juiz não cai:
+  sobe 0,02 a 0,03. A lista mudou em 7 de 12 casos (deterministic) e 8 de 12 (llm).
+- As quedas no modo `llm` não vêm do bônus. Em `busca_dentro_do_raio`, a queda é do J-05, cuja lista com
+  sinal não tem nenhum local com slot: é variação do agente LLM entre duas execuções. Em
+  `juiz_sem_violacao`, a queda é do J-03 e a violação apontada é de **horário** (o OSM não informa que os
+  bares abrem sexta à noite). Ela já aparecia em 2 dos 3 locais sem o sinal; mesmo assim, a média do juiz
+  nesse caso subiu de 0,46 para 0,56.
+- Acessibilidade exigida continua 100% nos dois modos.
+
+Fontes: `juiz_slots_vizinhos_{deterministic,llm}_slot-aberto.json` (e `_ultimo.md`).
+
+## Convergência sequencial no modo `llm` (G-04 e G-06, 10 simulações)
+
+| Grupo | 1º card: sem → com | Ao acaso: sem → com |
+|---|---|---|
+| G-04 | 100% → 100% | 70% → 70% |
+| G-06 | 50% → 50% | 10% → 10% |
+
+Com o agente LLM, a convergência já parte mais alta (G-06: 50% contra 25% no determinístico) e o sinal
+mínimo não muda a chance de grupo nessas 10 simulações. No G-06, o 1º card ficou igual ao da busca sem slots
+em 94% das vezes. A coluna "score a menos" do modo llm (até 0,08 no G-04) não vem do bônus: o 1º card é o
+**mesmo** local; o que muda é o texto de consulta que o agente escreve a cada execução, e com ele a
+similaridade.
+
+Fontes: `sequencial_{sem,com}_slot_llm_slot-aberto.json`.
+
+## Conclusão
+
+O sinal ajuda onde a busca determinística deixa locais quase empatados (G-06: 25% → 38%; G-04: 80% → 98%) e
+não deturpa a busca: o juiz LLM não piora com slots plantados logo abaixo do top-3, e G-01 a G-05 não pioram
+em nenhuma medida. No modo `llm`, o efeito sobre a convergência foi nulo nesta amostra pequena.

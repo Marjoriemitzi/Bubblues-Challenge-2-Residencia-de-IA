@@ -1,0 +1,2394 @@
+{
+  "alvo": "juiz_slots_vizinhos",
+  "modo": "llm",
+  "commit": "slot-aberto",
+  "juiz_modelo": "deepseek-flash",
+  "quando": "2026-12-10T17:34:27.382481+00:00",
+  "resumo": {
+    "sem": {
+      "busca_acessibilidade_exigida": 1.0,
+      "busca_dentro_do_raio": 0.7273,
+      "busca_tem_resultado": 0.9167,
+      "juiz_conjunto": 0.4091,
+      "juiz_intencao": 0.7273,
+      "juiz_media": 0.5795,
+      "juiz_pedido": 0.5379,
+      "juiz_perfil": 0.644,
+      "juiz_sem_violacao": 0.4545
+    },
+    "com": {
+      "busca_acessibilidade_exigida": 1.0,
+      "busca_dentro_do_raio": 0.697,
+      "busca_tem_resultado": 0.9167,
+      "juiz_conjunto": 0.4545,
+      "juiz_intencao": 0.6818,
+      "juiz_media": 0.6061,
+      "juiz_pedido": 0.5909,
+      "juiz_perfil": 0.697,
+      "juiz_sem_violacao": 0.4242
+    }
+  },
+  "mesma_lista": 4,
+  "mesmo_conjunto": 4,
+  "casos": [
+    {
+      "id": "J-01",
+      "texto": "Quero um café tranquilo na Asa Sul no sábado à tarde para conversar",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "tomar café e conversar",
+        "vibe": "tranquilo",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "slots_em": [
+        "2447",
+        "1705",
+        "1919"
+      ],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "3097",
+            "nome": "The Coffee",
+            "km": 0.32
+          },
+          {
+            "placeId": "1361",
+            "nome": "Magrelas Café",
+            "km": 0.26
+          },
+          {
+            "placeId": "1705",
+            "nome": "Nosso Quadrado",
+            "km": 1.72
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.32, 0.26, 1.72"
+          },
+          {
+            "nome": "juiz_local_pedido:3097",
+            "valor": 1.0,
+            "comentario": "Cafeteria na Asa Sul, tranquila, aberta no sábado à tarde (07:00-20:00), dentro do raio de 3 km."
+          },
+          {
+            "nome": "juiz_local_perfil:3097",
+            "valor": 1.0,
+            "comentario": "Café tranquilo, ruído baixo, combina com interesses de cafés e conversas profundas para perfil introvertido."
+          },
+          {
+            "nome": "juiz_local_pedido:1361",
+            "valor": 1.0,
+            "comentario": "Cafeteria na Asa Sul, tranquila, aberta até 20:00 no sábado à tarde, a 0,26 km."
+          },
+          {
+            "nome": "juiz_local_perfil:1361",
+            "valor": 1.0,
+            "comentario": "Ruído baixo e ambiente de café, alinhado a interesses e estilo de conversa profunda."
+          },
+          {
+            "nome": "juiz_local_pedido:1705",
+            "valor": 1.0,
+            "comentario": "Cafeteria na Asa Sul, tranquila, aberta até 20:00, a 1,72 km, dentro do raio."
+          },
+          {
+            "nome": "juiz_local_perfil:1705",
+            "valor": 1.0,
+            "comentario": "Ambiente calmo e de café, adequado a perfil introvertido e conversas profundas."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 1.0,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 1.0,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 1.0,
+            "comentario": "nenhuma"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 1.0,
+            "comentario": "Interpretação captou atividade (café e conversa), clima tranquilo, ruído baixo, horário de sábado à tarde, região Asa Sul e raio, sem inventar acessibilidade."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.75,
+            "comentario": "Trio útil com três cafeterias adequadas e ordenadas por distância, mas repete o mesmo tipo de local sem variação relevante."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.9375,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "3097",
+            "nome": "The Coffee",
+            "km": 0.32,
+            "pessoas": null
+          },
+          {
+            "placeId": "2447",
+            "nome": "Café da Mata",
+            "km": 1.32,
+            "pessoas": 2
+          },
+          {
+            "placeId": "1705",
+            "nome": "Nosso Quadrado",
+            "km": 1.72,
+            "pessoas": 2
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.32, 1.32, 1.72"
+          },
+          {
+            "nome": "juiz_local_pedido:3097",
+            "valor": 1.0,
+            "comentario": "Cafeteria na Asa Sul, tranquila, aberta no sábado à tarde (15h-17h), a 0,32 km — atende atividade, vibe, horário e região."
+          },
+          {
+            "nome": "juiz_local_perfil:3097",
+            "valor": 1.0,
+            "comentario": "Café tranquilo combina com interesses de cafés e conversas profundas, ruído baixo e perfil introvertido."
+          },
+          {
+            "nome": "juiz_local_pedido:2447",
+            "valor": 1.0,
+            "comentario": "Cafeteria na Asa Sul, tranquila, aberta no sábado à tarde, a 1,32 km — atende todos os critérios."
+          },
+          {
+            "nome": "juiz_local_perfil:2447",
+            "valor": 1.0,
+            "comentario": "Ambiente de ruído baixo e vibe tranquila alinhados a conversas profundas e baixa sociabilidade."
+          },
+          {
+            "nome": "juiz_local_pedido:1705",
+            "valor": 1.0,
+            "comentario": "Cafeteria na Asa Sul, tranquila, aberta no sábado à tarde, a 1,72 km — atende todos os critérios."
+          },
+          {
+            "nome": "juiz_local_perfil:1705",
+            "valor": 1.0,
+            "comentario": "Ruído baixo e clima tranquilo compatíveis com interesses e estilo de conversa do perfil."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 1.0,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 1.0,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 1.0,
+            "comentario": "nenhuma"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 1.0,
+            "comentario": "Interpretação captou atividade (conversar em café), vibe tranquila, ruído baixo, horário (sábado à tarde), região Asa Sul e categoria café, sem inventar restrições."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.75,
+            "comentario": "Trio útil e coerente, todos cafés tranquilos na Asa Sul ordenados por distância; porém pouco diversificado, repetindo o mesmo tipo de local."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.9375,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": false,
+      "mesmo_conjunto": false
+    },
+    {
+      "id": "J-02",
+      "texto": "Uma caminhada num parque perto de casa no domingo de manhã",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "caminhada em parque",
+        "vibe": "indefinida",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "slots_em": [
+        "3511",
+        "3857",
+        "4024"
+      ],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "4041",
+            "nome": "Praça da Pec Comunitaria 1/3",
+            "km": 0.35
+          },
+          {
+            "placeId": "3711",
+            "nome": "Praça do Cidadão",
+            "km": 0.56
+          },
+          {
+            "placeId": "3256",
+            "nome": "Praça dos Eucaliptos",
+            "km": 0.75
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.35, 0.56, 0.75"
+          },
+          {
+            "nome": "juiz_local_pedido:4041",
+            "valor": 0.75,
+            "comentario": "Parque urbano em Ceilândia, a 0,35 km, aberto no domingo pela manhã; atende caminhada em parque perto de casa, embora a vibe seja indefinida."
+          },
+          {
+            "nome": "juiz_local_perfil:4041",
+            "valor": 0.75,
+            "comentario": "Ao ar livre e bem-estar, ruído baixo compatível com tolerância moderada, sociabilidade ambivertida e conversa leve cabem em praça tranquila."
+          },
+          {
+            "nome": "juiz_local_pedido:3711",
+            "valor": 0.75,
+            "comentario": "Parque urbano em Ceilândia, a 0,56 km, aberto no domingo pela manhã; atende caminhada em parque perto de casa, vibe indefinida."
+          },
+          {
+            "nome": "juiz_local_perfil:3711",
+            "valor": 0.75,
+            "comentario": "Ao ar livre e bem-estar, ruído baixo compatível com tolerância moderada, ambiente adequado a conversa leve."
+          },
+          {
+            "nome": "juiz_local_pedido:3256",
+            "valor": 0.75,
+            "comentario": "Parque urbano em Ceilândia, a 0,75 km, aberto no domingo pela manhã; atende caminhada em parque perto de casa, vibe indefinida."
+          },
+          {
+            "nome": "juiz_local_perfil:3256",
+            "valor": 0.75,
+            "comentario": "Ao ar livre e bem-estar, ruído baixo compatível com tolerância moderada, ambiente adequado a conversa leve."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 1.0,
+            "comentario": "nenhuma"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade (caminhada em parque), quando (domingo pela manhã), região (Ceilândia) e categoria park; restringiu o raio para 3 km sem justificativa explícita e deixou a vibe indefinida, mas sem inventar acessibilidade."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.5,
+            "comentario": "As três opções são úteis e próximas, mas são todas praças/parques urbanos muito semelhantes, sem diferenciação real de tipo ou porte; a ordem por distância faz sentido."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.6875,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "4041",
+            "nome": "Praça da Pec Comunitaria 1/3",
+            "km": 0.35,
+            "pessoas": null
+          },
+          {
+            "placeId": "3511",
+            "nome": "Praça do Trabalhador",
+            "km": 0.76,
+            "pessoas": 2
+          },
+          {
+            "placeId": "4024",
+            "nome": "Praça Morro da Fumaça",
+            "km": 1.62,
+            "pessoas": 2
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.35, 0.76, 1.62"
+          },
+          {
+            "nome": "juiz_local_pedido:4041",
+            "valor": 1.0,
+            "comentario": "Parque urbano em Ceilândia, a 0,35 km, aberto no domingo pela manhã (09:30–11:30), ideal para caminhada."
+          },
+          {
+            "nome": "juiz_local_perfil:4041",
+            "valor": 0.75,
+            "comentario": "Ao ar livre e bem-estar, ruído baixo compatível com tolerância moderada e conversa leve; sociabilidade ambivertida se adequa a praça pública."
+          },
+          {
+            "nome": "juiz_local_pedido:3511",
+            "valor": 1.0,
+            "comentario": "Parque urbano em Ceilândia, a 0,76 km, aberto no domingo pela manhã, atende caminhada em parque próximo."
+          },
+          {
+            "nome": "juiz_local_perfil:3511",
+            "valor": 0.75,
+            "comentario": "Ao ar livre, ruído baixo e ambiente público adequado ao perfil ambivertido e conversa leve."
+          },
+          {
+            "nome": "juiz_local_pedido:4024",
+            "valor": 1.0,
+            "comentario": "Parque urbano em Ceilândia, a 1,62 km, aberto no domingo pela manhã, compatível com caminhada em parque."
+          },
+          {
+            "nome": "juiz_local_perfil:4024",
+            "valor": 0.75,
+            "comentario": "Ao ar livre, ruído baixo e espaço público alinhado a bem-estar e conversa leve."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 1.0,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 1.0,
+            "comentario": "nenhuma"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade (caminhada em parque), quando (domingo pela manhã), região (Ceilândia) e categoria park; restringiu raio para 3 km sem justificativa explícita e deixou vibe indefinida, mas sem inventar."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.75,
+            "comentario": "Trio útil com três parques próximos e adequados; ordem por distância faz sentido, embora repita o mesmo tipo de local sem diferenciação relevante."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.8125,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": false,
+      "mesmo_conjunto": false
+    },
+    {
+      "id": "J-03",
+      "texto": "Bar animado em Taguatinga pra jogar e tomar uma cerveja na sexta à noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "jogar e tomar cerveja",
+        "vibe": "animado",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "bar"
+      },
+      "slots_em": [
+        "2273",
+        "530",
+        "1716"
+      ],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "1949",
+            "nome": "Beta Lounge Bar",
+            "km": 0.91
+          },
+          {
+            "placeId": "2273",
+            "nome": "Bar dos amigos",
+            "km": 1.69
+          },
+          {
+            "placeId": "4192",
+            "nome": "Bar e Restaurante do Cabeça",
+            "km": 0.2
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.91, 1.69, 0.2"
+          },
+          {
+            "nome": "juiz_local_pedido:1949",
+            "valor": 0.5,
+            "comentario": "Bar em Taguatinga, animado, dentro do raio; porém horário listado 18:30-20:30 não cobre bem 'sexta à noite' e ruído baixo não combina com 'animado'."
+          },
+          {
+            "nome": "juiz_local_perfil:1949",
+            "valor": 0.5,
+            "comentario": "Bar combina com gastronomia e sociabilidade extrovertida, mas ruído baixo e conversa leve não casam com vibe animada; jogos de tabuleiro não são indicados."
+          },
+          {
+            "nome": "juiz_local_pedido:2273",
+            "valor": 0.25,
+            "comentario": "Pub em Taguatinga e animado, mas fecha às 20:00, inviável para sexta à noite; ruído baixo contraria o clima animado."
+          },
+          {
+            "nome": "juiz_local_perfil:2273",
+            "valor": 0.5,
+            "comentario": "Pub alinha com gastronomia e sociabilidade, mas horário curto e ruído baixo limitam encontro semanal à noite; sem indicação de jogos."
+          },
+          {
+            "nome": "juiz_local_pedido:4192",
+            "valor": 0.25,
+            "comentario": "Pub em Taguatinga Centro e animado, mas fecha às 20:00, não atende sexta à noite; ruído baixo destoa do pedido animado."
+          },
+          {
+            "nome": "juiz_local_perfil:4192",
+            "valor": 0.5,
+            "comentario": "Combina com gastronomia e extroversão, porém horário curto e ruído baixo não favorecem encontro noturno; jogos não mencionados."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.3333,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.5,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.33333333333333337,
+            "comentario": "2273:horario, 4192:horario"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade, vibe, região e horário corretamente, mas reduziu o raio de 4 km para 3 km sem justificativa explícita."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Trio é homogêneo (todos bares/pub de ruído baixo) e dois fecham às 20:00, prejudicando a decisão para sexta à noite; falta variedade útil."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.4583,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "2273",
+            "nome": "Bar dos amigos",
+            "km": 1.69,
+            "pessoas": 2
+          },
+          {
+            "placeId": "530",
+            "nome": "Adega da Cachaça",
+            "km": 0.93,
+            "pessoas": 2
+          },
+          {
+            "placeId": "1716",
+            "nome": "Bar do Galego",
+            "km": 2.05,
+            "pessoas": 2
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 1.69, 0.93, 2.05"
+          },
+          {
+            "nome": "juiz_local_pedido:2273",
+            "valor": 0.5,
+            "comentario": "Bar/pub em Taguatinga, animado, mas fecha às 20h — não cobre bem 'sexta à noite'."
+          },
+          {
+            "nome": "juiz_local_perfil:2273",
+            "valor": 0.75,
+            "comentario": "Pub animado combina com extrovertido e interesse em gastronomia; ruído baixo é indiferente ao perfil."
+          },
+          {
+            "nome": "juiz_local_pedido:530",
+            "valor": 0.5,
+            "comentario": "Bar em Taguatinga, animado e próximo, mas fecha às 20h, limitando a noite de sexta."
+          },
+          {
+            "nome": "juiz_local_perfil:530",
+            "valor": 0.75,
+            "comentario": "Bar animado alinhado a gastronomia e sociabilidade extrovertida; ruído baixo aceitável."
+          },
+          {
+            "nome": "juiz_local_pedido:1716",
+            "valor": 0.5,
+            "comentario": "Pub em Taguatinga, animado, mas fecha às 20h — inadequado para sexta à noite."
+          },
+          {
+            "nome": "juiz_local_perfil:1716",
+            "valor": 0.75,
+            "comentario": "Pub animado combina com perfil extrovertido e interesse gastronômico; ruído baixo ok."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.5,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "2273:horario, 530:horario, 1716:horario"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade, vibe, região e horário; apenas reduziu o raio de 4 para 3 km sem justificativa explícita."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Trio útil mas todos fecham às 20h, inviabilizando sexta à noite; opções repetem o mesmo tipo e mesmo problema de horário."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.5625,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": false,
+      "mesmo_conjunto": false
+    },
+    {
+      "id": "J-04",
+      "texto": "Um lugar calmo e acessível pra cadeira de rodas para tomar café",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "tomar café",
+        "vibe": "calmo",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "slots_em": [],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "2651",
+            "nome": "Cheirin Bão - DF Plaza",
+            "km": 4.05
+          },
+          {
+            "placeId": "2689",
+            "nome": "Starbucks",
+            "km": 4.09
+          },
+          {
+            "placeId": "4186",
+            "nome": "Casa de Biscoitos Mineiros",
+            "km": 5.57
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 0.0,
+            "comentario": "0/3 ate 3 km: 4.05, 4.09, 5.57"
+          },
+          {
+            "nome": "busca_acessibilidade_exigida",
+            "valor": 1.0,
+            "comentario": "3/3 com acesso para cadeira de rodas"
+          },
+          {
+            "nome": "juiz_local_pedido:2651",
+            "valor": 0.25,
+            "comentario": "Cafeteria calma e acessível, mas fica a 4,05 km, fora do raio de 3 km pedido."
+          },
+          {
+            "nome": "juiz_local_perfil:2651",
+            "valor": 0.75,
+            "comentario": "Café calmo, ruído baixo e acessível, alinhado ao perfil introvertido e de conversas profundas."
+          },
+          {
+            "nome": "juiz_local_pedido:2689",
+            "valor": 0.25,
+            "comentario": "Cafeteria calma e acessível, porém a 4,09 km, fora do raio de 3 km solicitado."
+          },
+          {
+            "nome": "juiz_local_perfil:2689",
+            "valor": 0.75,
+            "comentario": "Ambiente calmo, ruído baixo e acessível, compatível com o perfil."
+          },
+          {
+            "nome": "juiz_local_pedido:4186",
+            "valor": 0.0,
+            "comentario": "Fica no Guará, a 5,57 km, fora da região e do raio pedidos."
+          },
+          {
+            "nome": "juiz_local_perfil:4186",
+            "valor": 0.5,
+            "comentario": "Café calmo e acessível combina com o perfil, mas a distância e região reduzem a utilidade."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.1667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.6667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "2651:regiao, 2689:regiao, 4186:regiao"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade, clima calmo, baixo ruído, acessibilidade e região/raio; acrescentou horário não mencionado explicitamente."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Todas as opções violam o raio de 3 km; o trio não oferece alternativa válida dentro da região pedida."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.4583,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "2651",
+            "nome": "Cheirin Bão - DF Plaza",
+            "km": 4.05,
+            "pessoas": null
+          },
+          {
+            "placeId": "2689",
+            "nome": "Starbucks",
+            "km": 4.09,
+            "pessoas": null
+          },
+          {
+            "placeId": "4186",
+            "nome": "Casa de Biscoitos Mineiros",
+            "km": 5.57,
+            "pessoas": null
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 0.0,
+            "comentario": "0/3 ate 3 km: 4.05, 4.09, 5.57"
+          },
+          {
+            "nome": "busca_acessibilidade_exigida",
+            "valor": 1.0,
+            "comentario": "3/3 com acesso para cadeira de rodas"
+          },
+          {
+            "nome": "juiz_local_pedido:2651",
+            "valor": 0.25,
+            "comentario": "Cafeteria calma e acessível, mas fica a 4,05 km, fora do raio de 3 km pedido."
+          },
+          {
+            "nome": "juiz_local_perfil:2651",
+            "valor": 0.75,
+            "comentario": "Café calmo, ruído baixo e acessível, alinhado ao perfil introvertido e de conversas profundas."
+          },
+          {
+            "nome": "juiz_local_pedido:2689",
+            "valor": 0.25,
+            "comentario": "Cafeteria calma e acessível, porém a 4,09 km, fora do raio de 3 km solicitado."
+          },
+          {
+            "nome": "juiz_local_perfil:2689",
+            "valor": 0.75,
+            "comentario": "Ambiente calmo, ruído baixo e acessível, compatível com o perfil."
+          },
+          {
+            "nome": "juiz_local_pedido:4186",
+            "valor": 0.0,
+            "comentario": "Fica no Guará, a 5,57 km, fora da região e do raio pedidos."
+          },
+          {
+            "nome": "juiz_local_perfil:4186",
+            "valor": 0.5,
+            "comentario": "Café calmo e acessível combina com o perfil, mas a distância e região destoam."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.1667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.6667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "2651:regiao, 2689:regiao, 4186:regiao"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade, clima calmo, baixo ruído, acessibilidade e região/raio; acrescentou horário não mencionado explicitamente."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Todas as opções violam o raio de 3 km; o trio não oferece alternativa válida dentro da região pedida."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.4583,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": true,
+      "mesmo_conjunto": true
+    },
+    {
+      "id": "J-05",
+      "texto": "Quero ver uma exposição ou algo cultural no Plano Piloto no sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "ver exposição ou atividade cultural",
+        "vibe": "cultural",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "museum"
+      },
+      "slots_em": [],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "3149",
+            "nome": "Espaço Cultural Alexandre Innecco",
+            "km": 5.16
+          },
+          {
+            "placeId": "2537",
+            "nome": "studiozin e Buraco TT",
+            "km": 5.23
+          },
+          {
+            "placeId": "2441",
+            "nome": "Parque nacional de Brasília",
+            "km": 2.83
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 0.3333333333333333,
+            "comentario": "1/3 ate 3 km: 5.16, 5.23, 2.83"
+          },
+          {
+            "nome": "juiz_local_pedido:3149",
+            "valor": 0.75,
+            "comentario": "Centro cultural no Plano Piloto, aberto no sábado à tarde, vibe cultural; porém fica a 5,16 km, acima do raio de 3 km interpretado."
+          },
+          {
+            "nome": "juiz_local_perfil:3149",
+            "valor": 0.75,
+            "comentario": "Combina com interesse em arte & cultura, ruído baixo adequado ao moderado e estilo de conversa profunda; ambivertido se encaixa em ambiente cultural."
+          },
+          {
+            "nome": "juiz_local_pedido:2537",
+            "valor": 0.75,
+            "comentario": "Galeria no Plano Piloto, aberta no sábado à tarde, cultural; distância de 5,23 km excede o raio de 3 km."
+          },
+          {
+            "nome": "juiz_local_perfil:2537",
+            "valor": 0.75,
+            "comentario": "Galeria alinha com arte & cultura, ruído baixo e conversa profunda; bom para ambivertido."
+          },
+          {
+            "nome": "juiz_local_pedido:2441",
+            "valor": 0.25,
+            "comentario": "É uma atração/parque, não exposição ou atividade cultural claramente; atende horário e região, mas categoria não corresponde ao pedido de museu/exposição."
+          },
+          {
+            "nome": "juiz_local_perfil:2441",
+            "valor": 0.5,
+            "comentario": "Ambiente de baixo ruído e possível conversa, mas não reforça diretamente os interesses de arte & cultura e cinema."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.5833,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.6667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "3149:regiao, 2537:regiao, 2441:categoria"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade cultural, sábado à tarde, Plano Piloto e categoria museum; restringiu raio a 3 km sem justificativa explícita no pedido, mas sem inventar outros elementos."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.5,
+            "comentario": "Trio traz opções culturais, mas dois locais violam o raio de 3 km e o terceiro é categoria incompatível; a ordem não prioriza claramente a melhor opção e a utilidade para decisão fica limitada."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.625,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "3149",
+            "nome": "Espaço Cultural Alexandre Innecco",
+            "km": 5.16,
+            "pessoas": null
+          },
+          {
+            "placeId": "2537",
+            "nome": "studiozin e Buraco TT",
+            "km": 5.23,
+            "pessoas": null
+          },
+          {
+            "placeId": "1287",
+            "nome": "Teatro Eva Hertz",
+            "km": 5.54,
+            "pessoas": null
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 0.0,
+            "comentario": "0/3 ate 3 km: 5.16, 5.23, 5.54"
+          },
+          {
+            "nome": "juiz_local_pedido:3149",
+            "valor": 0.75,
+            "comentario": "Centro cultural no Plano Piloto, aberto sábado à tarde (15h-17h), vibe cultural e ruído baixo; atende exposição/atividade cultural. Distância 5,16 km excede o raio de 3 km interpretado."
+          },
+          {
+            "nome": "juiz_local_perfil:3149",
+            "valor": 0.75,
+            "comentario": "Combina com interesses de arte & cultura, ruído baixo é compatível com tolerância moderada e estilo de conversa profunda; ambivertido se adapta a centro cultural."
+          },
+          {
+            "nome": "juiz_local_pedido:2537",
+            "valor": 0.75,
+            "comentario": "Galeria no Plano Piloto (Asa Norte), aberta sábado à tarde, vibe cultural e ruído baixo; adequada para ver exposição. Distância 5,23 km excede o raio de 3 km."
+          },
+          {
+            "nome": "juiz_local_perfil:2537",
+            "valor": 0.75,
+            "comentario": "Galeria alinha com arte & cultura, ambiente calmo favorece conversa profunda e tolerância moderada a ruído; bom para perfil ambivertido."
+          },
+          {
+            "nome": "juiz_local_pedido:1287",
+            "valor": 0.5,
+            "comentario": "Teatro é cultural e no Plano Piloto, aberto no horário, mas é menos aderente a 'exposição' do que museu/galeria; distância 5,54 km excede o raio de 3 km."
+          },
+          {
+            "nome": "juiz_local_perfil:1287",
+            "valor": 0.5,
+            "comentario": "Teatro pode agradar interesses culturais, mas não é o formato mais alinhado a exposições; ruído baixo e ambiente compatível, porém menos específico ao perfil."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.6667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.6667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "3149:regiao, 2537:regiao, 1287:regiao"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.5,
+            "comentario": "Captou atividade cultural, sábado à tarde e Plano Piloto, mas restringiu o raio a 3 km sem base no pedido e fixou categoria 'museum', excluindo centros culturais e galerias igualmente válidos."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.5,
+            "comentario": "Trio é coerente e cultural, mas todos violam o raio de 3 km interpretado e há repetição de tipos similares (centro cultural e galeria) sem justificativa; ordem não diferencia bem as opções."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.5834,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": false,
+      "mesmo_conjunto": false
+    },
+    {
+      "id": "J-06",
+      "texto": "Almoço num restaurante no Gama com o pessoal",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "almoçar com amigos",
+        "vibe": "indefinida",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Gama · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "restaurant"
+      },
+      "slots_em": [
+        "2424",
+        "337",
+        "331"
+      ],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "287",
+            "nome": "Nova Opção",
+            "km": 0.46
+          },
+          {
+            "placeId": "2139",
+            "nome": "Armazém 21",
+            "km": 0.94
+          },
+          {
+            "placeId": "358",
+            "nome": "WM Buffet Eventos",
+            "km": 0.5
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.46, 0.94, 0.5"
+          },
+          {
+            "nome": "juiz_local_pedido:287",
+            "valor": 0.5,
+            "comentario": "Restaurante no Gama, dentro do raio, mas horário 15:00-17:00 não cobre almoço de sábado à tarde de forma clara."
+          },
+          {
+            "nome": "juiz_local_perfil:287",
+            "valor": 0.5,
+            "comentario": "Gastronomia e ruído baixo compatíveis, mas sociabilidade extrovertida e conversa tanto_faz não são bem atendidas por vibe indefinida."
+          },
+          {
+            "nome": "juiz_local_pedido:2139",
+            "valor": 0.5,
+            "comentario": "Restaurante no Gama dentro do raio, porém horário 15:00-17:00 não atende almoço."
+          },
+          {
+            "nome": "juiz_local_perfil:2139",
+            "valor": 0.5,
+            "comentario": "Combina com interesse em gastronomia e ruído moderado, mas vibe indefinida não favorece grupo extrovertido."
+          },
+          {
+            "nome": "juiz_local_pedido:358",
+            "valor": 0.25,
+            "comentario": "Buffet de eventos no Gama, mas horário 15:00-17:00 não cobre almoço e tipo buffet de eventos é menos adequado a almoço casual."
+          },
+          {
+            "nome": "juiz_local_perfil:358",
+            "valor": 0.25,
+            "comentario": "Gastronomia presente, mas formato de buffet de eventos não combina com encontro social extrovertido e conversa livre."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.4167,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.4167,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "287:horario, 2139:horario, 358:horario"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.5,
+            "comentario": "Captou atividade, região e categoria, mas inventou 'Sábado à tarde' e raio de 3 km não informados no pedido."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Trio repete o mesmo tipo de restaurante com horários inadequados para almoço, sem diversidade útil para decisão."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.3959,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "287",
+            "nome": "Nova Opção",
+            "km": 0.46,
+            "pessoas": null
+          },
+          {
+            "placeId": "2424",
+            "nome": "Café com Leite",
+            "km": 0.59,
+            "pessoas": 2
+          },
+          {
+            "placeId": "337",
+            "nome": "Restaurante Comunitário do Gama",
+            "km": 0.62,
+            "pessoas": 2
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.46, 0.59, 0.62"
+          },
+          {
+            "nome": "juiz_local_pedido:287",
+            "valor": 0.5,
+            "comentario": "Restaurante no Gama, dentro do raio, mas horário 15h-17h não cobre almoço de sábado à tarde de forma clara; vibe indefinida."
+          },
+          {
+            "nome": "juiz_local_perfil:287",
+            "valor": 0.5,
+            "comentario": "Gastronomia e ruído baixo compatíveis com tolerância moderada; sociabilidade extrovertida não é bem servida por vibe indefinida."
+          },
+          {
+            "nome": "juiz_local_pedido:2424",
+            "valor": 0.5,
+            "comentario": "Restaurante no Gama dentro do raio, mas horário 15h-17h inadequado para almoço; vibe indefinida."
+          },
+          {
+            "nome": "juiz_local_perfil:2424",
+            "valor": 0.5,
+            "comentario": "Gastronomia e ruído baixo compatíveis; nome sugere café, não almoço, e vibe indefinida."
+          },
+          {
+            "nome": "juiz_local_pedido:337",
+            "valor": 0.5,
+            "comentario": "Restaurante no Gama dentro do raio, mas horário 15h-17h não atende almoço; vibe indefinida."
+          },
+          {
+            "nome": "juiz_local_perfil:337",
+            "valor": 0.5,
+            "comentario": "Gastronomia e ruído baixo compatíveis; restaurante comunitário pode não favorecer conversa social extrovertida."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.5,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.5,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "287:horario, 2424:horario, 337:horario"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.5,
+            "comentario": "Captou atividade, região e categoria, mas inventou horário 'Sábado à tarde' e reduziu raio para 3 km sem pedido explícito."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Trio útil limitado: todos fechados no horário de almoço e repetem o mesmo tipo sem diferenciação real."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.4375,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": false,
+      "mesmo_conjunto": false
+    },
+    {
+      "id": "J-07",
+      "texto": "Um lugar silencioso para um clube de leitura",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "clube de leitura",
+        "vibe": "silencioso",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Sobradinho · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "library"
+      },
+      "slots_em": [],
+      "sem": {
+        "cards": [],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 0.0,
+            "comentario": "0 locais"
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 0.0,
+            "comentario": "0 locais"
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": true,
+      "mesmo_conjunto": true
+    },
+    {
+      "id": "J-08",
+      "texto": "Parque no Guará onde dê pra levar cachorro no fim da tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "passear com cachorro",
+        "vibe": "indefinida",
+        "noiseTolerance": "indiferente",
+        "when": "Sábado à tarde",
+        "region": "Guará · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "slots_em": [
+        "4138",
+        "4154",
+        "4137"
+      ],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "4139",
+            "nome": "area verde na qe 20",
+            "km": 0.71
+          },
+          {
+            "placeId": "3588",
+            "nome": "Praça Marrom Glacê",
+            "km": 0.84
+          },
+          {
+            "placeId": "3584",
+            "nome": "Praça Cívica",
+            "km": 1.02
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.71, 0.84, 1.02"
+          },
+          {
+            "nome": "juiz_local_pedido:4139",
+            "valor": 0.75,
+            "comentario": "Área verde/parque no Guará, aberta até 20h, atende passeio com cachorro no fim da tarde; vibe indefinida não confirma clima, mas categoria e região batem."
+          },
+          {
+            "nome": "juiz_local_perfil:4139",
+            "valor": 0.75,
+            "comentario": "Ao ar livre e pets são interesses centrais; ruído baixo é indiferente ao perfil; espaço público combina com sociabilidade extrovertida e conversa leve."
+          },
+          {
+            "nome": "juiz_local_pedido:3588",
+            "valor": 0.75,
+            "comentario": "Praça/parque no Guará, aberta até 20h, adequada para levar cachorro no fim da tarde; vibe indefinida impede nota máxima."
+          },
+          {
+            "nome": "juiz_local_perfil:3588",
+            "valor": 0.75,
+            "comentario": "Atende interesses de ao ar livre e pets, ruído baixo é aceitável e praça favorece encontro social leve."
+          },
+          {
+            "nome": "juiz_local_pedido:3584",
+            "valor": 0.75,
+            "comentario": "Parque urbano no Guará, aberto até 20h, compatível com passeio com cachorro à tarde; vibe não especificada."
+          },
+          {
+            "nome": "juiz_local_perfil:3584",
+            "valor": 0.75,
+            "comentario": "Categoria e região alinhadas a ao ar livre/pets; ambiente de baixo ruído e público combina com conversa leve e sociabilidade."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 1.0,
+            "comentario": "nenhuma"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade (passear com cachorro), região Guará, categoria parque e horário de tarde; inventou 'Sábado' e reduziu raio para 3 km sem pedido explícito, e deixou vibe indefinida."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.5,
+            "comentario": "As três opções são úteis e dentro da região, mas são todas do mesmo tipo (praças/parque urbano) sem diferenciação relevante, limitando a decisão."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.6875,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "3588",
+            "nome": "Praça Marrom Glacê",
+            "km": 0.84,
+            "pessoas": null
+          },
+          {
+            "placeId": "4138",
+            "nome": "beco qe 20",
+            "km": 0.64,
+            "pessoas": 2
+          },
+          {
+            "placeId": "4154",
+            "nome": "parquinho enferrujado",
+            "km": 1.7,
+            "pessoas": 2
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.84, 0.64, 1.7"
+          },
+          {
+            "nome": "juiz_local_pedido:3588",
+            "valor": 0.75,
+            "comentario": "Parque urbano no Guará, a 0,84 km, aberto até 20h, compatível com passeio com cachorro no fim da tarde; vibe indefinida não confirma nem nega o clima pedido."
+          },
+          {
+            "nome": "juiz_local_perfil:3588",
+            "valor": 0.75,
+            "comentario": "Ao ar livre e adequado a pets, ruído baixo é indiferente ao perfil, distância curta e estilo leve combina com passeio extrovertido."
+          },
+          {
+            "nome": "juiz_local_pedido:4138",
+            "valor": 0.5,
+            "comentario": "Parque urbano no Guará e próximo, mas nome 'beco' sugere espaço residual, o que enfraquece a adequação a passeio com cachorro no fim da tarde."
+          },
+          {
+            "nome": "juiz_local_perfil:4138",
+            "valor": 0.5,
+            "comentario": "Cumpre ao ar livre e pets, mas a natureza de beco pode não favorecer sociabilidade extrovertida nem conversa leve."
+          },
+          {
+            "nome": "juiz_local_pedido:4154",
+            "valor": 0.5,
+            "comentario": "Parque urbano no Guará dentro do raio e aberto no horário, porém 'parquinho enferrujado' indica infraestrutura precária para passeio com cachorro."
+          },
+          {
+            "nome": "juiz_local_perfil:4154",
+            "valor": 0.5,
+            "comentario": "Atende ao ar livre e pets, mas a precariedade pode limitar uso social e conversa leve; ruído baixo não é problema."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.5833,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.5833,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 1.0,
+            "comentario": "nenhuma"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.5,
+            "comentario": "Captou atividade, categoria parque, região Guará e horário de tarde, mas inventou 'Sábado' não dito no pedido e reduziu o raio de 5 km do perfil para 3 km sem justificativa."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.5,
+            "comentario": "Trio é útil por trazer três parques próximos no Guará, mas todos do mesmo tipo e com nomes/descrições pouco confiáveis, sem diferenciação clara para decidir."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.5416,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": false,
+      "mesmo_conjunto": false
+    },
+    {
+      "id": "J-09",
+      "texto": "Algum lugar com música ao vivo em Samambaia no sábado à noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "ouvir música ao vivo",
+        "vibe": "música ao vivo",
+        "noiseTolerance": "indiferente",
+        "when": "Sábado à noite",
+        "region": "Samambaia · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "bar"
+      },
+      "slots_em": [],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "422",
+            "nome": "Bar da Toinha Rock n Roll",
+            "km": 1.2
+          },
+          {
+            "placeId": "3806",
+            "nome": "Toinha Rock Pub",
+            "km": 1.2
+          },
+          {
+            "placeId": "2055",
+            "nome": "Zeus Lounge Bar",
+            "km": 0.53
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 1.2, 1.2, 0.53"
+          },
+          {
+            "nome": "juiz_local_pedido:422",
+            "valor": 0.25,
+            "comentario": "Bar em Samambaia com vibe de música ao vivo, mas fecha às 20h — não atende 'sábado à noite'."
+          },
+          {
+            "nome": "juiz_local_perfil:422",
+            "valor": 0.5,
+            "comentario": "Bar com música ao vivo combina com interesse e sociabilidade, mas horário curto limita encontro noturno."
+          },
+          {
+            "nome": "juiz_local_pedido:3806",
+            "valor": 0.25,
+            "comentario": "Bar em Samambaia com música ao vivo, porém encerra às 20h, incompatível com noite de sábado."
+          },
+          {
+            "nome": "juiz_local_perfil:3806",
+            "valor": 0.5,
+            "comentario": "Temática musical alinhada ao interesse, mas horário restrito prejudica uso semanal noturno."
+          },
+          {
+            "nome": "juiz_local_pedido:2055",
+            "valor": 0.25,
+            "comentario": "Pub em Samambaia com música ao vivo, mas fecha às 20h — não serve para sábado à noite."
+          },
+          {
+            "nome": "juiz_local_perfil:2055",
+            "valor": 0.5,
+            "comentario": "Vibe musical e proximidade ajudam, mas horário curto não sustenta encontro noturno."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.25,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.5,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "422:horario, 3806:horario, 2055:horario"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.5,
+            "comentario": "Captou atividade, região e dia, mas reduziu raio de 5 km para 3 km sem justificativa e não tratou o horário noturno como restrição."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Trio é repetitivo (bares similares) e todos fecham às 20h, inviabilizando o pedido de sábado à noite."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.375,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "422",
+            "nome": "Bar da Toinha Rock n Roll",
+            "km": 0.95,
+            "pessoas": null
+          },
+          {
+            "placeId": "3806",
+            "nome": "Toinha Rock Pub",
+            "km": 0.94,
+            "pessoas": null
+          },
+          {
+            "placeId": "1576",
+            "nome": "Casa do Reggae",
+            "km": 2.22,
+            "pessoas": null
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.95, 0.94, 2.22"
+          },
+          {
+            "nome": "juiz_local_pedido:422",
+            "valor": 0.25,
+            "comentario": "Bar em Samambaia com vibe de música ao vivo, mas fecha às 20h — não atende 'sábado à noite'."
+          },
+          {
+            "nome": "juiz_local_perfil:422",
+            "valor": 0.75,
+            "comentario": "Bar com música ao vivo combina com interesse e sociabilidade extrovertida; ruído baixo é indiferente ao perfil."
+          },
+          {
+            "nome": "juiz_local_pedido:3806",
+            "valor": 0.25,
+            "comentario": "Bar em Samambaia com música ao vivo, porém fecha às 20h, inviável para noite de sábado."
+          },
+          {
+            "nome": "juiz_local_perfil:3806",
+            "valor": 0.75,
+            "comentario": "Atende interesse em música ao vivo e estilo leve; ruído baixo não é problema."
+          },
+          {
+            "nome": "juiz_local_pedido:1576",
+            "valor": 0.25,
+            "comentario": "Bar de reggae em Samambaia com música ao vivo, mas fecha às 20h — não serve para a noite."
+          },
+          {
+            "nome": "juiz_local_perfil:1576",
+            "valor": 0.75,
+            "comentario": "Música ao vivo e ambiente de bar alinham com perfil extrovertido e conversa leve."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.25,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.0,
+            "comentario": "422:horario, 3806:horario, 1576:horario"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.5,
+            "comentario": "Captou atividade, vibe, região e dia, mas reduziu o raio de 5 km para 3 km sem justificativa e não considerou que 'noite' exige horário noturno."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "As três opções são úteis em tipo e região, mas todas fecham às 20h, inviabilizando o pedido de sábado à noite; trio pouco decisivo."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.4375,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": false,
+      "mesmo_conjunto": false
+    },
+    {
+      "id": "J-10",
+      "texto": "Quero fazer um piquenique tranquilo num parque perto de mim",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "piquenique tranquilo",
+        "vibe": "tranquilo",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Sudoeste e Octogonal · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "slots_em": [
+        "3572",
+        "3786",
+        "3455"
+      ],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "3424",
+            "nome": "Bosque do Sudoeste - Parque Urbano",
+            "km": 0.6
+          },
+          {
+            "placeId": "3844",
+            "nome": "canteiro central do Parque bosque do Sudoeste.",
+            "km": 0.61
+          },
+          {
+            "placeId": "3786",
+            "nome": "Praça das Motos",
+            "km": 1.48
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.6, 0.61, 1.48"
+          },
+          {
+            "nome": "juiz_local_pedido:3424",
+            "valor": 1.0,
+            "comentario": "Parque urbano tranquilo, na região pedida, a 0,6 km, aberto no horário de sábado à tarde e com ruído baixo — atende piquenique tranquilo."
+          },
+          {
+            "nome": "juiz_local_perfil:3424",
+            "valor": 1.0,
+            "comentario": "Ao ar livre, bem-estar, vibe tranquila e ruído baixo combinam com perfil introvertido e conversa leve."
+          },
+          {
+            "nome": "juiz_local_pedido:3844",
+            "valor": 0.75,
+            "comentario": "Também é parque urbano tranquilo na região e no horário, mas é descrito como canteiro central, menos claramente adequado a piquenique."
+          },
+          {
+            "nome": "juiz_local_perfil:3844",
+            "valor": 0.75,
+            "comentario": "Combina com interesses e baixo ruído, mas a natureza de canteiro central é menos convidativa para encontro social leve."
+          },
+          {
+            "nome": "juiz_local_pedido:3786",
+            "valor": 0.5,
+            "comentario": "Parque urbano na região e no horário, mas 'Praça das Motos' sugere ambiente menos propício a piquenique tranquilo."
+          },
+          {
+            "nome": "juiz_local_perfil:3786",
+            "valor": 0.5,
+            "comentario": "Ainda ao ar livre e com ruído baixo declarado, porém o nome indica possível circulação de motos, menos alinhado ao perfil introvertido."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.75,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 1.0,
+            "comentario": "nenhuma"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 1.0,
+            "comentario": "Captou atividade (piquenique tranquilo), vibe, ruído baixo, horário, região/raio e categoria parque sem inventar restrições."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.5,
+            "comentario": "As três opções são do mesmo tipo e muito próximas, com pouca diversidade; a primeira é claramente a melhor, mas o trio repete parques sem motivo e não ajuda muito a decidir."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.75,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "3844",
+            "nome": "canteiro central do Parque bosque do Sudoeste.",
+            "km": 0.61,
+            "pessoas": null
+          },
+          {
+            "placeId": "3572",
+            "nome": "Praça da Paroquia Santa Teresinha",
+            "km": 1.19,
+            "pessoas": 2
+          },
+          {
+            "placeId": "3786",
+            "nome": "Praça das Motos",
+            "km": 1.48,
+            "pessoas": 2
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 1.0,
+            "comentario": "3/3 ate 3 km: 0.61, 1.19, 1.48"
+          },
+          {
+            "nome": "juiz_local_pedido:3844",
+            "valor": 1.0,
+            "comentario": "Parque urbano na região pedida, a 0,61 km, aberto no sábado à tarde, vibe tranquilo e ruído baixo — atende piquenique tranquilo perto."
+          },
+          {
+            "nome": "juiz_local_perfil:3844",
+            "valor": 1.0,
+            "comentario": "Ao ar livre e bem-estar, ruído baixo compatível com tolerância baixa, ambiente calmo adequado a introvertido e conversas leves."
+          },
+          {
+            "nome": "juiz_local_pedido:3572",
+            "valor": 1.0,
+            "comentario": "Parque urbano na região, 1,19 km, aberto 24/7, tranquilo e ruído baixo — atende o pedido."
+          },
+          {
+            "nome": "juiz_local_perfil:3572",
+            "valor": 1.0,
+            "comentario": "Ao ar livre, calmo e silencioso, combina com perfil introvertido e conversas leves."
+          },
+          {
+            "nome": "juiz_local_pedido:3786",
+            "valor": 0.75,
+            "comentario": "Parque urbano na região, 1,48 km, aberto no horário, tranquilo e ruído baixo; nome 'Praça das Motos' gera leve dúvida sobre vibe, mas dados indicam calmo."
+          },
+          {
+            "nome": "juiz_local_perfil:3786",
+            "valor": 0.75,
+            "comentario": "Ao ar livre e ruído baixo compatíveis; possível associação a motos reduz um pouco a confiança no sossego."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.9167,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.9167,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 1.0,
+            "comentario": "nenhuma"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 1.0,
+            "comentario": "Interpretação captou atividade (piquenique), vibe tranquilo, ruído baixo, horário, região/raio e categoria parque sem inventar."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.75,
+            "comentario": "Trio útil e coerente, todos parques próximos e adequados; porém repete o mesmo tipo de local sem diferenciação forte, limitando a variedade de decisão."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.8959,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": false,
+      "mesmo_conjunto": false
+    },
+    {
+      "id": "J-11",
+      "texto": "um cafezinho de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "tomar café",
+        "vibe": "indefinida",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "São Sebastião · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "slots_em": [
+        "2310",
+        "2350",
+        "2977"
+      ],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "1506",
+            "nome": "lojas boom",
+            "km": 2.01
+          },
+          {
+            "placeId": "2430",
+            "nome": "Villa Verde Cafeteria e Produtos Naturais",
+            "km": 3.87
+          },
+          {
+            "placeId": "2977",
+            "nome": "Cafe Du Centre Jardim Botânico",
+            "km": 5.9
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 0.3333333333333333,
+            "comentario": "1/3 ate 3 km: 2.01, 3.87, 5.9"
+          },
+          {
+            "nome": "juiz_local_pedido:1506",
+            "valor": 1.0,
+            "comentario": "Cafeteria em São Sebastião, a 2 km, aberta das 15h às 17h, exatamente o café de tarde pedido."
+          },
+          {
+            "nome": "juiz_local_perfil:1506",
+            "valor": 0.75,
+            "comentario": "Café com conversa, ruído baixo (dentro do moderado) e distância curta; combina com o interesse e a sociabilidade ambivertida."
+          },
+          {
+            "nome": "juiz_local_pedido:2430",
+            "valor": 0.5,
+            "comentario": "Cafeteria adequada e aberta no horário, mas fica no Jardim Botânico, a 3,87 km, fora do raio de 3 km interpretado."
+          },
+          {
+            "nome": "juiz_local_perfil:2430",
+            "valor": 0.75,
+            "comentario": "Ruído baixo e acesso completo, bom para conversa; porém a região não é a preferida do perfil."
+          },
+          {
+            "nome": "juiz_local_pedido:2977",
+            "valor": 0.25,
+            "comentario": "É cafeteria e abre no horário, mas está a 5,9 km, bem além do raio de 3 km pedido."
+          },
+          {
+            "nome": "juiz_local_perfil:2977",
+            "valor": 0.5,
+            "comentario": "Ruído baixo e estilo de conversa compatível, mas a distância excessiva prejudica a frequência semanal."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.5833,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.6667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.33333333333333337,
+            "comentario": "2430:regiao, 2977:regiao"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade (café), horário (sábado à tarde), região e categoria corretamente; apenas reduziu o raio de 5 para 3 km sem justificativa explícita."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.5,
+            "comentario": "O primeiro local é ótimo e bem ordenado, mas os outros dois violam o raio, deixando o trio pouco útil para decidir."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.625,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "1506",
+            "nome": "lojas boom",
+            "km": 2.01,
+            "pessoas": null
+          },
+          {
+            "placeId": "2430",
+            "nome": "Villa Verde Cafeteria e Produtos Naturais",
+            "km": 3.87,
+            "pessoas": null
+          },
+          {
+            "placeId": "2977",
+            "nome": "Cafe Du Centre Jardim Botânico",
+            "km": 5.9,
+            "pessoas": 2
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 0.3333333333333333,
+            "comentario": "1/3 ate 3 km: 2.01, 3.87, 5.9"
+          },
+          {
+            "nome": "juiz_local_pedido:1506",
+            "valor": 1.0,
+            "comentario": "Cafeteria em São Sebastião, a 2 km, aberta das 15h às 17h, exatamente o café de tarde pedido."
+          },
+          {
+            "nome": "juiz_local_perfil:1506",
+            "valor": 0.75,
+            "comentario": "Café com conversa, ruído baixo (dentro do moderado) e distância curta; combina com o interesse e a sociabilidade ambivertida."
+          },
+          {
+            "nome": "juiz_local_pedido:2430",
+            "valor": 0.5,
+            "comentario": "Cafeteria adequada e aberta no horário, mas fica no Jardim Botânico, a 3,87 km, fora do raio de 3 km interpretado."
+          },
+          {
+            "nome": "juiz_local_perfil:2430",
+            "valor": 0.75,
+            "comentario": "Ruído baixo e acessível, bom para conversa; porém a região não é a preferida do perfil."
+          },
+          {
+            "nome": "juiz_local_pedido:2977",
+            "valor": 0.25,
+            "comentario": "Cafeteria em São Sebastião e aberta no horário, mas a 5,9 km, fora do raio de 3 km pedido."
+          },
+          {
+            "nome": "juiz_local_perfil:2977",
+            "valor": 0.5,
+            "comentario": "Ruído baixo e estilo de conversa compatível, mas distância acima do raio habitual do perfil."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.5833,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.6667,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.33333333333333337,
+            "comentario": "2430:regiao, 2977:regiao"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.75,
+            "comentario": "Captou atividade (café), horário (sábado à tarde) e região, mas reduziu o raio de 5 km do perfil para 3 km sem justificativa explícita."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.5,
+            "comentario": "O primeiro local é ótimo e bem ordenado, mas os outros dois violam o raio, reduzindo a utilidade do trio para decidir."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.625,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": true,
+      "mesmo_conjunto": true
+    },
+    {
+      "id": "J-12",
+      "texto": "Jogos de tabuleiro na Asa Norte num lugar acessível, quinta à noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "jogos de tabuleiro",
+        "vibe": "indefinida",
+        "noiseTolerance": "moderado",
+        "when": "Quinta à noite",
+        "region": "Asa Norte · até 3 km",
+        "maxRadiusKm": 3.0,
+        "wheelchairRequired": true,
+        "targetCategory": "community_centre"
+      },
+      "slots_em": [
+        "2648",
+        "3340",
+        "3298"
+      ],
+      "sem": {
+        "cards": [
+          {
+            "placeId": "3233",
+            "nome": "Biblioteca Central da UnB",
+            "km": 1.73
+          },
+          {
+            "placeId": "3209",
+            "nome": "SESI Lab",
+            "km": 3.71
+          },
+          {
+            "placeId": "3453",
+            "nome": "Caixa Cultural",
+            "km": 4.55
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 0.3333333333333333,
+            "comentario": "1/3 ate 3 km: 1.73, 3.71, 4.55"
+          },
+          {
+            "nome": "busca_acessibilidade_exigida",
+            "valor": 1.0,
+            "comentario": "3/3 com acesso para cadeira de rodas"
+          },
+          {
+            "nome": "juiz_local_pedido:3233",
+            "valor": 0.5,
+            "comentario": "Fica na Asa Norte, é acessível e tem ruído baixo, mas é biblioteca, não um espaço de jogos de tabuleiro; horário até 20h limita a noite."
+          },
+          {
+            "nome": "juiz_local_perfil:3233",
+            "valor": 0.5,
+            "comentario": "Ambiente silencioso combina com conversa profunda e ruído moderado, mas biblioteca não favorece jogos de tabuleiro nem sociabilidade ambivertida."
+          },
+          {
+            "nome": "juiz_local_pedido:3209",
+            "valor": 0.5,
+            "comentario": "Centro cultural acessível e silencioso na Asa Norte, mas fica a 3,71 km, acima do raio de 3 km interpretado, e não é espaço de jogos."
+          },
+          {
+            "nome": "juiz_local_perfil:3209",
+            "valor": 0.5,
+            "comentario": "Ruído baixo e ambiente cultural combinam parcialmente, mas distância e falta de foco em jogos reduzem a aderência."
+          },
+          {
+            "nome": "juiz_local_pedido:3453",
+            "valor": 0.0,
+            "comentario": "Fica na Asa Sul, fora da região pedida, e é centro cultural sem relação com jogos de tabuleiro."
+          },
+          {
+            "nome": "juiz_local_perfil:3453",
+            "valor": 0.25,
+            "comentario": "Acessível e silencioso, mas fora da região e sem aderência a jogos de tabuleiro."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.3333,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.4167,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.33333333333333337,
+            "comentario": "3209:regiao, 3453:regiao"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.5,
+            "comentario": "Captou atividade, acessibilidade, horário e região, mas reduziu o raio de 5 km para 3 km sem justificativa e fixou categoria community_centre, o que enviesou os resultados."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Nenhum local é realmente adequado a jogos de tabuleiro; dois violam a região e o trio repete centros culturais/biblioteca sem opções específicas para a atividade."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.375,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "com": {
+        "cards": [
+          {
+            "placeId": "3233",
+            "nome": "Biblioteca Central da UnB",
+            "km": 1.73,
+            "pessoas": null
+          },
+          {
+            "placeId": "3209",
+            "nome": "SESI Lab",
+            "km": 3.71,
+            "pessoas": null
+          },
+          {
+            "placeId": "3453",
+            "nome": "Caixa Cultural",
+            "km": 4.55,
+            "pessoas": null
+          }
+        ],
+        "notas": [
+          {
+            "nome": "busca_tem_resultado",
+            "valor": 1.0,
+            "comentario": "3 locais"
+          },
+          {
+            "nome": "busca_dentro_do_raio",
+            "valor": 0.3333333333333333,
+            "comentario": "1/3 ate 3 km: 1.73, 3.71, 4.55"
+          },
+          {
+            "nome": "busca_acessibilidade_exigida",
+            "valor": 1.0,
+            "comentario": "3/3 com acesso para cadeira de rodas"
+          },
+          {
+            "nome": "juiz_local_pedido:3233",
+            "valor": 0.5,
+            "comentario": "Biblioteca na Asa Norte, acessível e silenciosa, mas não é espaço típico para jogos de tabuleiro em grupo; horário até 20h limita a noite."
+          },
+          {
+            "nome": "juiz_local_perfil:3233",
+            "valor": 0.5,
+            "comentario": "Silêncio e acessibilidade combinam, mas ambiente de biblioteca não favorece conversas profundas nem jogos em grupo."
+          },
+          {
+            "nome": "juiz_local_pedido:3209",
+            "valor": 0.5,
+            "comentario": "Centro cultural acessível na Asa Norte, mas fica a 3,71 km (acima do raio de 3 km interpretado) e não é voltado a jogos de tabuleiro."
+          },
+          {
+            "nome": "juiz_local_perfil:3209",
+            "valor": 0.5,
+            "comentario": "Acessível e de ruído baixo, porém categoria arts_centre não casa bem com interesse em jogos de tabuleiro."
+          },
+          {
+            "nome": "juiz_local_pedido:3453",
+            "valor": 0.0,
+            "comentario": "Fica na Asa Sul, fora da região pedida, e não é espaço para jogos de tabuleiro."
+          },
+          {
+            "nome": "juiz_local_perfil:3453",
+            "valor": 0.25,
+            "comentario": "Acessível e silencioso, mas fora da região e sem aderência a jogos de tabuleiro."
+          },
+          {
+            "nome": "juiz_pedido",
+            "valor": 0.3333,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_perfil",
+            "valor": 0.4167,
+            "comentario": ""
+          },
+          {
+            "nome": "juiz_sem_violacao",
+            "valor": 0.33333333333333337,
+            "comentario": "3209:regiao, 3453:regiao"
+          },
+          {
+            "nome": "juiz_intencao",
+            "valor": 0.5,
+            "comentario": "Captou atividade, acessibilidade, horário e região, mas reduziu o raio para 3 km sem justificativa e fixou categoria community_centre, que não corresponde aos locais retornados."
+          },
+          {
+            "nome": "juiz_conjunto",
+            "valor": 0.25,
+            "comentario": "Nenhuma opção é realmente adequada a jogos de tabuleiro; duas violam a região e a ordem não ajuda a decidir."
+          },
+          {
+            "nome": "juiz_media",
+            "valor": 0.375,
+            "comentario": ""
+          }
+        ],
+        "erro": null
+      },
+      "mesma_lista": true,
+      "mesmo_conjunto": true
+    }
+  ]
+}

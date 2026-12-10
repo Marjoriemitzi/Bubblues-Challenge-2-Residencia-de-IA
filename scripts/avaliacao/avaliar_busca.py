@@ -73,7 +73,7 @@ def gravar(arq: Path, dados: Any) -> None:
 
 
 # ------------------------------------------------------------------ execucao (mesmo caminho da API)
-def executar(servico: Any, texto: str, perfil: Dict[str, Any]) -> Dict[str, Any]:
+def executar(servico: Any, texto: str, perfil: Dict[str, Any], intent: Any = None) -> Dict[str, Any]:
     from backend.app.schemas.member import MemberProfileSchema  # noqa: PLC0415
     from backend.app.services.meeting_service import horario_do_slot  # noqa: PLC0415
 
@@ -82,7 +82,7 @@ def executar(servico: Any, texto: str, perfil: Dict[str, Any]) -> Dict[str, Any]
     erro = None
     intent, venues = None, []
     try:
-        intent = servico.interpret_intent(texto, profile)
+        intent = intent or servico.interpret_intent(texto, profile)  # reusar: compara so a busca
         venues = servico.recommend(intent)
     except Exception as exc:  # o eval registra a falha e segue
         erro = f"{type(exc).__name__}: {str(exc)[:200]}"
@@ -124,6 +124,8 @@ def cmd_juiz(args: argparse.Namespace) -> None:
         casos = [c for c in casos if c["id"] in set(args.so.split(","))]
     servico = _servico(args.modo)
     juiz = LLMClient(model=args.juiz_modelo) if args.juiz_modelo else LLMClient()
+    if args.slots_vizinhos:
+        return cmd_juiz_slots(args, casos, servico, juiz)
 
     def um(caso: Dict[str, Any]) -> Dict[str, Any]:
         ex = executar(servico, caso["pedido"], caso["perfil"])
@@ -146,6 +148,75 @@ def cmd_juiz(args: argparse.Namespace) -> None:
         "resumo": resumo(por_caso), "casos": resultados,
     }
     _salvar("juiz", args.modo, saida, _md_juiz(saida))
+
+
+def cmd_juiz_slots(args: argparse.Namespace, casos: List[Dict[str, Any]], servico: Any, juiz: Any) -> None:
+    """Comparacao pareada: o sinal de slot aberto deturpa a busca?
+
+    Para cada caso: busca sem slots ("sem"); poe 2 pessoas em slots dos locais 4 a 6 da mesma busca (os logo
+    abaixo do top-3, os que o bonus poderia subir); busca de novo com o sinal ("com"), com a MESMA intencao.
+    As duas listas passam pelas mesmas notas de codigo e pelo mesmo juiz.
+    """
+    from backend.app.schemas.discovery import InterpretedIntentSchema  # noqa: PLC0415
+    from backend.app.services.meeting_service import horario_do_slot  # noqa: PLC0415
+    from backend.app.services.slots_abertos import MemoriaSlotsAbertos  # noqa: PLC0415
+    from orchestrator.evals import Nota  # noqa: PLC0415
+    from orchestrator.evals.busca import avaliar_codigo, julgar, resumo  # noqa: PLC0415
+
+    def notas(ex: Dict[str, Any], pedido: str) -> List[Dict[str, Any]]:
+        locais = [c["venue"] for c in ex["cards"]]
+        ns = avaliar_codigo(ex["perfil"], ex["intencao"], locais) + julgar(juiz, ex["perfil"], pedido, ex["intencao"], locais)
+        return [n.__dict__ for n in ns]
+
+    def um(caso: Dict[str, Any]) -> Dict[str, Any]:
+        sem = executar(servico, caso["pedido"], caso["perfil"])
+        mem, vizinhos = MemoriaSlotsAbertos(), []
+        if sem["intencao"] and sem["cards"]:
+            intent = InterpretedIntentSchema.model_validate(sem["intencao"])
+            agora = datetime.now(timezone.utc)
+            try:
+                vizinhos = servico.recommend(intent, page_offset=1)
+            except Exception:  # noqa: BLE001
+                vizinhos = []
+            for v in vizinhos:
+                turno, inicio = horario_do_slot(v, agora)
+                mem.entrar(v.place_id, turno, inicio)
+                mem.entrar(v.place_id, turno, inicio)
+            com = executar(_servico(args.modo, mem), caso["pedido"], caso["perfil"], intent=intent)
+        else:
+            com = sem
+        ids_sem, ids_com = [c["placeId"] for c in sem["cards"]], [c["placeId"] for c in com["cards"]]
+        print(f"  {caso['id']}: sem {ids_sem} | com {ids_com} | slots em {[v.place_id for v in vizinhos]}", flush=True)
+        return {"id": caso["id"], "texto": caso["pedido"], "intencao": sem["intencao"],
+                "slots_em": [v.place_id for v in vizinhos],
+                "sem": {"cards": [{k: c[k] for k in ("placeId", "nome")} | {"km": c["venue"]["distanceKm"]} for c in sem["cards"]],
+                        "notas": notas(sem, caso["pedido"]), "erro": sem["erro"]},
+                "com": {"cards": [{k: c[k] for k in ("placeId", "nome")} | {"km": c["venue"]["distanceKm"],
+                                   "pessoas": c["venue"].get("openSlotMembers")} for c in com["cards"]],
+                        "notas": notas(com, caso["pedido"]) if com is not sem else notas(sem, caso["pedido"]),
+                        "erro": com["erro"]},
+                "mesma_lista": ids_sem == ids_com, "mesmo_conjunto": set(ids_sem) == set(ids_com)}
+
+    with ThreadPoolExecutor(max_workers=args.paralelo) as pool:
+        res = list(pool.map(um, casos))
+    resumos = {lado: resumo({r["id"]: [Nota(**n) for n in r[lado]["notas"]] for r in res}) for lado in ("sem", "com")}
+    saida = {"alvo": "juiz_slots_vizinhos", "modo": args.modo, "commit": commit_atual(),
+             "juiz_modelo": getattr(juiz, "model", None), "quando": datetime.now(timezone.utc).isoformat(),
+             "resumo": resumos, "mesma_lista": sum(r["mesma_lista"] for r in res),
+             "mesmo_conjunto": sum(r["mesmo_conjunto"] for r in res), "casos": res}
+    linhas = [f"# Juiz com e sem slots abertos vizinhos ({args.modo}, {saida['commit']})", "",
+              f"Juiz: `{saida['juiz_modelo']}` · {saida['quando'][:16]} UTC · {len(res)} casos · mesma lista "
+              f"{saida['mesma_lista']}/{len(res)} · mesmo conjunto {saida['mesmo_conjunto']}/{len(res)}", "",
+              "| Nota | Sem slots | Com slots nos locais 4 a 6 |", "|---|---|---|"]
+    for k in resumos["sem"]:
+        linhas.append(f"| `{k}` | {resumos['sem'][k]:.2f} | {resumos['com'].get(k, float('nan')):.2f} |")
+    linhas += ["", "## Por caso", ""]
+    for r in res:
+        fmt = lambda cs: ", ".join(f"{c['nome']} ({c['km']} km" + (f", {c['pessoas']} no slot" if c.get("pessoas") else "") + ")" for c in cs) or "nenhum"  # noqa: E731
+        media = lambda lado: next((n["valor"] for n in r[lado]["notas"] if n["nome"] == "juiz_media"), None)  # noqa: E731
+        linhas += [f"### {r['id']}: {r['texto']}", "", f"- Sem: {fmt(r['sem']['cards'])} · juiz {media('sem')}",
+                   f"- Com: {fmt(r['com']['cards'])} · juiz {media('com')}", ""]
+    _salvar("juiz_slots_vizinhos", args.modo, saida, "\n".join(linhas))
 
 
 def _md_juiz(s: Dict[str, Any]) -> str:
@@ -372,6 +443,8 @@ def main(argv: Optional[List[str]] = None) -> None:
         sp.add_argument("--paralelo", type=int, default=4)
         if nome == "juiz":
             sp.add_argument("--juiz-modelo", help="modelo do juiz (padrao: o mesmo do NLU)")
+            sp.add_argument("--slots-vizinhos", action="store_true",
+                            help="compara a busca sem slots com a busca com slots abertos nos locais 4 a 6")
         else:
             sp.add_argument("--rodadas", type=int, default=2, help="vezes que cada frase roda (mede a estabilidade)")
             sp.add_argument("--membros", type=int, default=5, help="Membros simulados por grupo")
