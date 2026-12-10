@@ -1,4 +1,4 @@
-"""Group_Agent: destaque para formar grupo, pauta e o que o modelo pode dizer. Sem rede (LLMFalso)."""
+"""Group_Agent: destaque para formar grupo, Pauta Quebra-Gelo do grupo e o que o modelo pode dizer. Sem rede (LLMFalso)."""
 
 import json
 
@@ -8,12 +8,14 @@ from orchestrator.communication import communication_agent as formatador
 from orchestrator.communication_agent import CommunicationAgent, montar_fatos, verificar as verificar_texto
 from orchestrator.contracts import GroupPlan
 from orchestrator.graph import COMMUNICATION, GROUP, RETRIEVAL, build_graph, run
-from orchestrator.group_agent import GroupAgent, criar_grupo, lugares_da_pagina, plano_deterministico, verificar
+from orchestrator.group_agent import (
+    GroupAgent, criar_grupo, gerar_pauta, lugares_da_pagina, pauta_padrao, plano_deterministico, verificar,
+    verificar_pauta,
+)
 from orchestrator.llm_client import LLMError
 from orchestrator.llm_fake import LLMFalso, texto
 
 LINKS = {str(i): f"https://www.openstreetmap.org/node/{i}" for i in range(1, 7)}
-PAUTA = ["Qual café da cidade você indicaria?", "O que te faz gostar de um lugar calmo?", "Que assunto rende uma boa conversa?"]
 
 
 def ev(pid, nome, score):
@@ -38,15 +40,15 @@ def estado(n=3, plano=None):
     return s
 
 
-def resposta(destaque="2", motivo="2 pessoas já entraram no grupo deste café.", pauta=PAUTA):
-    return texto(json.dumps({"destaque": destaque, "motivo": motivo, "pauta": pauta}, ensure_ascii=False))
+def resposta(destaque="2", motivo="2 pessoas já entraram no grupo deste café."):
+    return texto(json.dumps({"destaque": destaque, "motivo": motivo}, ensure_ascii=False))
 
 
 # ------------------------------------------------------------------ deterministico
 def test_sem_slot_aberto_destaca_o_primeiro():
     lugares = lugares_da_pagina(estado())
     p = plano_deterministico(lugares, {})
-    assert p["highlight_place_id"] == "1" and p["source"] == "deterministic" and p["icebreakers"] == []
+    assert p["highlight_place_id"] == "1" and p["source"] == "deterministic"
 
 
 def test_destaca_o_card_com_mais_gente_no_slot():
@@ -70,13 +72,13 @@ def test_falha_ao_contar_slots_nao_derruba():
 
 
 # ------------------------------------------------------------------ llm
-def test_llm_destaca_o_slot_com_gente_e_monta_a_pauta():
+def test_llm_destaca_o_slot_com_gente():
     llm = LLMFalso(resposta())
-    r = GroupAgent(llm, contar_slots=lambda ids: {"2": 2}, interesses=["Cafés & conversas"])(estado())
+    r = GroupAgent(llm, contar_slots=lambda ids: {"2": 2})(estado())
     p = GroupPlan.model_validate(r["group_plan"])
-    assert (p.highlight_place_id, p.source, p.icebreakers) == ("2", "llm", PAUTA)
+    assert (p.highlight_place_id, p.source) == ("2", "llm")
     enviado = json.loads(llm.mensagens_recebidas[0][1]["content"])
-    assert enviado["lugares"][1]["pessoas_no_grupo"] == 2 and enviado["interesses"] == ["Cafés & conversas"]
+    assert enviado["lugares"][1]["pessoas_no_grupo"] == 2 and "pauta" not in llm.mensagens_recebidas[0][0]["content"]
     assert llm.parametros[0]["json_mode"] is True
 
 
@@ -85,11 +87,10 @@ def test_llm_destaca_o_slot_com_gente_e_monta_a_pauta():
     (dict(destaque="9"), "destaque deve ser"),               # nao esta na busca
     (dict(motivo="5 pessoas já entraram."), "o numero 5"),   # numero inventado
     (dict(motivo="Veja https://x.com"), "link"),
-    (dict(pauta=PAUTA[:2]), "3 perguntas"),
 ])
 def test_plano_fora_das_regras_e_reprovado(ruim, erro):
     lugares = lugares_da_pagina(estado())
-    base = {"destaque": "2", "motivo": "2 pessoas já entraram.", "pauta": PAUTA}
+    base = {"destaque": "2", "motivo": "2 pessoas já entraram."}
     assert erro in verificar({**base, **ruim}, lugares, {"2": 2})
 
 
@@ -124,7 +125,7 @@ def test_criar_grupo_sem_chave_degrada(monkeypatch):
 
 # ------------------------------------------------------------------ communication usa o plano
 PLANO = {"highlight_place_id": "2", "highlight_reason": "2 pessoas já entraram.", "open_slots": {"2": 2},
-         "icebreakers": [], "source": "llm"}
+         "source": "llm"}
 BOA = " ".join(f"Cafe {n}, a {i}.00 km. {LINKS[str(i)]}" for i, n in ((1, "Alfa"), (2, "Beta"), (3, "Gama")))
 
 
@@ -183,3 +184,51 @@ def test_comunicacao_llm_com_plano_de_grupo():
     r = CommunicationAgent(llm)(estado(plano=GroupPlan.model_validate(PLANO)))
     assert "2 pessoas já entraram" in r["final_response"] and "tentativas=1" in r["note"]
     assert json.loads(llm.mensagens_recebidas[0][1]["content"])["grupo"]["destaque"] == "Cafe Beta"
+
+
+# ------------------------------------------------------------------ pauta do grupo (liberada 30 min antes)
+GOSTOS = [("Cafés & conversas", 3), ("Jogos de tabuleiro", 2), ("Livros & leitura", 1)]
+
+
+def pauta(*itens):
+    return texto(json.dumps({"pauta": [{"pergunta": p, "gosto": g} for p, g in itens]}, ensure_ascii=False))
+
+
+BOA_PAUTA = [("Qual café da cidade vale a visita?", "Cafés & conversas"),
+             ("Que jogo de tabuleiro sempre rende risada?", "Jogos de tabuleiro"),
+             ("Que livro você indicaria para o grupo?", "Livros & leitura")]
+
+
+def test_pauta_llm_parte_dos_gostos_do_grupo():
+    llm = LLMFalso(pauta(*BOA_PAUTA))
+    perguntas, origem = gerar_pauta(GOSTOS, "café tranquilo", "Café Alfa", llm=llm)
+    assert origem == "llm" and perguntas == [p for p, _ in BOA_PAUTA]
+    enviado = json.loads(llm.mensagens_recebidas[0][1]["content"])
+    assert enviado["gostos_do_grupo"][0] == {"gosto": "Cafés & conversas", "pessoas": 3}
+    assert "member" not in json.dumps(enviado) and llm.parametros[0]["prazo"] is not None
+
+
+@pytest.mark.parametrize("itens, erro", [
+    (BOA_PAUTA[:2], "exatamente 3"),
+    ([*BOA_PAUTA[:2], ("Qual seu filme favorito?", "Cinema")], "nao esta na lista"),
+    ([*BOA_PAUTA[:2], ("Qual seu Instagram para o grupo?", "Livros & leitura")], "dado pessoal"),
+    ([*BOA_PAUTA[:2], ("Veja https://x.com e comente", "Livros & leitura")], "link"),
+    ([*BOA_PAUTA[:2], ("Por que 3 de vocês gostam de café?", "Livros & leitura")], "numeros"),
+    ([*BOA_PAUTA[:2], BOA_PAUTA[0]], "diferentes"),
+])
+def test_pauta_fora_das_regras_e_reprovada(itens, erro):
+    r = {"pauta": [{"pergunta": p, "gosto": g} for p, g in itens]}
+    assert erro in verificar_pauta(r, [g for g, _ in GOSTOS])
+
+
+def test_pauta_reprovada_duas_vezes_ou_llm_fora_usa_a_padrao_com_os_gostos_mais_comuns():
+    ruim = pauta(*BOA_PAUTA[:2])
+    perguntas, origem = gerar_pauta(GOSTOS, "café", llm=LLMFalso(ruim, ruim))
+    assert origem == "deterministic" and "Cafés & conversas" in perguntas[0] and "Jogos de tabuleiro" in perguntas[1]
+    assert gerar_pauta(GOSTOS, "café", llm=LLMFalso(LLMError("402")))[1] == "deterministic"
+    assert gerar_pauta(GOSTOS, "café", llm=None)[1] == "deterministic"
+
+
+def test_pauta_padrao_completa_tres_perguntas_sem_gostos():
+    assert len(pauta_padrao([], "caminhada")) == 3 and "caminhada" in pauta_padrao([], "caminhada")[0]
+    assert len(set(pauta_padrao(["Cafés", "cafés"], ""))) == 3

@@ -11,8 +11,6 @@ from backend.app.services.orchestrator_adapter import DiscoveryService, get_disc
 from backend.app.services.slots_abertos import MemoriaSlotsAbertos
 from orchestrator.contracts import GroupPlan, ScoreDecomposition, SearchItem, SearchResponse
 
-PAUTA = ("Qual café você indicaria?", "O que torna um lugar acolhedor?", "Que assunto rende uma boa conversa?")
-
 
 def item(pid: str) -> SearchItem:
     return SearchItem(
@@ -58,10 +56,10 @@ def COMUNICACAO_LLM(state):  # marcador: o Communication_Agent que a v2 deve usa
 
 
 PLANO = {"highlight_place_id": "2", "highlight_reason": "2 pessoas já entraram no grupo deste local.",
-         "open_slots": {"2": 2}, "icebreakers": list(PAUTA), "source": "llm"}
+         "open_slots": {"2": 2}, "source": "llm"}
 
 
-def test_v2_traz_mensagem_destaque_e_pauta_do_grupo(monkeypatch):
+def test_v2_traz_mensagem_e_destaque_do_grupo(monkeypatch):
     s, capturado = servico(monkeypatch, PLANO)
     r = s.recommend_v2(intent(), interests=["Cafés & conversas"])
 
@@ -69,8 +67,6 @@ def test_v2_traz_mensagem_destaque_e_pauta_do_grupo(monkeypatch):
     assert r.message == "Resposta auditada."
     assert (r.highlight_place_id, r.highlight_reason) == ("2", PLANO["highlight_reason"])
     assert [v.open_slot_members for v in r.venues] == [None, 2, None]
-    assert r.venues[1].icebreakers == PAUTA  # a pauta do Group_Agent vai para o card (e dele para o encontro)
-    assert r.venues[0].icebreakers != PAUTA
 
 
 def test_v2_ignora_destaque_fora_dos_cards(monkeypatch):
@@ -83,7 +79,7 @@ def test_v1_continua_so_com_cards_e_sem_llm_de_comunicacao(monkeypatch):
     s, capturado = servico(monkeypatch, PLANO)
     venues = s.recommend(intent())
     assert "grupo" not in capturado and capturado["comunicacao"] is adapter.formatador_comunicacao
-    assert len(venues) == 3 and all(v.icebreakers != PAUTA for v in venues)
+    assert len(venues) == 3
 
 
 def test_intencao_invalida_nao_busca(monkeypatch):

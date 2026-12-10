@@ -81,11 +81,11 @@ class _FakeCursor:
                     s["status"] = "cancelado_quorum"
                     s["quorum_evaluated_at"] = ref_now
         elif "update pairing_slots set status = 'confirmado'" in q:
-            topics_json, ref_now, _, slot_id = params
+            assert "icebreakers" not in q  # a pauta do grupo é da API (liberação 30 min antes)
+            ref_now, _, slot_id = params
             for s in self.db["slots"]:
                 if s["slot_id"] == slot_id:
                     s["status"] = "confirmado"
-                    s["icebreakers"] = topics_json
                     s["quorum_evaluated_at"] = ref_now
 
     def fetchall(self):

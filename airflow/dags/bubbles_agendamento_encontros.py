@@ -22,26 +22,11 @@ for p in (str(REPO_ROOT), str(DATA_PIPELINE_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import encontro as _encontro_mod  # noqa: E402
 
 logger = logging.getLogger("bubbles.airflow.agendamento")
 
 ConnectionFactory = Callable[[], psycopg.Connection]
 PushSender = Callable[[List[Dict[str, Any]]], None]
-
-
-def _gerar_pauta(interesses: List[str]) -> List[str]:
-    fn = getattr(_encontro_mod, "_gerar_pauta_quebra_gelo", None)
-    if callable(fn):
-        topics = list(fn(interesses))
-        if len(topics) >= 3:
-            return topics[:3]
-    base = [i for i in interesses if i] or ["convivência", "Brasília", "cultura"]
-    return [
-        f"O que vocês mais gostam de fazer no tempo livre sobre {base[0]}?",
-        f"Qual lugar em Brasília combina melhor com {base[min(1, len(base) - 1)]}?",
-        "Qual foi uma boa descoberta recente na cidade que vale compartilhar?",
-    ]
 
 
 # Suspensão temporária por reincidência de No-Show: expira sozinha (ver _suspension_active na API).
@@ -88,14 +73,6 @@ def default_push_sender(messages: List[Dict[str, Any]]) -> None:
             client.post(url, json=messages)
     except Exception as exc:
         logger.warning("Falha ao enviar push Expo (%s); notificação interna permanece salva.", type(exc).__name__)
-
-
-def _parse_json_list(value: Any) -> List[Any]:
-    if isinstance(value, list):
-        return value
-    if isinstance(value, str) and value.strip():
-        return json.loads(value)
-    return []
 
 
 def run_dispatch_reminders(
@@ -232,21 +209,17 @@ def run_evaluate_checkin_quorum(
                     )
                     cancelled_quorum_count += 1
                 else:
-                    interests = _parse_json_list(slot.get("group_interests"))
-                    snap = slot.get("venue_snapshot") or {}
-                    if isinstance(snap, str):
-                        snap = json.loads(snap)
-                    topics = _gerar_pauta(interests or [snap.get("kind") or "encontro"])
+                    # A Pauta Quebra-Gelo não é escrita aqui: a API gera a do grupo (gostos de quem está nele) na
+                    # liberação, 30 min antes, e a grava no slot. Sobrescrever aqui trocaria a pauta já vista.
                     cur.execute(
                         """
                         UPDATE pairing_slots
                         SET status = 'confirmado',
-                            icebreakers = %s::jsonb,
                             quorum_evaluated_at = %s,
                             updated_at = %s
                         WHERE slot_id = %s
                         """,
-                        (json.dumps(topics, ensure_ascii=False), ref_now, ref_now, slot["slot_id"]),
+                        (ref_now, ref_now, slot["slot_id"]),
                     )
                     confirmed_count += 1
         conn.commit()

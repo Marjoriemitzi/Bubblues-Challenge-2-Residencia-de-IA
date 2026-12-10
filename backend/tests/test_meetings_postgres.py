@@ -200,3 +200,50 @@ def test_slots_abertos_ignora_slot_lotado(db):
     assert PostgresSlotsAbertos().contar([cafe], turno, inicio) == {}  # lotado: não aceita mais ninguém
     repo.join_slot(m[8], cafe, "café", venue_hint=sabado)  # abre outro slot, com 1 pessoa
     assert PostgresSlotsAbertos().contar([cafe], turno, inicio) == {cafe: 1}
+
+
+def test_pauta_do_grupo_so_e_liberada_30_min_antes_e_usa_os_gostos_de_quem_esta_no_grupo(db):
+    _, (cafe, _parque), m = db
+    from backend.app.services.pauta_grupo import PAUTA_BLOQUEADA  # noqa: PLC0415
+
+    gostos = {0: ["Cafés & conversas", "Jogos de tabuleiro"], 1: ["Cafés & conversas", "Livros & leitura"],
+              2: ["Cafés & conversas", "Jogos de tabuleiro"], 3: ["Trilhas"]}
+    with get_connection(autocommit=True) as conn:
+        for i, g in gostos.items():
+            conn.execute("UPDATE members SET interests = %s::jsonb WHERE member_id = %s::uuid",
+                         (__import__("json").dumps(g), m[i]))
+
+    chamadas = []
+
+    def gerador(g, atividade, lugar):
+        chamadas.append((g, atividade, lugar))
+        return ["Pergunta A?", "Pergunta B?", "Pergunta C?"]
+
+    agora = {"t": None}
+    from datetime import datetime  # noqa: PLC0415
+    repo = PostgresMeetingRepository(gerador_pauta=gerador, relogio=lambda: agora["t"] or datetime.now(timezone.utc))
+    slot = [repo.join_slot(m[i], cafe, "café") for i in range(4)][-1]
+    repo.cancel_early(m[3], slot.id)  # desistiu: os gostos dele não entram
+
+    # Antes da liberação: nada da pauta, nem no banco, nem pelo venue
+    antes = repo.list_meetings(m[0])[0]
+    assert antes.icebreakers == [] and tuple(antes.venue.icebreakers) == PAUTA_BLOQUEADA
+    with get_connection(autocommit=True) as conn:
+        row = conn.execute("SELECT scheduled_at, icebreakers FROM pairing_slots WHERE slot_id = %s::uuid",
+                           (slot.id,)).fetchone()
+    assert row["icebreakers"] == [] and not chamadas
+    assert antes.icebreakers_release_at == row["scheduled_at"] - timedelta(minutes=30)
+
+    # 30 min antes: gerada uma vez, com os gostos do grupo, e a mesma para todos
+    agora["t"] = row["scheduled_at"] - timedelta(minutes=30)
+    a = repo.list_meetings(m[0])[0]
+    b = repo.list_meetings(m[1])[0]
+    assert a.icebreakers == b.icebreakers == ["Pergunta A?", "Pergunta B?", "Pergunta C?"]
+    assert list(a.venue.icebreakers) == a.icebreakers
+    assert len(chamadas) == 1
+    g, atividade, lugar = chamadas[0]
+    assert g[0] == ("Cafés & conversas", 3) and ("Jogos de tabuleiro", 2) in g and all(x != "Trilhas" for x, _ in g)
+    assert atividade == "café" and lugar.startswith("Café Teste")
+
+    # Quem desistiu não vê a pauta
+    assert repo.list_meetings(m[3])[0].icebreakers == []

@@ -102,6 +102,9 @@ export interface ScheduledMeeting {
   confirmedCheckinCount: number
   checkedIn: boolean
   groupInterests: string[]
+  /** Pauta do grupo: vazia até `icebreakersReleaseAt` (30 min antes do encontro). */
+  icebreakers?: string[]
+  icebreakersReleaseAt?: string | null
   satisfaction?: number
   safety?: number
   safetyIncident?: string
@@ -142,4 +145,20 @@ export function formatWheelchairLabel(wheelchair: VerifiedVenue['wheelchair']): 
 export function formatOpenSlotLabel(members: number | null | undefined): string | null {
   if (!members || members < 1) return null
   return members === 1 ? '1 pessoa já entrou' : `${members} pessoas já entraram`
+}
+
+/** Pauta Quebra-Gelo do grupo: só existe a partir de 30 min antes do encontro (`icebreakersReleaseAt`). */
+export function icebreakerState(meeting: ScheduledMeeting): {
+  released: boolean
+  topics: string[]
+  releaseAt: Date | null
+  releaseLabel: string | null
+} {
+  const releaseAt = meeting.icebreakersReleaseAt ? new Date(meeting.icebreakersReleaseAt) : null
+  // Cliente novo com API antiga (sem os campos): mostra a pauta do local, como antes.
+  const topics = meeting.icebreakers ?? (meeting.icebreakersReleaseAt === undefined ? [...meeting.venue.icebreakers] : [])
+  const releaseLabel = releaseAt
+    ? releaseAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
+    : null
+  return { released: topics.length > 0, topics, releaseAt, releaseLabel }
 }
