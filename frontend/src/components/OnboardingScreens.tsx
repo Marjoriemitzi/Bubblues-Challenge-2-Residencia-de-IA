@@ -15,6 +15,7 @@ interface InterestOption {
   size: 'short' | 'medium' | 'tall'
   position?: string
   bgSize?: string
+  image?: string
   tone?: 'orange' | 'yellow' | 'cream' | 'brown'
 }
 
@@ -26,11 +27,11 @@ const INTEREST_OPTIONS: InterestOption[] = [
   { name: 'Música ao vivo', icon: 'heart', size: 'tall', position: '50% 50%', bgSize: '300% 300%' },
   { name: 'Livros & leitura', icon: 'profile', size: 'medium', position: '100% 50%', bgSize: '300% 300%' },
   { name: 'Jogos de tabuleiro', icon: 'people', size: 'medium', position: '0% 100%', bgSize: '200% 300%' },
-  { name: 'Cinema & séries', icon: 'star', size: 'short', tone: 'brown' },
-  { name: 'Viagens', icon: 'route', size: 'tall', position: '100% 100%', bgSize: '200% 300%' },
-  { name: 'Tecnologia', icon: 'sparkle', size: 'short', tone: 'orange' },
-  { name: 'Bem-estar', icon: 'sun', size: 'medium', tone: 'yellow' },
-  { name: 'Pets', icon: 'heart', size: 'short', tone: 'cream' },
+  { name: 'Cinema & séries', icon: 'star', size: 'short', image: '/assets/interesses/cinema.jpg' },
+  { name: 'Viagens', icon: 'route', size: 'tall', position: '100% 100%', bgSize: '218% 300%' },
+  { name: 'Tecnologia', icon: 'sparkle', size: 'short', image: '/assets/interesses/tecnologia.jpg' },
+  { name: 'Bem-estar', icon: 'sun', size: 'medium', image: '/assets/interesses/bem-estar.jpg' },
+  { name: 'Pets', icon: 'heart', size: 'short', image: '/assets/interesses/pets.jpg' },
 ]
 
 export function Preferences({
@@ -74,13 +75,19 @@ export function Preferences({
       <section className="interest-grid" aria-label="Escolha seus interesses">
         {INTEREST_OPTIONS.map((interest) => {
           const isSelected = selected.includes(interest.name)
-          const imageStyle: CSSProperties | undefined = interest.position
+          const imageStyle: CSSProperties | undefined = interest.image
             ? {
-                backgroundImage: "url('/assets/preferences-moodboard.png')",
-                backgroundPosition: interest.position,
-                backgroundSize: interest.bgSize ?? '300% 300%',
+                backgroundImage: `url('${interest.image}')`,
+                backgroundPosition: 'center',
+                backgroundSize: 'cover',
               }
-            : undefined
+            : interest.position
+              ? {
+                  backgroundImage: "url('/assets/preferences-moodboard.png')",
+                  backgroundPosition: interest.position,
+                  backgroundSize: interest.bgSize ?? '300% 300%',
+                }
+              : undefined
           return (
             <button
               type="button"
