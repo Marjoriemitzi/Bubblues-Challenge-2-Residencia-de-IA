@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, Stepper, type IconName } from '../components/Icons'
 import { Chip, FlowHeader, PrimaryButton, TextButton } from '../components/Primitives'
+import { RegionPicker } from '../components/RegionPicker'
 import type { RootStackParamList } from '../navigation/types'
 import { useApp } from '../state/AppContext'
 import { colors, radii, shadows, useTypography } from '../theme/tokens'
@@ -360,16 +361,7 @@ export function OnboardingStyleScreen({
           <Text style={[styles.questionTitle, { fontSize: type.label }]}>
             5. Região em Brasília e acessibilidade física
           </Text>
-          <View style={styles.chipsWrap}>
-            {['Asa Sul', 'Asa Norte', 'Plano Piloto'].map((reg) => (
-              <Chip
-                key={reg}
-                label={reg}
-                active={region === reg}
-                onPress={() => setRegion(reg)}
-              />
-            ))}
-          </View>
+          <RegionPicker value={region} onChange={setRegion} />
           <View style={styles.toggleRow}>
             <Switch
               value={wheelchairRequired}

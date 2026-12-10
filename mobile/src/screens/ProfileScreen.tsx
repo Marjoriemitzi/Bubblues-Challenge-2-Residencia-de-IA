@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, type IconName } from '../components/Icons'
 import { AppHeader, Chip, SecondaryButton } from '../components/Primitives'
+import { RegionPicker } from '../components/RegionPicker'
 import type { MainTabParamList, RootStackParamList } from '../navigation/types'
 import { useApp } from '../state/AppContext'
 import { colors, radii, shadows, useTypography } from '../theme/tokens'
@@ -222,16 +223,7 @@ export function ProfileScreen({ navigation }: ProfileProps) {
             <Text style={[styles.boldBrown, { fontSize: type.label }]}>
               Região padrão em Brasília (DF)
             </Text>
-            <View style={styles.chipsWrap}>
-              {['Asa Sul', 'Asa Norte', 'Plano Piloto'].map((reg) => (
-                <Chip
-                  key={reg}
-                  label={reg}
-                  active={profile.region === reg}
-                  onPress={() => updateProfile({ ...profile, region: reg })}
-                />
-              ))}
-            </View>
+            <RegionPicker value={profile.region} onChange={(reg) => updateProfile({ ...profile, region: reg })} />
           </View>
         )}
 

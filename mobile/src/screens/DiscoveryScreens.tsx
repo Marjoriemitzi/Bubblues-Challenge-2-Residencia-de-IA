@@ -16,6 +16,7 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, Stepper, type IconName } from '../components/Icons'
+import { RegionPicker } from '../components/RegionPicker'
 import {
   AppHeader,
   Chip,
@@ -521,22 +522,12 @@ export function ConfirmScreen({
             {editingField === 'region' && (
               <View style={{ gap: 12 }}>
                 <Text style={[styles.boldBrown, { fontSize: type.small }]}>
-                  Região em Brasília (DF)
+                  Região em Brasília (DF) · até {intent.maxRadiusKm} km
                 </Text>
-                <View style={styles.chipsWrap}>
-                  {[
-                    'Asa Sul · até 5 km',
-                    'Asa Norte · até 5 km',
-                    'Plano Piloto · até 5 km',
-                  ].map((reg) => (
-                    <Chip
-                      key={reg}
-                      label={reg}
-                      active={intent.region === reg}
-                      onPress={() => setIntent({ ...intent, region: reg })}
-                    />
-                  ))}
-                </View>
+                <RegionPicker
+                  value={intent.region.split('·')[0].trim()}
+                  onChange={(reg) => setIntent({ ...intent, region: `${reg} · até ${intent.maxRadiusKm} km` })}
+                />
                 <View style={styles.toggleRow}>
                   <Switch
                     value={intent.wheelchairRequired}

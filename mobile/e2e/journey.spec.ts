@@ -31,11 +31,16 @@ test.describe('Jornada do Membro no app (Expo Web)', () => {
 
     // Onboarding: interesses + estilo (persistidos via PUT /api/profile)
     await page.getByRole('button', { name: 'Pular' }).click()
+    // Região: busca entre as 35 RAs do DF (sem acento) e grava o nome oficial
+    await page.getByLabel('Buscar região do DF').fill('sao sebas')
+    await page.getByRole('button', { name: 'São Sebastião' }).click()
     const profileSaved = page.waitForResponse(
       (r) => r.url().endsWith('/api/profile') && r.request().method() === 'PUT',
     )
     await page.getByRole('button', { name: 'Salvar Perfil Base e começar' }).click()
-    expect((await profileSaved).status()).toBe(200)
+    const profileResponse = await profileSaved
+    expect(profileResponse.status()).toBe(200)
+    expect((await profileResponse.json()).region).toBe('São Sebastião')
 
     // Pedido em linguagem natural → NLU
     await page

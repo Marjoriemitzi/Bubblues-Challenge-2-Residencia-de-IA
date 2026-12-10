@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from ..regions import RegionLookup, canonical_region, get_region_lookup
 from ..schemas.member import (
     MemberProfileSchema,
     MessageResponse,
@@ -33,9 +36,18 @@ def update_profile(
     payload: ProfileUpdateRequest,
     member_id: str = Depends(get_current_member_id),
     repo: MemberRepository = Depends(get_member_repository),
+    region_lookup: Optional[RegionLookup] = Depends(get_region_lookup),
 ) -> MemberProfileSchema:
     """Atualiza interesses, acessibilidade física e tolerância sensorial do Perfil Base."""
     updates = payload.model_dump(exclude_unset=True)
+    if updates.get("region") is not None:
+        region = canonical_region(updates["region"], region_lookup)
+        if region is None:
+            raise HTTPException(
+                status_code=422,
+                detail="Região não encontrada no DF. Escolha uma Região Administrativa ou um bairro do DF.",
+            )
+        updates["region"] = region
     updated = repo.update_profile(member_id, updates)
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Membro não encontrado.")

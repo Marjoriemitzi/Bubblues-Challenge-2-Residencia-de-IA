@@ -9,6 +9,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from ..config import ensure_repo_paths, get_settings
 from ..db import get_connection
+from ..regions import find_region_in_text
 from ..schemas.discovery import (
     CoordinatesSchema,
     InterpretedIntentSchema,
@@ -74,10 +75,6 @@ _OUT_OF_SCOPE_KEYWORDS = (
 _IMPOSSIBLE_KEYWORDS = (
     "patinação no gelo", "patinacao no gelo", "narnia", "nárnia",
     "03:30", "3h30", "3:30 da madrugada", "marte",
-)
-_REGION_CANDIDATES = (
-    "Asa Sul", "Asa Norte", "Plano Piloto", "Sudoeste", "Águas Claras",
-    "Taguatinga", "Lago Sul", "Lago Norte", "Guará", "Cruzeiro", "Octogonal",
 )
 
 
@@ -234,7 +231,7 @@ def _deterministic_nlu_fallback(
     if not amenities:
         amenities = ["cafe", "park"]
 
-    region = next((r for r in _REGION_CANDIDATES if r.lower() in low), profile.region)
+    region = find_region_in_text(raw_text) or profile.region
 
     preferred_slot = None
     if any(w in low for w in ("manhã", "manha", "matinal")):

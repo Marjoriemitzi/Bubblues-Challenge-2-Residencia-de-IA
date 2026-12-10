@@ -7,6 +7,7 @@ import type {
   Sociability,
 } from '../data/bubblesData'
 import { Icon, Logo, Stepper, type IconName } from './Icons'
+import { RegionPicker } from './RegionPicker'
 
 interface InterestOption {
   name: string
@@ -209,12 +210,8 @@ export function OnboardingStyle({
 
           <section className="question-block">
             <h2>5. Região em Brasília e acessibilidade física</h2>
-            <div className="settings-chips" style={{ marginBottom: '.85rem' }}>
-              {['Asa Sul', 'Asa Norte', 'Plano Piloto'].map((reg) => (
-                <button type="button" key={reg} className={region === reg ? 'active' : ''} onClick={() => setRegion(reg)}>
-                  {reg}
-                </button>
-              ))}
+            <div style={{ marginBottom: '.85rem' }}>
+              <RegionPicker value={region} onChange={setRegion} />
             </div>
             <label className="detail-toggle">
               <input

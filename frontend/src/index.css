@@ -386,3 +386,9 @@ h1 em { color: var(--orange); font-style: normal; }
 @media (max-width: 900px) {
   .zero-turn-grid { grid-template-columns: 1fr; }
 }
+
+.region-picker { display: grid; gap: .6rem; }
+.region-picker input { border: 1px solid var(--line); border-radius: 12px; padding: .6rem .8rem; font: inherit; background: var(--white); color: var(--brown); }
+.region-picker-list { max-height: 11rem; overflow-y: auto; padding: .15rem; }
+.region-picker-list small { color: var(--muted); font-size: .78rem; }
+.region-field { display: grid; gap: .45rem; }

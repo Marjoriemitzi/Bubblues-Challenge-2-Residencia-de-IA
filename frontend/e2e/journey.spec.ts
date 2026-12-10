@@ -17,9 +17,14 @@ test('web: cadastro → onboarding → pedido → recomendações → slot → s
   expect((await signup).status()).toBe(201)
 
   await page.getByRole('button', { name: 'Pular por agora' }).click()
+  // Região: busca entre as 35 RAs do DF (sem acento) e grava o nome oficial
+  await page.getByLabel('Buscar região do DF').fill('ceilan')
+  await page.getByRole('option', { name: 'Ceilândia' }).click()
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/profile') && r.request().method() === 'PUT')
   await page.getByRole('button', { name: /Salvar Perfil Base e começar/ }).click()
-  expect((await saved).status()).toBe(200)
+  const savedResponse = await saved
+  expect(savedResponse.status()).toBe(200)
+  expect((await savedResponse.json()).region).toBe('Ceilândia')
 
   await page
     .getByPlaceholder(/Quero um café tranquilo na Asa Sul/)

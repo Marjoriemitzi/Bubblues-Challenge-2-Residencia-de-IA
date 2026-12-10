@@ -9,6 +9,7 @@ import {
 } from '../data/bubblesData'
 import { ApiError, transcribeAudio } from '../services/api'
 import { Header, Icon, Logo, Stepper, type IconName, type Screen } from './Icons'
+import { RegionPicker } from './RegionPicker'
 
 /** Limite de gravação do pedido falado. */
 const MAX_RECORDING_MS = 60_000
@@ -412,17 +413,13 @@ export function Confirm({
             )}
             {editingField === 'region' && (
               <>
-                <label>
-                  Região em Brasília (DF)
-                  <select
-                    value={intent.region}
-                    onChange={(e) => onUpdateIntent({ ...intent, region: e.target.value })}
-                  >
-                    <option value="Asa Sul · até 5 km">Asa Sul · até 5 km</option>
-                    <option value="Asa Norte · até 5 km">Asa Norte · até 5 km</option>
-                    <option value="Plano Piloto · até 5 km">Plano Piloto · até 5 km</option>
-                  </select>
-                </label>
+                <div className="region-field">
+                  <span>Região em Brasília (DF) · até {intent.maxRadiusKm} km</span>
+                  <RegionPicker
+                    value={intent.region.split('·')[0].trim()}
+                    onChange={(reg) => onUpdateIntent({ ...intent, region: `${reg} · até ${intent.maxRadiusKm} km` })}
+                  />
+                </div>
                 <label className="detail-toggle">
                   <input
                     type="checkbox"
