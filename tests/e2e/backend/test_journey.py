@@ -127,3 +127,22 @@ def test_v2_destaca_o_card_com_gente_no_slot_e_traz_a_resposta(client: httpx.Cli
     # A v1 continua como antes (clientes Expo já publicados)
     _, v1 = _recommend(client, member)
     assert isinstance(v1, list) and v1
+
+
+def test_pauta_do_grupo_fica_bloqueada_ate_30_min_antes(client: httpx.Client, member: dict) -> None:
+    """A Pauta Quebra-Gelo só sai da API a partir de 30 min antes do encontro (nem pelo `venue`)."""
+    from datetime import datetime, timezone  # noqa: PLC0415
+
+    intent, venues = _recommend(client, member)
+    r = client.post("/api/meetings/slots", headers=member["headers"],
+                    json={"placeId": venues[0]["placeId"], "activity": intent["activity"], "venue": venues[0]})
+    assert r.status_code == 201, r.text
+    encontro = r.json()
+    libera = datetime.fromisoformat(encontro["icebreakersReleaseAt"].replace("Z", "+00:00"))
+    if libera > datetime.now(timezone.utc):
+        assert encontro["icebreakers"] == []
+        assert "liberada 30 minutos antes" in encontro["venue"]["icebreakers"][0]
+        lista = client.get("/api/meetings", headers=member["headers"]).json()
+        assert all(m["icebreakers"] == [] for m in lista if m["id"] == encontro["id"])
+    else:  # encontro já dentro da janela: pauta do grupo com 3 tópicos
+        assert len(encontro["icebreakers"]) == 3

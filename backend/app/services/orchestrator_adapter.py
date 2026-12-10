@@ -622,7 +622,7 @@ class DiscoveryService:
             extras = {"comunicacao": criar_comunicacao(), "grupo": criar_grupo(
                 None if settings.has_deepseek_key else "deterministic",
                 contar_slots=lambda ids: self._contar_slots(ids, turno, inicio),
-                interesses=interests, offset=page_offset,
+                offset=page_offset,
             )}
         validator = EvidenceValidator(store=PostgresEvidenceStore())
         graph = montar_grafo(
@@ -656,10 +656,7 @@ class DiscoveryService:
                 region_fallback=region_clean,
                 interests=interests,
             )
-            update: Dict[str, Any] = {"open_slot_members": no_slot.get(str(item.place_id)) or None}
-            if destaque == str(item.place_id) and len(plano.icebreakers) == 3:
-                update["icebreakers"] = tuple(plano.icebreakers)  # pauta do Group_Agent vai para o encontro
-            venues.append(venue.model_copy(update=update))
+            venues.append(venue.model_copy(update={"open_slot_members": no_slot.get(str(item.place_id)) or None}))
 
         return RecommendationsResultSchema(
             venues=venues,

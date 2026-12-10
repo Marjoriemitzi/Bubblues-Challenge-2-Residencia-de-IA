@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { formatWheelchairLabel, type MemberProfile, type ScheduledMeeting } from '../data/bubblesData'
+import { useEffect, useState } from 'react'
+import { formatWheelchairLabel, icebreakerState, type MemberProfile, type ScheduledMeeting } from '../data/bubblesData'
 import { Header, Icon, Logo, Stepper, type Screen } from './Icons'
 
 export function PairingSlot({
@@ -117,6 +117,7 @@ export function Meeting({
   goMeetings,
   feedback,
   onNotify,
+  onRefresh,
 }: {
   profile: MemberProfile
   meeting: ScheduledMeeting
@@ -129,9 +130,20 @@ export function Meeting({
   goMeetings: () => void
   feedback: () => void
   onNotify: (msg: string) => void
+  /** Recarrega o encontro (a pauta do grupo aparece quando chega a hora de liberação). */
+  onRefresh?: () => void
 }) {
   const [showSafetyGuide, setShowSafetyGuide] = useState(false)
   const { venue } = meeting
+  const pauta = icebreakerState(meeting)
+
+  useEffect(() => {
+    if (pauta.released || !pauta.releaseAt || !onRefresh) return
+    const espera = pauta.releaseAt.getTime() - Date.now() + 1500
+    if (espera > 6 * 60 * 60 * 1000) return // longe demais: recarrega quando a tela abrir de novo
+    const timer = window.setTimeout(onRefresh, Math.max(espera, 0))
+    return () => window.clearTimeout(timer)
+  }, [pauta.released, pauta.releaseAt?.getTime(), onRefresh])
 
   const handleDownloadCalendar = () => {
     const ics = [
@@ -217,11 +229,20 @@ export function Meeting({
               <p>3 tópicos leves baseados nas afinidades em comum, sem expor dados individuais:</p>
             </div>
           </header>
-          <ul>
-            {venue.icebreakers.map((topic) => (
-              <li key={topic}>{topic}</li>
-            ))}
-          </ul>
+          {pauta.released ? (
+            <ul data-testid="icebreakers">
+              {pauta.topics.map((topic) => (
+                <li key={topic}>{topic}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="icebreaker-locked" data-testid="icebreakers-locked">
+              <Icon name="clock" size={16}/>
+              {pauta.releaseLabel
+                ? `Liberada às ${pauta.releaseLabel}, 30 minutos antes do encontro, com os gostos em comum do grupo.`
+                : 'Liberada 30 minutos antes do encontro, com os gostos em comum do grupo.'}
+            </p>
+          )}
         </section>
 
         <div className="meeting-actions">

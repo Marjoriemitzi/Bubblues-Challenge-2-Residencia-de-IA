@@ -14,6 +14,8 @@ from psycopg.types.json import Jsonb
 from ..config import ensure_repo_paths
 from ..db import get_connection
 from ..schemas.discovery import CoordinatesSchema, ScoreDecompositionSchema, VerifiedVenueSchema
+from . import pauta_grupo
+from .pauta_grupo import PAUTA_BLOQUEADA, GeradorPauta, gostos_do_grupo, liberacao, liberada
 from ..schemas.meetings import (
     FeedbackRequest,
     FeedbackResponse,
@@ -288,8 +290,68 @@ def _verified_venue(db_venue: VerifiedVenueSchema, hint: Optional[VerifiedVenueS
     )
 
 
+def _com_pauta(meeting: ScheduledMeetingSchema, inicio: datetime, pauta: Optional[List[str]]) -> ScheduledMeetingSchema:
+    """Expõe a pauta só depois da liberação; antes, `venue.icebreakers` carrega o aviso de bloqueio."""
+    aberta = list(pauta)[:3] if pauta and len(pauta) >= 3 else []
+    venue = meeting.venue.model_copy(update={"icebreakers": tuple(aberta) if aberta else PAUTA_BLOQUEADA})
+    return meeting.model_copy(update={"venue": venue, "icebreakers": aberta,
+                                      "icebreakers_release_at": liberacao(inicio)})
+
+
+def _pauta_visivel(status: str, inicio: datetime, agora: datetime) -> bool:
+    return status not in ("cancelado", "cancelado_quorum") and liberada(inicio, agora)
+
+
 class PostgresMeetingRepository:
     """Persistência oficial de Slots de Pareamento, Check-in, Desistência e Feedback no PostgreSQL."""
+
+    def __init__(self, gerador_pauta: Optional[GeradorPauta] = None,
+                 relogio: Optional[Any] = None) -> None:
+        self._gerador_pauta = gerador_pauta
+        self._relogio = relogio or (lambda: datetime.now(timezone.utc))
+
+    def _gerar(self, gostos: Any, atividade: str, lugar: str) -> List[str]:
+        return (self._gerador_pauta or pauta_grupo.gerar_pauta_do_grupo)(gostos, atividade, lugar)
+
+    def _pauta_do_slot(self, slot_row: Dict[str, Any], lugar: str) -> List[str]:
+        """Pauta gravada no slot; se ainda não há, gera com os gostos de quem está no grupo e grava (uma vez)."""
+        atual = slot_row.get("icebreakers") or []
+        if isinstance(atual, str):
+            atual = json.loads(atual)
+        if len(atual) >= 3:
+            return list(atual)[:3]
+        slot_id = str(slot_row["slot_id"])
+        with get_connection(autocommit=True, dict_cursor=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT m.interests
+                    FROM slot_members sm JOIN members m ON m.member_id = sm.member_id
+                    WHERE sm.slot_id = %s::uuid AND sm.participation_status != 'desistencia_previa'
+                    """,
+                    (slot_id,),
+                )
+                listas = [r["interests"] if not isinstance(r["interests"], str) else json.loads(r["interests"])
+                          for r in cur.fetchall()]
+        # Fora da transação: a chamada ao LLM não segura lock do slot.
+        pauta = self._gerar(gostos_do_grupo(listas), str(slot_row.get("activity") or ""), lugar)[:3]
+        with get_connection(autocommit=True, dict_cursor=True) as conn:
+            with conn.cursor() as cur:
+                # Quem chegar primeiro grava; os outros leem a mesma pauta.
+                cur.execute(
+                    """
+                    UPDATE pairing_slots SET icebreakers = %s, updated_at = NOW()
+                    WHERE slot_id = %s::uuid AND jsonb_array_length(icebreakers) < 3
+                    RETURNING icebreakers
+                    """,
+                    (Jsonb(pauta), slot_id),
+                )
+                row = cur.fetchone()
+                if row is None:
+                    cur.execute("SELECT icebreakers FROM pairing_slots WHERE slot_id = %s::uuid", (slot_id,))
+                    row = cur.fetchone()
+        valor = row["icebreakers"] if row else pauta
+        return list(json.loads(valor) if isinstance(valor, str) else valor)[:3]
 
     def get_member_state(self, member_id: str) -> Dict[str, Any]:
         with get_connection(autocommit=True, dict_cursor=True) as conn:
@@ -347,7 +409,10 @@ class PostgresMeetingRepository:
         if member_row and member_row.get("participation_status") == "desistencia_previa":
             status_val = "cancelado"
 
-        return ScheduledMeetingSchema(
+        inicio = slot_row["scheduled_at"]
+        pauta = (self._pauta_do_slot(slot_row, venue.name)
+                 if _pauta_visivel(status_val, inicio, self._relogio()) else None)
+        return _com_pauta(ScheduledMeetingSchema(
             id=str(slot_row["slot_id"]),
             venue=venue,
             activity=str(slot_row["activity"]),
@@ -359,7 +424,7 @@ class PostgresMeetingRepository:
             satisfaction=int(feedback_row["satisfaction"]) if feedback_row else None,
             safety=int(feedback_row["safety"]) if feedback_row else None,
             safetyIncident=feedback_row.get("incident") if feedback_row else None,
-        )
+        ), inicio, pauta)
 
     def _slot_counts(self, cur: Any, slot_id: str) -> Tuple[int, int]:
         """(Membros ativos no slot, check-ins confirmados) — contagens reais, sem piso artificial."""
@@ -526,7 +591,7 @@ class PostgresMeetingRepository:
                                 scheduled_at - timedelta(minutes=60),
                                 scheduled_at - timedelta(minutes=30),
                                 Jsonb(interests),
-                                Jsonb(list(venue.icebreakers)),
+                                Jsonb([]),  # a pauta do grupo é gerada na liberação (30 min antes)
                                 Jsonb(venue.model_dump(by_alias=True)),
                             ),
                         )
@@ -696,8 +761,12 @@ class PostgresMeetingRepository:
 class InMemoryMeetingRepository:
     """Repositório em memória para testes unitários rápidos (mesmas regras de acesso e pareamento)."""
 
-    def __init__(self, member_repo: Optional[Any] = None, known_place_ids: Optional[set] = None) -> None:
+    def __init__(self, member_repo: Optional[Any] = None, known_place_ids: Optional[set] = None,
+                 gerador_pauta: Optional[GeradorPauta] = None, relogio: Optional[Any] = None) -> None:
         self._member_repo = member_repo
+        self._gerador_pauta = gerador_pauta or (lambda gostos, atividade, lugar: _gerar_pauta([g for g, _ in gostos]))
+        self._relogio = relogio or (lambda: datetime.now(timezone.utc))
+        self.pautas: Dict[str, List[str]] = {}
         # None = qualquer place_id conta como verificado (testes que não simulam o catálogo).
         self._known_place_ids = known_place_ids
         self.meetings: Dict[str, ScheduledMeetingSchema] = {}
@@ -736,12 +805,21 @@ class InMemoryMeetingRepository:
             update={"slot_members_count": active, "confirmed_checkin_count": checked, **update}
         )
         self.meetings[meeting_id] = base
-        return base.model_copy(
+        visto = base.model_copy(
             update={
                 "checked_in": status == "confirmado_checkin",
                 **({"status": "cancelado"} if status == "desistencia_previa" else {}),
             }
         )
+        inicio = self.slot_keys[meeting_id][2]
+        pauta = None
+        if _pauta_visivel(visto.status, inicio, self._relogio()):
+            if meeting_id not in self.pautas:
+                ativos = [m for m, s in self.participants[meeting_id].items() if s != "desistencia_previa"]
+                gostos = gostos_do_grupo(self._member_profile(m).get("interests") or [] for m in ativos)
+                self.pautas[meeting_id] = self._gerador_pauta(gostos, base.activity, base.venue.name)[:3]
+            pauta = self.pautas[meeting_id]
+        return _com_pauta(visto, inicio, pauta)
 
     def list_meetings(self, member_id: str) -> List[ScheduledMeetingSchema]:
         return [self._view(mid, member_id) for mid, parts in self.participants.items() if member_id in parts]

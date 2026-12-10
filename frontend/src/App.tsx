@@ -369,6 +369,9 @@ export default function App() {
           onProfile={() => navigate('profile')}
           onToggleCheckin={handleToggleCheckin}
           onCancelEarly={handleCancelEarly}
+          onRefresh={() => {
+            fetchMeetings().then(setMeetings).catch(() => undefined)
+          }}
           goMeetings={() => navigate('meetings')}
           feedback={() => navigate('feedback')}
           onNotify={notify}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import List, Literal, Optional
 
 from pydantic import Field
@@ -30,6 +31,10 @@ class ScheduledMeetingSchema(CamelModel):
     confirmed_checkin_count: int = Field(alias="confirmedCheckinCount", ge=0, le=8)
     checked_in: bool = Field(default=False, alias="checkedIn")
     group_interests: List[str] = Field(default_factory=list, alias="groupInterests")
+    # Pauta Quebra-Gelo do grupo: vazia até `icebreakersReleaseAt` (30 min antes do encontro), depois 3 tópicos
+    # gerados com os gostos de quem está no grupo. Enquanto vazia, `venue.icebreakers` traz só o aviso de bloqueio.
+    icebreakers: List[str] = Field(default_factory=list, max_length=3)
+    icebreakers_release_at: Optional[datetime] = Field(default=None, alias="icebreakersReleaseAt")
     satisfaction: Optional[int] = Field(default=None, ge=1, le=5)
     safety: Optional[int] = Field(default=None, ge=1, le=5)
     safety_incident: Optional[str] = Field(default=None, alias="safetyIncident")

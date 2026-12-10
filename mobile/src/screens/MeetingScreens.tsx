@@ -1,7 +1,7 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs'
 import type { CompositeScreenProps } from '@react-navigation/native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -31,7 +31,7 @@ import {
 } from '../services/nativeFeatures'
 import { useApp } from '../state/AppContext'
 import { colors, radii, shadows, useTypography } from '../theme/tokens'
-import { formatWheelchairLabel, type ScheduledMeeting } from '../types/bubblesData'
+import { formatWheelchairLabel, icebreakerState, type ScheduledMeeting } from '../types/bubblesData'
 
 type MeetingsTabProps = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Meetings'>,
@@ -243,8 +243,21 @@ export function MeetingScreen({
 }: NativeStackScreenProps<RootStackParamList, 'Meeting'>) {
   const insets = useSafeAreaInsets()
   const type = useTypography()
-  const { activeMeeting, toggleCheckin, cancelMeetingEarly, loading, notify } = useApp()
+  const { activeMeeting, toggleCheckin, cancelMeetingEarly, loading, notify, refreshMeetings } = useApp()
   const [showSafetyGuide, setShowSafetyGuide] = useState(false)
+  const pauta = activeMeeting ? icebreakerState(activeMeeting) : null
+  const releaseMs = pauta?.releaseAt?.getTime() ?? null
+
+  // A pauta do grupo abre 30 min antes do encontro: recarrega quando chega a hora, se a tela estiver aberta.
+  useEffect(() => {
+    if (!pauta || pauta.released || releaseMs === null) return
+    const espera = releaseMs - Date.now() + 1500
+    if (espera > 6 * 60 * 60 * 1000) return
+    const timer = setTimeout(() => {
+      refreshMeetings().catch(() => undefined)
+    }, Math.max(espera, 0))
+    return () => clearTimeout(timer)
+  }, [pauta?.released, releaseMs, refreshMeetings])
 
   if (!activeMeeting) {
     return (
@@ -368,13 +381,24 @@ export function MeetingScreen({
               </Text>
             </View>
           </View>
-          <View style={{ gap: 8 }}>
-            {venue.icebreakers.map((topic) => (
-              <View key={topic} style={styles.icebreakerItem}>
-                <Text style={[styles.inkText, { fontSize: type.small }]}>• {topic}</Text>
-              </View>
-            ))}
-          </View>
+          {pauta?.released ? (
+            <View style={{ gap: 8 }} testID="icebreakers">
+              {pauta.topics.map((topic) => (
+                <View key={topic} style={styles.icebreakerItem}>
+                  <Text style={[styles.inkText, { fontSize: type.small }]}>• {topic}</Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={[styles.icebreakerItem, styles.icebreakerLocked]} testID="icebreakers-locked">
+              <Icon name="clock" size={16} color={colors.orange} />
+              <Text style={[styles.mutedCaption, { fontSize: type.caption, flex: 1 }]}>
+                {pauta?.releaseLabel
+                  ? `Liberada às ${pauta.releaseLabel}, 30 minutos antes do encontro, com os gostos em comum do grupo.`
+                  : 'Liberada 30 minutos antes do encontro, com os gostos em comum do grupo.'}
+              </Text>
+            </View>
+          )}
         </View>
 
         <View style={{ gap: 10 }}>
@@ -1005,6 +1029,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.creamSoft,
     borderRadius: radii.sm,
     padding: 10,
+  },
+  icebreakerLocked: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   inkText: {
     color: colors.ink,
