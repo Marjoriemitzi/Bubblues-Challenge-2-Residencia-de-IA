@@ -1,0 +1,136 @@
+"""Encontros no PostgreSQL real: pareamento em slots, acesso só de quem participa e catálogo verificado.
+
+Pulado sem banco. Cria locais e Membros próprios e apaga tudo no fim.
+"""
+
+from __future__ import annotations
+
+import uuid
+
+import psycopg
+import pytest
+
+from backend.app.db import get_connection
+from backend.app.schemas.meetings import FeedbackRequest
+from backend.app.services.meeting_service import (
+    MeetingNotFoundError,
+    PostgresMeetingRepository,
+    VenueNotVerifiedError,
+)
+from backend.app.services.member_repository import PostgresMemberRepository
+
+
+@pytest.fixture
+def db():
+    try:
+        with get_connection(autocommit=True) as conn:
+            conn.execute("SELECT 1 FROM places LIMIT 1")
+            conn.execute("SELECT 1 FROM pairing_slots LIMIT 1")
+    except (psycopg.Error, RuntimeError) as err:
+        pytest.skip(f"PostgreSQL indisponível neste ambiente: {err}")
+
+    tag = uuid.uuid4().hex[:8]
+    place_ids = []
+    with get_connection(autocommit=True) as conn:
+        for nome in (f"Café Teste {tag}", f"Parque Teste {tag}"):
+            row = conn.execute(
+                """
+                INSERT INTO places (nome, categoria, latitude, longitude, geom, osm_id, osm_type,
+                                    osm_ids_origem, quantidade_origens, tags)
+                VALUES (%s, 'cafe', -15.81, -47.90, ST_SetSRID(ST_MakePoint(-47.90, -15.81), 4326),
+                        %s, 'node', '[]'::jsonb, 1, '{"wheelchair": "no"}'::jsonb)
+                RETURNING place_id
+                """,
+                (nome, int(uuid.uuid4().int % 10**9)),
+            ).fetchone()
+            place_ids.append(str(row["place_id"]))
+
+    members_repo = PostgresMemberRepository()
+    members = [
+        str(
+            members_repo.create_member(
+                name=f"Membro {i}", email=f"m{i}-{tag}@teste.bubbles", password_hash="x"
+            )["member_id"]
+        )
+        for i in range(10)
+    ]
+    yield PostgresMeetingRepository(), place_ids, members
+
+    with get_connection(autocommit=True) as conn:
+        conn.execute("DELETE FROM pairing_slots WHERE place_id = ANY(%s)", (place_ids,))
+        conn.execute("DELETE FROM meeting_feedbacks WHERE place_id = ANY(%s)", (place_ids,))
+        conn.execute("DELETE FROM members WHERE member_id = ANY(%s::uuid[])", (members,))
+        conn.execute("DELETE FROM places WHERE place_id = ANY(%s::bigint[])", (place_ids,))
+
+
+def test_tres_membros_no_mesmo_local_formam_um_slot(db):
+    repo, (cafe, parque), m = db
+    s = [repo.join_slot(m[i], cafe, "café") for i in range(3)]
+    assert s[0].id == s[1].id == s[2].id
+    assert s[2].slot_members_count == 3
+
+    again = repo.join_slot(m[0], cafe, "café")
+    assert again.id == s[0].id and again.slot_members_count == 3
+
+    assert repo.join_slot(m[0], parque, "caminhada").id != s[0].id
+
+
+def test_slot_lotado_abre_outro(db):
+    repo, (cafe, _), m = db
+    ids = {repo.join_slot(m[i], cafe, "café").id for i in range(8)}
+    assert len(ids) == 1
+    nono = repo.join_slot(m[8], cafe, "café")
+    assert nono.id not in ids
+    assert nono.slot_members_count == 1
+
+
+def test_quem_nao_participa_nao_mexe_no_slot(db):
+    repo, (cafe, _), m = db
+    meeting = repo.join_slot(m[0], cafe, "café")
+    fb = FeedbackRequest(satisfaction=1, safety=1, attendedCount=1)
+    with pytest.raises(MeetingNotFoundError):
+        repo.confirm_checkin(m[9], meeting.id)
+    with pytest.raises(MeetingNotFoundError):
+        repo.cancel_early(m[9], meeting.id)
+    with pytest.raises(MeetingNotFoundError):
+        repo.submit_feedback(m[9], meeting.id, fb)
+    with pytest.raises(MeetingNotFoundError):
+        repo.confirm_checkin(m[0], "nao-e-uuid")
+    assert repo.list_meetings(m[9]) == []
+
+
+def test_local_fora_do_catalogo_e_recusado(db):
+    repo, _, m = db
+    with pytest.raises(VenueNotVerifiedError):
+        repo.join_slot(m[0], "999999999", "café")
+
+
+def test_checkin_desistencia_e_volta(db):
+    repo, (cafe, _), m = db
+    meeting = repo.join_slot(m[0], cafe, "café")
+    repo.join_slot(m[1], cafe, "café")
+
+    chk = repo.confirm_checkin(m[0], meeting.id)
+    assert chk.checked_in and chk.confirmed_checkin_count == 1 and chk.slot_members_count == 2
+
+    canc = repo.cancel_early(m[0], meeting.id)
+    assert canc.status == "cancelado" and canc.slot_members_count == 1 and canc.confirmed_checkin_count == 0
+    with pytest.raises(MeetingNotFoundError):
+        repo.confirm_checkin(m[0], meeting.id)  # desistiu: precisa entrar de novo
+
+    volta = repo.join_slot(m[0], cafe, "café")
+    assert volta.id == meeting.id and volta.slot_members_count == 2 and not volta.checked_in
+
+    listed = {x.id: x for x in repo.list_meetings(m[1])}
+    assert listed[meeting.id].slot_members_count == 2
+
+
+def test_feedback_de_participante_atualiza_nota_do_local(db):
+    repo, (cafe, _), m = db
+    meeting = repo.join_slot(m[0], cafe, "café")
+    out = repo.submit_feedback(m[0], meeting.id, FeedbackRequest(satisfaction=4, safety=5, attendedCount=3))
+    assert out.updated_app_rating == 4.0
+    assert out.meeting.satisfaction == 4
+    with get_connection(autocommit=True) as conn:
+        nota = conn.execute("SELECT nota_app FROM places WHERE place_id = %s", (int(cafe),)).fetchone()["nota_app"]
+    assert float(nota) == 4.0
