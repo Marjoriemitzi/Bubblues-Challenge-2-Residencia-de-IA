@@ -133,3 +133,53 @@ def test_media_bayesiana_evita_nota_perfeita_com_poucas_avaliacoes():
         total_avaliacoes_google=120,
     )
     assert abs(sum(f["contribuicao"] for f in fatores) - total) < 1e-9
+
+def test_falha_transitoria_nao_grava_e_o_local_volta_na_proxima():
+    conn = _FakeConn(rows=[(1, "node", 1001, "Café da Vila", "Brasília", -15.7941, -47.8825)])
+
+    def fetcher_429(**_):
+        raise RuntimeError("HTTP 429")
+
+    resumo = enriquecer_lote(conn, api_key="fake-key", fetcher=fetcher_429)
+    assert resumo["erros"] == 1
+    assert not any("INSERT INTO google_avaliacoes" in sql for sql, _ in conn.executados)
+
+
+def test_chave_recusada_aborta_o_lote_sem_marcar_os_locais():
+    import pytest
+
+    from enriquecer_google import GooglePlacesConfigError
+
+    conn = _FakeConn(
+        rows=[
+            (1, "node", 1001, "Café da Vila", "Brasília", -15.7941, -47.8825),
+            (2, "node", 1002, "Outro Café", "Brasília", -15.7950, -47.8830),
+        ]
+    )
+    chamadas = []
+
+    def fetcher_403(**kw):
+        chamadas.append(kw["nome"])
+        raise GooglePlacesConfigError("HTTP 403")
+
+    with pytest.raises(GooglePlacesConfigError):
+        enriquecer_lote(conn, api_key="chave-errada", fetcher=fetcher_403)
+    assert chamadas == ["Café da Vila"]
+    assert conn.executados == []
+
+
+def test_consulta_traduz_http_403_em_erro_de_configuracao(monkeypatch):
+    import io
+    import urllib.error
+
+    import pytest
+
+    import enriquecer_google
+    from enriquecer_google import GooglePlacesConfigError, consultar_places_api
+
+    def urlopen_403(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b"{}"))
+
+    monkeypatch.setattr(enriquecer_google.urllib.request, "urlopen", urlopen_403)
+    with pytest.raises(GooglePlacesConfigError):
+        consultar_places_api("Café", "Brasília", -15.79, -47.88, api_key="x")

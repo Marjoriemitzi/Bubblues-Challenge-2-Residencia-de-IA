@@ -31,6 +31,12 @@ FIELD_MASK = (
 DEFAULT_TTL_DAYS = 30
 DEFAULT_MAX_DIST_M = 200.0
 DEFAULT_BIAS_RADIUS_M = 250.0
+# Respostas que nao melhoram repetindo (chave invalida, API desativada, requisicao malformada).
+HTTP_ERROS_DE_CONFIGURACAO = (400, 401, 403)
+
+
+class GooglePlacesConfigError(RuntimeError):
+    """Chave ou requisicao rejeitada pela API: repetir com os proximos locais so gastaria cota."""
 
 
 def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -170,7 +176,14 @@ def consultar_places_api(
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
             body = json.loads(resp.read().decode("utf-8"))
             return body.get("places") or []
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as exc:
+    except urllib.error.HTTPError as exc:
+        if exc.code in HTTP_ERROS_DE_CONFIGURACAO:
+            raise GooglePlacesConfigError(
+                f"Google Places recusou a requisicao (HTTP {exc.code}): confira GOOGLE_PLACES_API_KEY "
+                "e se a Places API (New) esta ativa no projeto."
+            ) from exc
+        raise RuntimeError(f"Falha na chamada ao Google Places para '{nome}': HTTP {exc.code}") from exc
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"Falha na chamada ao Google Places para '{nome}': {exc}") from exc
 
 
@@ -189,7 +202,7 @@ def selecionar_pendentes(
         WHERE p.osm_id IS NOT NULL
           AND p.osm_type IS NOT NULL
           AND (%(categoria)s::text IS NULL OR p.categoria = %(categoria)s::text)
-          AND (g.osm_id IS NULL OR g.atualizado_em < %(corte)s)
+          AND (g.osm_id IS NULL OR g.atualizado_em < %(corte)s OR g.status = 'erro')
         ORDER BY p.place_id
         LIMIT %(limite)s
     """
@@ -287,26 +300,24 @@ def enriquecer_lote(
                 places=places,
                 max_dist_m=max_dist_m,
             )
+        except GooglePlacesConfigError:
+            # Chave/API com problema: falha a tarefa (o Airflow mostra) em vez de marcar o lote inteiro.
+            if not dry_run and resumo["encontrados"] > 0:
+                sincronizar_notas_em_places(conexao)
+            raise
         except Exception:
-            avaliacao = {
-                "status": "erro",
-                "google_place_id": None,
-                "display_name": None,
-                "nota_google": None,
-                "total_avaliacoes": None,
-                "reviews_resumo": None,
-                "match_distancia_m": None,
-            }
+            # Falha transitoria (cota 429, 5xx, timeout): nao grava nada, o local volta na proxima execucao.
+            # Gravar "erro" com atualizado_em=NOW() o tiraria da fila por DEFAULT_TTL_DAYS.
+            resumo["erros"] += 1
+            continue
 
         status = avaliacao["status"]
         if status == "encontrado":
             resumo["encontrados"] += 1
         elif status == "nao_encontrado":
             resumo["nao_encontrados"] += 1
-        elif status == "ambiguo":
-            resumo["ambiguos"] += 1
         else:
-            resumo["erros"] += 1
+            resumo["ambiguos"] += 1
 
         if not dry_run:
             salvar_avaliacao(conexao, item["osm_type"], int(item["osm_id"]), avaliacao)
