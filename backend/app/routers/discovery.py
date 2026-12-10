@@ -20,6 +20,8 @@ from ..schemas.discovery import (
     IntentRequest,
     InterpretedIntentSchema,
     RecommendationsRequest,
+    RecommendationsResultSchema,
+    RecommendationsV2Request,
     TranscriptionResponse,
     VerifiedVenueSchema,
     ZeroTurnRequest,
@@ -179,6 +181,31 @@ def recommendations_endpoint(
             )
     except (psycopg.OperationalError, RuntimeError) as exc:
         logger.warning("Banco indisponível em /api/recommendations: %s", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Serviço de busca geoespacial temporariamente indisponível. Verifique o PostgreSQL.",
+        ) from exc
+
+
+@router.post("/recommendations/v2", response_model=RecommendationsResultSchema)
+def recommendations_v2_endpoint(
+    payload: RecommendationsV2Request,
+    request: Request,
+    service: DiscoveryService = Depends(get_discovery_service),
+) -> RecommendationsResultSchema:
+    """Busca auditada (RNF01) + Group_Agent (destaque e pauta para formar grupo) + resposta do Communication_Agent."""
+    request_id = getattr(request.state, "request_id", None)
+    try:
+        with contexto_trace("recomendacao_v2", tags=["busca", "grupo"], metadata={"request_id": str(request_id)}):
+            return service.recommend_v2(
+                intent=payload.intent,
+                page_offset=payload.page_offset,
+                coordinates=payload.coordinates,
+                request_id=request_id,
+                interests=payload.interests,
+            )
+    except (psycopg.OperationalError, RuntimeError) as exc:
+        logger.warning("Banco indisponível em /api/recommendations/v2: %s", type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Serviço de busca geoespacial temporariamente indisponível. Verifique o PostgreSQL.",

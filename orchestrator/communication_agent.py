@@ -21,8 +21,8 @@ import re
 from typing import Any, Callable, Dict, List, Optional
 
 from .communication import (
-    _CATEGORIAS, _get, _get_profile, calcular_avisos, communication_agent as formatador, incluir_resumo,
-    raios_da_busca,
+    _CATEGORIAS, _get, _get_profile, calcular_avisos, communication_agent as formatador, destaque_de_grupo,
+    incluir_resumo, raios_da_busca,
 )
 from .state import AgentState
 
@@ -47,10 +47,14 @@ REGRAS (inviolaveis)
 7. Seja breve (ate ~150 palavras no total, alem dos links). Nao faca perguntas e nao prometa nada que o sistema nao fez.
 8. Escreva para ser lido em voz alta: nada de sintaxe tecnica (como "amenity=cafe" ou "Mo-Fr 08:00-18:00"; diga
    "de segunda a sexta, das 8h as 18h"), nada de rotulo antes do link (como "Link:") e nao repita a mesma frase
-   em cada lugar. Se um aviso vale para todos os lugares, diga-o uma vez so, no fim."""
+   em cada lugar. Se um aviso vale para todos os lugares, diga-o uma vez so, no fim.
+9. Se vier `grupo`, termine com UMA frase sobre ele: cite o lugar `destaque` e, se `pessoas_no_grupo` > 0, diga
+   exatamente quantas pessoas ja entraram no grupo do mesmo dia e turno (o numero como veio). Pode usar o `motivo`.
+   Nunca diga quem sao as pessoas nem prometa que o grupo vai se formar."""
 
 _RE_URL = re.compile(r"https?://[^\s)\]>\"']+")
 _RE_KM = re.compile(r"(\d+(?:[.,]\d+)?)\s*km", re.I)
+_RE_PESSOAS = re.compile(r"(\d+)\s+pessoas?", re.I)
 
 
 class ComunicacaoReprovada(Exception):
@@ -129,8 +133,12 @@ def montar_fatos(state: AgentState) -> Optional[Dict[str, Any]]:
         return None
 
     pedido, aplicado = raios_da_busca(state)
-    return {"perfil": _get_profile(state), "lugares": lugares, "avisos": calcular_avisos(state, escolhidas),
-            "_raios": [x for x in (pedido, aplicado) if x is not None]}
+    fatos = {"perfil": _get_profile(state), "lugares": lugares, "avisos": calcular_avisos(state, escolhidas),
+             "_raios": [x for x in (pedido, aplicado) if x is not None]}
+    grupo = destaque_de_grupo(state)
+    if grupo is not None and any(l["nome"] == grupo[0] for l in lugares):
+        fatos["grupo"] = {"destaque": grupo[0], "pessoas_no_grupo": grupo[1], "motivo": grupo[2]}
+    return fatos
 
 
 def verificar(texto: str, fatos: Dict[str, Any]) -> Optional[str]:
@@ -152,6 +160,14 @@ def verificar(texto: str, fatos: Dict[str, Any]) -> Optional[str]:
         v = float(m.replace(",", "."))
         if not any(abs(v - p) <= 0.011 for p in permitidos):
             return f"distancia {m} km nao existe nos dados"
+    grupo = fatos.get("grupo")
+    if grupo:
+        n = grupo["pessoas_no_grupo"]
+        for m in _RE_PESSOAS.findall(t):
+            if int(m) not in ({n} if n else set()) | {3, 8}:  # "3 a 8 pessoas" e o tamanho do grupo
+                return f"{m} pessoas nao bate com os dados do grupo"
+        if n and not re.search(rf"\b{n}\s+pessoas?", t, re.I):
+            return f"falta dizer que {n} pessoa(s) ja entraram no grupo de {grupo['destaque']}"
     baixo = t.lower()
     for a in fatos["avisos"]:
         palavra = "raio" if a["tipo"] == "raio" else "horário"

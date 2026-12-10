@@ -47,23 +47,32 @@ test.describe('Jornada do Membro no app (Expo Web)', () => {
       .getByPlaceholder(/Quero um café tranquilo na Asa Sul/)
       .fill('Quero um café tranquilo na Asa Sul no sábado à tarde')
     await page.getByRole('button', { name: 'Encontrar meu grupo' }).click()
-    const recommendations = page.waitForResponse((r) => r.url().endsWith('/api/recommendations'))
+    const recommendations = page.waitForResponse((r) => r.url().endsWith('/api/recommendations/v2'))
     await page.getByRole('button', { name: 'Está certinho' }).click()
 
     // Recomendações reais (PostGIS + pgvector + Gate de Auditoria) vindas do seed [E2E]
     const recResponse = await recommendations
     expect(recResponse.status()).toBe(200)
-    const venues = (await recResponse.json()) as Array<{
-      name: string
-      isPublicVerified: boolean
-      openSlotMembers?: number | null
-    }>
+    const result = (await recResponse.json()) as {
+      venues: Array<{ placeId: string; name: string; isPublicVerified: boolean; openSlotMembers?: number | null }>
+      message?: string | null
+      highlightPlaceId?: string | null
+    }
+    const venues = result.venues
     expect(venues.length).toBeGreaterThan(0)
     expect(venues[0].name).toContain('[E2E]')
     expect(venues.every((v) => v.isPublicVerified)).toBe(true)
 
     const enterSlot = page.getByRole('button', { name: 'Entrar no Slot de Pareamento' }).first()
     await expect(enterSlot).toBeVisible()
+    // Agente de comunicação (texto auditado) e agente de grupo (selo no card em destaque)
+    if (result.message) {
+      await expect(page.getByTestId('agent-message')).toBeVisible()
+    }
+    if (result.highlightPlaceId) {
+      expect(venues.some((v) => v.placeId === result.highlightPlaceId)).toBe(true)
+      await expect(page.getByText('Mais chance de formar grupo')).toHaveCount(1)
+    }
     // Slot em formação (o E2E de backend deixa um): o card mostra só quantas pessoas já entraram
     if (venues.some((v) => v.openSlotMembers)) {
       await expect(page.getByText(/(pessoa já entrou|pessoas já entraram)$/).first()).toBeVisible()

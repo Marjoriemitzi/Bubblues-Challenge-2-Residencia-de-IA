@@ -144,9 +144,37 @@ def calcular_avisos(state, evidencias):
     return avisos
 
 
+def destaque_de_grupo(state):
+    """(nome, pessoas no grupo, motivo) do local em destaque do Group_Agent, se ele e um lugar aprovado; senao None."""
+    plano = state.get("group_plan")
+    pid = _get(plano, "highlight_place_id")
+    if not pid or state.get("error"):
+        return None
+    ev = next((e for e in state.get("evidence_records") or []
+               if _get(e, "place_id") == pid and _get(_get(e, "integrity_test", {}), "passed", False)), None)
+    if ev is None or not _get(ev, "place_name"):
+        return None
+    return _get(ev, "place_name"), int((_get(plano, "open_slots", {}) or {}).get(pid, 0)), _get(plano, "highlight_reason")
+
+
+def frase_de_grupo(state):
+    """Frase sobre o grupo (sem LLM). So contagens: nunca quem esta no grupo."""
+    d = destaque_de_grupo(state)
+    if d is None:
+        return None
+    nome, n, _ = d
+    if n:
+        gente = "1 pessoa já entrou" if n == 1 else f"{n} pessoas já entraram"
+        return f"Para formar grupo mais rápido: no {nome}, {gente} no grupo do mesmo dia e turno."
+    return f"Destaque para formar grupo: {nome}. Você pode abrir o grupo dele e outras pessoas entram depois."
+
+
 def communication_agent(state):
     """Apresenta recomendações auditadas, abrindo com o que foi entendido do pedido."""
     saida = _formatar(state)
+    grupo = frase_de_grupo(state) if state.get("evidence_records") else None
+    if grupo and "final_response" in saida:
+        saida["final_response"] = f"{saida['final_response']}\n\n{grupo}"
     saida["final_response"] = incluir_resumo(saida["final_response"], state)
     return saida
 

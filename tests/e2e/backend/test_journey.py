@@ -103,3 +103,27 @@ def test_busca_mostra_quantas_pessoas_ja_estao_no_slot(client: httpx.Client, mem
     assert mesmo is not None, "o local com slot aberto saiu do top-3"
     assert (mesmo.get("openSlotMembers") or 0) >= 1
     assert not any(k in mesmo for k in ("members", "memberIds", "participants"))
+
+
+def test_v2_destaca_o_card_com_gente_no_slot_e_traz_a_resposta(client: httpx.Client, member: dict) -> None:
+    """Agente de grupo + agente de comunicação: o card com gente no slot é o destaque e a resposta cita a contagem."""
+    intent, venues = _recommend(client, member)
+    assert venues
+    alvo = venues[-1]
+    r = client.post("/api/meetings/slots", headers=member["headers"],
+                    json={"placeId": alvo["placeId"], "activity": intent["activity"], "venue": alvo})
+    assert r.status_code == 201, r.text
+
+    r = client.post("/api/recommendations/v2", json={
+        "intent": intent, "pageOffset": 0, "coordinates": {"latitude": -15.82, "longitude": -47.90},
+        "interests": member["profile"].get("interests") or []})
+    assert r.status_code == 200, r.text
+    corpo = r.json()
+    ids = [v["placeId"] for v in corpo["venues"]]
+    assert corpo["highlightPlaceId"] in ids
+    com_gente = {v["placeId"]: v.get("openSlotMembers") or 0 for v in corpo["venues"]}
+    assert com_gente[corpo["highlightPlaceId"]] == max(com_gente.values()) >= 1
+    assert corpo["message"] and "já entr" in corpo["message"]
+    # A v1 continua como antes (clientes Expo já publicados)
+    _, v1 = _recommend(client, member)
+    assert isinstance(v1, list) and v1

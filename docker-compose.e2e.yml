@@ -30,6 +30,7 @@ services:
       JWT_SECRET_KEY: e2e-secret-not-for-production-0123456789
       RETRIEVAL_MODE: deterministic
       COMMUNICATION_MODE: deterministic
+      GROUP_AGENT_MODE: deterministic
       COMMUNICATION_AUDIO_ENABLED: "false"
       DEEPSEEK_API_KEY: ""
       WARMUP_EMBEDDINGS_ON_START: "false"

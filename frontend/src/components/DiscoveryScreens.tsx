@@ -454,11 +454,17 @@ export function Confirm({
 
 export function Recommendations({
   venues,
+  message,
+  highlightPlaceId,
+  highlightReason,
   back,
   choose,
   onMoreOptions,
 }: {
   venues: VerifiedVenue[]
+  message?: string | null
+  highlightPlaceId?: string | null
+  highlightReason?: string | null
   back: () => void
   choose: (venue: VerifiedVenue) => void
   onMoreOptions: () => void
@@ -483,14 +489,22 @@ export function Recommendations({
           <p>3 opções verificadas no OpenStreetMap, perto de você e filtradas pelas suas necessidades de conforto e acessibilidade.</p>
         </div>
 
+        {venues.length > 0 && message && (
+          <section className="agent-message" data-testid="agent-message" aria-label="Resposta do assistente">
+            <Icon name="sparkle" size={18}/>
+            <p>{message}</p>
+          </section>
+        )}
+
         {venues.length > 0 ? (
           <>
             <div className="venue-grid">
               {venues.map((venue) => {
                 const isSelected = selectedId === venue.placeId
+                const isHighlight = highlightPlaceId === venue.placeId
                 return (
                   <article
-                    className={`venue-card ${isSelected ? 'selected' : ''}`}
+                    className={`venue-card ${isSelected ? 'selected' : ''} ${isHighlight ? 'group-highlight' : ''}`}
                     key={venue.placeId}
                     tabIndex={0}
                     onClick={() => setSelectedId(venue.placeId)}
@@ -503,6 +517,11 @@ export function Recommendations({
                   >
                     <div className={`venue-visual ${venue.tone}`}>
                       <span className="venue-tag">{venue.tag}</span>
+                      {isHighlight && (
+                        <span className="group-highlight-badge" data-testid="group-highlight" title={highlightReason ?? undefined}>
+                          Mais chance de formar grupo
+                        </span>
+                      )}
                       <div className="map-lines"><i/><i/><i/></div>
                       <span className="map-pin"><Icon name="location" size={24}/></span>
                     </div>

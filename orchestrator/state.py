@@ -19,7 +19,7 @@ from typing import Annotated, TypedDict
 
 from pydantic import BaseModel
 
-from .contracts import EvidenceRecord, SearchResponse, StructuredRequest, ValidationFeedback
+from .contracts import EvidenceRecord, GroupPlan, SearchResponse, StructuredRequest, ValidationFeedback
 
 
 class TraceEntry(BaseModel):
@@ -43,6 +43,7 @@ class AgentState(TypedDict, total=False):
     search_response: SearchResponse | None
     validation_feedback: ValidationFeedback | None
     evidence_records: list[EvidenceRecord]
+    group_plan: GroupPlan | None  # Group_Agent: local em destaque, slots abertos e pauta (antes do Communication)
     retry_count: int  # quantas reconsultas ja foram feitas
     final_response: str | None
     audio_output: dict | None  # Metadados do audio gerado pelo Communication_Agent

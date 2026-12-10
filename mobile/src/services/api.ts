@@ -4,6 +4,7 @@ import type {
   Coordinates,
   InterpretedIntent,
   MemberProfile,
+  RecommendationsResult,
   ScheduledMeeting,
   VerifiedVenue,
 } from '../types/bubblesData'
@@ -277,6 +278,24 @@ export function fetchRecommendations(
     body: JSON.stringify({
       intent,
       pageOffset,
+      ...(coordinates ? { coordinates } : {}),
+    }),
+  })
+}
+
+/** v2: cards + destaque do agente de grupo + resposta do agente de comunicação. */
+export function fetchRecommendationsV2(
+  intent: InterpretedIntent,
+  pageOffset = 0,
+  coordinates?: Coordinates | null,
+  interests: string[] = [],
+): Promise<RecommendationsResult> {
+  return requestJson<RecommendationsResult>('/recommendations/v2', {
+    method: 'POST',
+    body: JSON.stringify({
+      intent,
+      pageOffset,
+      interests,
       ...(coordinates ? { coordinates } : {}),
     }),
   })

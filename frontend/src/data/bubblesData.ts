@@ -47,6 +47,16 @@ export interface VerifiedVenue {
   openSlotMembers?: number | null
 }
 
+/** Resposta de POST /api/recommendations/v2 (Group_Agent + Communication_Agent). */
+export interface RecommendationsResult {
+  venues: VerifiedVenue[]
+  /** Texto do agente de comunicação: só fatos auditados, avisos e a frase sobre o grupo. */
+  message?: string | null
+  /** Card com mais chance de formar grupo (um dos `venues`) e o porquê. */
+  highlightPlaceId?: string | null
+  highlightReason?: string | null
+}
+
 export interface InterpretedIntent {
   status: 'VALID' | 'OUT_OF_SCOPE' | 'NO_RESULTS'
   reason?: string

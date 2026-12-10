@@ -168,3 +168,27 @@ class ValidationFeedback(Contract):
     # Ex.: {"wheelchair": "yes"} -> Retrieval aplica filtro rigido na reconsulta.
     hard_filters: dict[str, str] = Field(default_factory=dict)
     diagnostics: list[str] = Field(default_factory=list)
+
+
+# --------------------------------------------------------------------------
+# Plano de grupo (saida do Group_Agent, entrada do Communication_Agent)
+# Nao e um dos 3 contratos oficiais: complementa o Contrato 3 com o que ajuda a FORMAR grupo.
+# --------------------------------------------------------------------------
+class GroupPlan(Contract):
+    # Local em destaque: sempre um dos itens do search_response (verificado em codigo).
+    highlight_place_id: str | None = None
+    # Motivo curto, para o card e para a resposta. Sem dado pessoal, sem link, sem local fora da busca.
+    highlight_reason: str | None = Field(default=None, max_length=240)
+    # Pessoas ja no Slot de Pareamento em formacao de cada local (so contagens, nunca quem sao).
+    open_slots: dict[str, int] = Field(default_factory=dict)
+    # Pauta de quebra-gelo para o local em destaque: 3 perguntas, ou vazia (o app usa a pauta padrao).
+    icebreakers: list[str] = Field(default_factory=list, max_length=3)
+    source: Literal["llm", "deterministic"] = "deterministic"
+
+    @model_validator(mode="after")
+    def _pauta_completa(self):
+        if self.icebreakers and len(self.icebreakers) != 3:
+            raise ValueError("icebreakers: 0 ou 3 perguntas")
+        if any(not 0 <= n <= 8 for n in self.open_slots.values()):
+            raise ValueError("open_slots: contagem fora de 0..8")
+        return self
