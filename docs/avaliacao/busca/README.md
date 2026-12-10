@@ -53,3 +53,10 @@ Veja `resultados/convergencia_deterministic_ultimo.md`.
 
 Rodar o modo `llm` (NLU e busca com DeepSeek) e o `juiz`: a conta do DeepSeek estava sem saldo (HTTP 402) quando
 estas ferramentas foram criadas.
+
+## `convergencia --sequencial`: Membros chegando um por vez
+
+Cada Membro busca, escolhe um card e entra no slot dele (em memória, sem gravar no banco); o próximo já vê
+esses slots. Com `--sem-slot-aberto`, a busca ignora os slots (linha de base). Mede a chance de formar grupo
+e quanto o 1º card mudou em relação à busca sem slots (local, km, score). Antes e depois do sinal de slot
+aberto: `resultados/slot_aberto_antes_depois.md`.

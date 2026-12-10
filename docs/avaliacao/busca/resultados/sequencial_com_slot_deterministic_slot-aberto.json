@@ -1,0 +1,137 @@
+{
+  "alvo": "sequencial_com_slot",
+  "modo": "deterministic",
+  "commit": "slot-aberto",
+  "membros": 5,
+  "simulacoes": 40,
+  "quando": "2026-12-10T13:26:10.415341+00:00",
+  "buscas_distintas": 983,
+  "grupos": {
+    "G-01": {
+      "desejo": "cafe tranquilo na Asa Sul, sabado a tarde",
+      "top1": {
+        "chance_grupo": 1.0,
+        "maior_slot_medio": 4.7,
+        "top1_igual_sem_slot": 0.88,
+        "km_a_mais_medio": -0.134,
+        "km_a_mais_max": 0.0,
+        "score_a_menos_max": 0.0014,
+        "cards_com_contagem": 0.785
+      },
+      "acaso": {
+        "chance_grupo": 0.525,
+        "maior_slot_medio": 2.62,
+        "top1_igual_sem_slot": 0.905,
+        "km_a_mais_medio": -0.077,
+        "km_a_mais_max": 1.0,
+        "score_a_menos_max": 0.0342,
+        "cards_com_contagem": 0.795
+      }
+    },
+    "G-02": {
+      "desejo": "parque para caminhar em Ceilandia, domingo de manha",
+      "top1": {
+        "chance_grupo": 1.0,
+        "maior_slot_medio": 5.0,
+        "top1_igual_sem_slot": 1.0,
+        "km_a_mais_medio": 0.0,
+        "km_a_mais_max": 0.0,
+        "score_a_menos_max": 0.0,
+        "cards_com_contagem": 0.8
+      },
+      "acaso": {
+        "chance_grupo": 0.425,
+        "maior_slot_medio": 2.55,
+        "top1_igual_sem_slot": 0.71,
+        "km_a_mais_medio": 0.091,
+        "km_a_mais_max": 0.4,
+        "score_a_menos_max": 0.0183,
+        "cards_com_contagem": 0.8
+      }
+    },
+    "G-03": {
+      "desejo": "bar para jogos de tabuleiro em Taguatinga, sexta a noite",
+      "top1": {
+        "chance_grupo": 1.0,
+        "maior_slot_medio": 5.0,
+        "top1_igual_sem_slot": 0.735,
+        "km_a_mais_medio": 0.015,
+        "km_a_mais_max": 0.14,
+        "score_a_menos_max": 0.0204,
+        "cards_com_contagem": 0.8
+      },
+      "acaso": {
+        "chance_grupo": 0.65,
+        "maior_slot_medio": 2.88,
+        "top1_igual_sem_slot": 0.705,
+        "km_a_mais_medio": 0.161,
+        "km_a_mais_max": 1.78,
+        "score_a_menos_max": 0.0204,
+        "cards_com_contagem": 0.8
+      }
+    },
+    "G-04": {
+      "desejo": "exposicao ou espaco cultural no Plano Piloto, sabado a tarde",
+      "top1": {
+        "chance_grupo": 0.975,
+        "maior_slot_medio": 3.55,
+        "top1_igual_sem_slot": 0.82,
+        "km_a_mais_medio": -0.234,
+        "km_a_mais_max": 0.0,
+        "score_a_menos_max": 0.0067,
+        "cards_com_contagem": 0.625
+      },
+      "acaso": {
+        "chance_grupo": 0.325,
+        "maior_slot_medio": 2.23,
+        "top1_igual_sem_slot": 0.845,
+        "km_a_mais_medio": -0.202,
+        "km_a_mais_max": 0.0,
+        "score_a_menos_max": 0.0067,
+        "cards_com_contagem": 0.57
+      }
+    },
+    "G-05": {
+      "desejo": "cafe acessivel em Aguas Claras, a tarde (vago)",
+      "top1": {
+        "chance_grupo": 1.0,
+        "maior_slot_medio": 4.38,
+        "top1_igual_sem_slot": 0.81,
+        "km_a_mais_medio": -0.003,
+        "km_a_mais_max": 0.06,
+        "score_a_menos_max": 0.0335,
+        "cards_com_contagem": 0.8
+      },
+      "acaso": {
+        "chance_grupo": 0.45,
+        "maior_slot_medio": 2.6,
+        "top1_igual_sem_slot": 0.855,
+        "km_a_mais_medio": -0.003,
+        "km_a_mais_max": 0.06,
+        "score_a_menos_max": 0.0335,
+        "cards_com_contagem": 0.755
+      }
+    },
+    "G-06": {
+      "desejo": "cafe tranquilo a tarde, sem citar regiao, Membros em RAs vizinhas",
+      "top1": {
+        "chance_grupo": 0.375,
+        "maior_slot_medio": 2.52,
+        "top1_igual_sem_slot": 0.895,
+        "km_a_mais_medio": 0.026,
+        "km_a_mais_max": 1.34,
+        "score_a_menos_max": 0.0107,
+        "cards_com_contagem": 0.405
+      },
+      "acaso": {
+        "chance_grupo": 0.075,
+        "maior_slot_medio": 1.73,
+        "top1_igual_sem_slot": 0.77,
+        "km_a_mais_medio": 0.015,
+        "km_a_mais_max": 2.0,
+        "score_a_menos_max": 0.0215,
+        "cards_com_contagem": 0.48
+      }
+    }
+  }
+}
