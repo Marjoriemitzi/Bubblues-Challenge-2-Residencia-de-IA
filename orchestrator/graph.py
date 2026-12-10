@@ -206,13 +206,28 @@ def build_graph(
     return g.compile()
 
 
+def transcribe_audio(audio_path: str) -> str:
+    """Transcreve o pedido falado (Whisper local). Import adiado: o grafo nao exige o Whisper instalado."""
+    from .audio_input import transcribe_audio as _transcrever  # noqa: PLC0415
+
+    return _transcrever(audio_path)
+
+
 def run(graph, raw_query: str, request_id: str, *, user_profile: str | None = None,
-        audio_enabled: bool | None = None) -> AgentState:
+        audio_enabled: bool | None = None, audio_path: str | None = None) -> AgentState:
     """Ponto de entrada: monta o estado inicial e executa o grafo.
 
     `user_profile` (persona) e `audio_enabled` sao opcionais; sem eles, o perfil vem dos requisitos do pedido
-    e o audio segue COMMUNICATION_AUDIO_ENABLED.
+    e o audio segue COMMUNICATION_AUDIO_ENABLED. Com `audio_path`, o pedido falado e transcrito e o texto
+    entra como `raw_query` (informe um OU outro); o NLU descarta o texto em seguida, como no pedido digitado.
     """
+    if audio_path:
+        if raw_query and raw_query.strip():
+            raise ValueError("Informe raw_query ou audio_path, não os dois.")
+        raw_query = transcribe_audio(audio_path)
+        if not raw_query:
+            raise ValueError("Não foi possível identificar fala no áudio.")
+
     inicial = {"request_id": request_id, "raw_query": raw_query, "retry_count": 0, "agent_trace": []}
     opcoes = {"user_profile": user_profile, "audio_enabled": audio_enabled}
     inicial.update({k: v for k, v in opcoes.items() if v is not None})

@@ -9,4 +9,7 @@ openai
 # Opcional, voz local fora do macOS: pip install pyttsx3 (no Linux, requer o espeak).
 # Embedding da consulta (gerar_embeddings.py); baixa o modelo na primeira execucao.
 sentence-transformers
+# Transcricao local do pedido falado (audio_input.py); baixa o modelo na primeira execucao.
+openai-whisper
+imageio-ffmpeg
 pytest
