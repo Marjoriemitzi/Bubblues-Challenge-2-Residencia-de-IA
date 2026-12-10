@@ -134,3 +134,24 @@ def test_feedback_de_participante_atualiza_nota_do_local(db):
     with get_connection(autocommit=True) as conn:
         nota = conn.execute("SELECT nota_app FROM places WHERE place_id = %s", (int(cafe),)).fetchone()["nota_app"]
     assert float(nota) == 4.0
+
+
+def test_slot_separa_dia_e_turno_do_mesmo_local(db):
+    repo, (cafe, _), m = db
+    base = repo.lookup_venue_from_db(cafe)
+    manha = base.model_copy(update={"hours_range": "09:30 — 11:30"})
+    noite = base.model_copy(update={"hours_range": "18:30 — 20:30"})
+
+    a = repo.join_slot(m[0], cafe, "café", venue_hint=manha)
+    b = repo.join_slot(m[1], cafe, "café", venue_hint=manha)
+    c = repo.join_slot(m[2], cafe, "café", venue_hint=noite)
+    assert a.id == b.id and b.slot_members_count == 2
+    assert c.id != a.id and c.slot_members_count == 1
+
+    with get_connection(autocommit=True) as conn:
+        turnos = conn.execute(
+            "SELECT slot_id::text AS id, turno, scheduled_at FROM pairing_slots WHERE place_id = %s", (cafe,)
+        ).fetchall()
+    por_id = {t["id"]: t for t in turnos}
+    assert por_id[a.id]["turno"] == "manha" and por_id[c.id]["turno"] == "noite"
+    assert por_id[a.id]["scheduled_at"] < por_id[c.id]["scheduled_at"]
