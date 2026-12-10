@@ -1,0 +1,30 @@
+{
+  "versao": "v1",
+  "descricao": "Pedidos e Perfis Base sinteticos para o LLM-as-a-judge da busca (scripts/avaliacao/avaliar_busca.py juiz). Cobre RAs fora do Plano Piloto, acessibilidade, ruido e turnos.",
+  "casos": [
+    {"id": "J-01", "perfil": {"region": "Asa Sul", "maxRadiusKm": 5, "interests": ["Cafés & conversas", "Livros & leitura"], "sociability": "introvertido", "conversationStyle": "profundas", "noiseTolerance": "baixo"},
+     "pedido": "Quero um café tranquilo na Asa Sul no sábado à tarde para conversar"},
+    {"id": "J-02", "perfil": {"region": "Ceilândia", "maxRadiusKm": 5, "interests": ["Ao ar livre", "Bem-estar"], "sociability": "ambivertido", "conversationStyle": "leves", "noiseTolerance": "moderado"},
+     "pedido": "Uma caminhada num parque perto de casa no domingo de manhã"},
+    {"id": "J-03", "perfil": {"region": "Taguatinga", "maxRadiusKm": 4, "interests": ["Jogos de tabuleiro", "Gastronomia"], "sociability": "extrovertido", "conversationStyle": "leves", "noiseTolerance": "indiferente"},
+     "pedido": "Bar animado em Taguatinga pra jogar e tomar uma cerveja na sexta à noite"},
+    {"id": "J-04", "perfil": {"region": "Águas Claras", "maxRadiusKm": 3, "interests": ["Cafés & conversas"], "sociability": "introvertido", "conversationStyle": "profundas", "noiseTolerance": "baixo", "wheelchairRequired": true},
+     "pedido": "Um lugar calmo e acessível pra cadeira de rodas para tomar café"},
+    {"id": "J-05", "perfil": {"region": "Lago Norte", "maxRadiusKm": 8, "interests": ["Arte & cultura", "Cinema & séries"], "sociability": "ambivertido", "conversationStyle": "profundas", "noiseTolerance": "moderado"},
+     "pedido": "Quero ver uma exposição ou algo cultural no Plano Piloto no sábado à tarde"},
+    {"id": "J-06", "perfil": {"region": "Gama", "maxRadiusKm": 5, "interests": ["Gastronomia"], "sociability": "extrovertido", "conversationStyle": "tanto_faz", "noiseTolerance": "moderado"},
+     "pedido": "Almoço num restaurante no Gama com o pessoal"},
+    {"id": "J-07", "perfil": {"region": "Sobradinho", "maxRadiusKm": 6, "interests": ["Livros & leitura", "Cafés & conversas"], "sociability": "introvertido", "conversationStyle": "profundas", "noiseTolerance": "baixo"},
+     "pedido": "Um lugar silencioso para um clube de leitura"},
+    {"id": "J-08", "perfil": {"region": "Guará", "maxRadiusKm": 5, "interests": ["Ao ar livre", "Pets"], "sociability": "extrovertido", "conversationStyle": "leves", "noiseTolerance": "indiferente"},
+     "pedido": "Parque no Guará onde dê pra levar cachorro no fim da tarde"},
+    {"id": "J-09", "perfil": {"region": "Samambaia", "maxRadiusKm": 5, "interests": ["Música ao vivo"], "sociability": "extrovertido", "conversationStyle": "leves", "noiseTolerance": "indiferente"},
+     "pedido": "Algum lugar com música ao vivo em Samambaia no sábado à noite"},
+    {"id": "J-10", "perfil": {"region": "Sudoeste e Octogonal", "maxRadiusKm": 3, "interests": ["Bem-estar", "Ao ar livre"], "sociability": "introvertido", "conversationStyle": "leves", "noiseTolerance": "baixo"},
+     "pedido": "Quero fazer um piquenique tranquilo num parque perto de mim"},
+    {"id": "J-11", "perfil": {"region": "São Sebastião", "maxRadiusKm": 5, "interests": ["Cafés & conversas"], "sociability": "ambivertido", "conversationStyle": "tanto_faz", "noiseTolerance": "moderado"},
+     "pedido": "um cafezinho de tarde"},
+    {"id": "J-12", "perfil": {"region": "Asa Norte", "maxRadiusKm": 5, "interests": ["Tecnologia", "Jogos de tabuleiro"], "sociability": "ambivertido", "conversationStyle": "profundas", "noiseTolerance": "moderado", "wheelchairRequired": true},
+     "pedido": "Jogos de tabuleiro na Asa Norte num lugar acessível, quinta à noite"}
+  ]
+}
