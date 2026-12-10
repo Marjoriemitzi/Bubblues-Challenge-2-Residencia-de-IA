@@ -9,7 +9,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from ..config import ensure_repo_paths, get_settings
 from ..db import get_connection
-from ..regions import find_region_in_text
+from ..regions import find_region_in_text, normalizar
 from ..schemas.discovery import (
     CoordinatesSchema,
     InterpretedIntentSchema,
@@ -130,16 +130,41 @@ def _stricter_noise(a: str, b: str) -> str:
     return a if order.get(a, 2) <= order.get(b, 2) else b
 
 
+_DIAS_SEMANA = (
+    ("segunda", "Segunda", 0), ("terca", "Terça", 1), ("quarta", "Quarta", 2), ("quinta", "Quinta", 3),
+    ("sexta", "Sexta", 4), ("sabado", "Sábado", 5), ("domingo", "Domingo", 6),
+)
+
+
+def dia_do_texto(texto: str) -> Optional[str]:
+    """Dia pedido no texto livre ("Domingo", "Sexta", "Amanhã", "Hoje"), ou None.
+
+    O contrato TemporalConstraints só guarda o turno; sem isto, "domingo de manhã" virava "amanhã de manhã" e o
+    Slot de Pareamento ia para o dia errado. Lido aqui, antes do texto ser descartado (RNF02).
+    """
+    alvo = f" {normalizar(texto or '')} "
+    for chave, rotulo, _ in _DIAS_SEMANA:
+        if f" {chave} " in alvo:
+            return rotulo
+    if " fim de semana " in alvo or " fds " in alvo:
+        return "Sábado"
+    if " amanha " in alvo:
+        return "Amanhã"
+    if " hoje " in alvo:
+        return "Hoje"
+    return None
+
+
 def _next_meeting_slot(when_label: str) -> tuple[str, str, str, str, str]:
     now = datetime.now(timezone.utc) - timedelta(hours=3)
     target = now + timedelta(days=1)
     low = (when_label or "").lower()
-    if "sábado" in low or "sabado" in low:
-        days_ahead = (5 - now.weekday()) % 7 or 7
-        target = now + timedelta(days=days_ahead)
-    elif "domingo" in low:
-        days_ahead = (6 - now.weekday()) % 7 or 7
-        target = now + timedelta(days=days_ahead)
+    chave = f" {normalizar(when_label or '')} "
+    dia = next((num for nome, _, num in _DIAS_SEMANA if f" {nome} " in chave), None)
+    if dia is not None:
+        target = now + timedelta(days=(dia - now.weekday()) % 7 or 7)
+    elif " hoje " in chave:
+        target = now
 
     if "manhã" in low or "manha" in low:
         hours_range, open_until = "09:30 — 11:30", "19:00"
@@ -155,17 +180,21 @@ def _next_meeting_slot(when_label: str) -> tuple[str, str, str, str, str]:
     return day, month, weekday, hours_range, time_label
 
 
-def _format_when_from_temporal(temporal: TemporalConstraints) -> str:
+def _format_when_from_temporal(temporal: TemporalConstraints, dia: Optional[str] = None) -> str:
     slot_map = {
         "manha": "Manhã (09h — 12h)",
         "tarde": "Sábado à tarde",
         "noite": "Início da noite (18h — 21h)",
         "madrugada": "Madrugada",
     }
+    turno_com_dia = {"manha": "pela manhã", "tarde": "à tarde", "noite": "à noite"}
     if temporal.specific_hours:
-        return temporal.specific_hours
-    if temporal.preferred_time_slot:
-        return slot_map.get(temporal.preferred_time_slot.lower(), temporal.preferred_time_slot)
+        return f"{dia} · {temporal.specific_hours}" if dia else temporal.specific_hours
+    slot = (temporal.preferred_time_slot or "").lower() or None
+    if dia:
+        return f"{dia} {turno_com_dia.get(slot or 'tarde', slot)}"
+    if slot:
+        return slot_map.get(slot, temporal.preferred_time_slot)
     return "Sábado à tarde"
 
 
@@ -220,7 +249,7 @@ def _deterministic_nlu_fallback(
         amenities.append("park")
     if any(w in low for w in ("livro", "leitura", "biblioteca", "livraria")):
         amenities.append("library")
-    if any(w in low for w in ("exposição", "exposicao", "cultura", "arte", "oficina", "cerâmica")):
+    if any(w in low for w in ("exposição", "exposicao", "cultura", "arte", "oficina", "cerâmica", "museu", "galeria")):
         amenities.append("arts_centre")
     if any(w in low for w in ("cinema", "filme")):
         amenities.append("cinema")
@@ -234,7 +263,7 @@ def _deterministic_nlu_fallback(
     region = find_region_in_text(raw_text) or profile.region
 
     preferred_slot = None
-    if any(w in low for w in ("manhã", "manha", "matinal")):
+    if any(w in low for w in ("manhã", "manha", "matinal", "cedo")):
         preferred_slot = "manha"
     elif any(w in low for w in ("tarde", "almoço", "almoco")):
         preferred_slot = "tarde"
@@ -283,6 +312,7 @@ def _deterministic_nlu_fallback(
 def structured_request_to_intent(
     req: StructuredRequest,
     profile: MemberProfileSchema,
+    dia: Optional[str] = None,
 ) -> InterpretedIntentSchema:
     if not req.intent_valid:
         status_val = "OUT_OF_SCOPE" if req.out_of_scope else "NO_RESULTS"
@@ -303,7 +333,7 @@ def structured_request_to_intent(
         activity=req.activity,
         vibe=req.vibe,
         noiseTolerance=noise,  # type: ignore[arg-type]
-        when=_format_when_from_temporal(req.temporal_constraints),
+        when=_format_when_from_temporal(req.temporal_constraints, dia),
         region=f"{region_name} · até {radius_km:g} km",
         maxRadiusKm=radius_km,
         wheelchairRequired=wheelchair_req,
@@ -488,7 +518,7 @@ class DiscoveryService:
         if structured is None:
             structured = _deterministic_nlu_fallback(raw_text, profile, req_id)
 
-        return structured_request_to_intent(structured, profile)
+        return structured_request_to_intent(structured, profile, dia_do_texto(raw_text))
 
     def recommend(
         self,

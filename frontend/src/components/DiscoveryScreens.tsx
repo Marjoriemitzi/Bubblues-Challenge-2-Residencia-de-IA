@@ -404,10 +404,13 @@ export function Confirm({
                   value={intent.when}
                   onChange={(e) => onUpdateIntent({ ...intent, when: e.target.value })}
                 >
-                  <option value="Manhã (09h — 12h)">Manhã (09h — 12h)</option>
-                  <option value="Sábado à tarde">Sábado à tarde</option>
-                  <option value="Domingo pela manhã">Domingo pela manhã</option>
-                  <option value="Início da noite (18h — 21h)">Início da noite (18h — 21h)</option>
+                  {Array.from(
+                    new Set([intent.when, 'Manhã (09h — 12h)', 'Sábado à tarde', 'Domingo pela manhã', 'Início da noite (18h — 21h)']),
+                  ).map((slot) => (
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+                  ))}
                 </select>
               </label>
             )}

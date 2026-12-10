@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from backend.app.schemas.member import MemberProfileSchema
 from backend.app.services.orchestrator_adapter import (
     DiscoveryService,
@@ -191,3 +193,46 @@ def test_zero_turn_respeita_barreiras_e_retorna_3_categorias_distintas():
     ids = {v.place_id for v in venues}
     assert ids == {"3", "4", "5"}
     assert len({v.amenity for v in venues}) == 3
+
+
+# ---- dia pedido no texto (o contrato só guarda o turno) ---------------------------------------------
+from backend.app.services.orchestrator_adapter import (  # noqa: E402
+    _format_when_from_temporal,
+    _next_meeting_slot,
+    dia_do_texto,
+)
+from orchestrator.contracts import TemporalConstraints  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "texto, dia",
+    [
+        ("caminhada no parque domingo cedo", "Domingo"),
+        ("bar na sexta à noite", "Sexta"),
+        ("Café no sábado", "Sábado"),
+        ("terça de manhã", "Terça"),
+        ("algo no fim de semana", "Sábado"),
+        ("amanhã à tarde", "Amanhã"),
+        ("um café tranquilo", None),
+        ("sextante e quartas de final", None),
+    ],
+)
+def test_dia_do_texto(texto, dia):
+    assert dia_do_texto(texto) == dia
+
+
+def test_quando_combina_dia_e_turno():
+    assert _format_when_from_temporal(TemporalConstraints(preferred_time_slot="manha"), "Domingo") == "Domingo pela manhã"
+    assert _format_when_from_temporal(TemporalConstraints(preferred_time_slot="noite"), "Sexta") == "Sexta à noite"
+    assert _format_when_from_temporal(TemporalConstraints(), "Domingo") == "Domingo à tarde"
+    assert _format_when_from_temporal(TemporalConstraints(preferred_time_slot="manha")) == "Manhã (09h — 12h)"
+
+
+@pytest.mark.parametrize("rotulo, dia_semana, faixa", [
+    ("Domingo pela manhã", "DOM", "09:30 — 11:30"),
+    ("Sexta à noite", "SEX", "18:30 — 20:30"),
+    ("Terça à tarde", "TER", "15:00 — 17:00"),
+])
+def test_card_cai_no_dia_e_turno_pedidos(rotulo, dia_semana, faixa):
+    _, _, weekday, hours_range, _ = _next_meeting_slot(rotulo)
+    assert (weekday, hours_range) == (dia_semana, faixa)

@@ -502,12 +502,15 @@ export function ConfirmScreen({
               <View style={{ gap: 10 }}>
                 <Text style={[styles.boldBrown, { fontSize: type.small }]}>Turno preferido</Text>
                 <View style={styles.chipsWrap}>
-                  {[
-                    'Manhã (09h — 12h)',
-                    'Sábado à tarde',
-                    'Domingo pela manhã',
-                    'Início da noite (18h — 21h)',
-                  ].map((slot) => (
+                  {Array.from(
+                    new Set([
+                      intent.when,
+                      'Manhã (09h — 12h)',
+                      'Sábado à tarde',
+                      'Domingo pela manhã',
+                      'Início da noite (18h — 21h)',
+                    ]),
+                  ).map((slot) => (
                     <Chip
                       key={slot}
                       label={slot}
