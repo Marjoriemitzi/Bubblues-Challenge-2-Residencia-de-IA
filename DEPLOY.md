@@ -7,7 +7,9 @@ Na raiz do repositório, crie o `.env` a partir do modelo:
     cp .env.example .env
 
 Preencha no `.env` (sem duplicar variáveis):
-- `DB_PASSWORD` (e `JWT_SECRET_KEY` em produção).
+- `DB_PASSWORD`.
+- `APP_ENV`: `development` localmente (como no `.env.example`). Sem `APP_ENV` a API assume `production`.
+- `JWT_SECRET_KEY` em produção: no mínimo 32 caracteres, gerado com `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Fora de `development`/`test` a API não sobe com o valor de exemplo.
 - `DEEPSEEK_API_KEY` (opcional: sem chave, NLU, Retrieval e Communication operam em fallback determinístico).
 - `OPENAI_API_KEY` / `TTS_API_KEY` (opcional: para síntese de voz via OpenAI TTS).
 

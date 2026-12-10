@@ -96,7 +96,7 @@ def forgot_password(
     if member:
         raw_token, token_hash = generate_reset_token()
         repo.create_password_reset_token(str(member["member_id"]), token_hash)
-        if settings.app_env in ("development", "test"):
+        if settings.is_dev_or_test:
             dev_token = raw_token
 
     return ForgotPasswordResponse(

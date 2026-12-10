@@ -179,6 +179,7 @@ def test_lembretes_e_apuracao_pos_encontro_na_dag():
     slot_past = str(uuid.uuid4())
     m_present = str(uuid.uuid4())
     m_withdrew = str(uuid.uuid4())
+    m_small_group = str(uuid.uuid4())
 
     pushed: List[Dict[str, Any]] = []
     fake_db: Dict[str, Any] = {
@@ -218,13 +219,17 @@ def test_lembretes_e_apuracao_pos_encontro_na_dag():
             {"slot_id": slot_future, "member_id": m_present, "checked_in": True, "participation_status": "confirmado_checkin"},
             {"slot_id": slot_past, "member_id": m_present, "checked_in": True, "participation_status": "confirmado_checkin"},
             {"slot_id": slot_past, "member_id": m_withdrew, "checked_in": False, "participation_status": "desistencia_previa"},
+            {"slot_id": slot_past, "member_id": m_small_group, "checked_in": True, "participation_status": "confirmado_checkin"},
         ],
         "members": [
             {"member_id": m_present, "commitment_points": 95, "no_show_count": 0, "account_status": "ativo"},
             {"member_id": m_withdrew, "commitment_points": 100, "no_show_count": 0, "account_status": "ativo"},
+            {"member_id": m_small_group, "commitment_points": 100, "no_show_count": 1, "account_status": "alerta"},
         ],
         "meeting_feedbacks": [
             {"slot_id": slot_past, "member_id": m_present, "attended_count": 4},
+            # Relatou que só 2 pessoas apareceram: ele esteve lá, não pode levar No-Show (nem suspensão).
+            {"slot_id": slot_past, "member_id": m_small_group, "attended_count": 2},
         ],
         "device_tokens": [
             {"member_id": m_present, "expo_push_token": "ExponentPushToken[abc123]", "active": True},
@@ -306,12 +311,13 @@ def test_lembretes_e_apuracao_pos_encontro_na_dag():
                     if sm["slot_id"] == sid and sm["member_id"] == mid:
                         sm["participation_status"] = part_st
             elif "update members set commitment_points = %s" in q:
-                pts, ns, acc_st, _, mid = params
+                pts, ns, acc_st, acc_st_case, until, _, mid = params
                 for m in self.db["members"]:
                     if m["member_id"] == mid:
                         m["commitment_points"] = pts
                         m["no_show_count"] = ns
                         m["account_status"] = acc_st
+                        m["suspended_until"] = until if acc_st_case == "suspenso_temporario" else None
             elif "update pairing_slots set status = 'concluido'" in q:
                 for s in self.db["slots"]:
                     if s["slot_id"] == params[2]:
@@ -351,6 +357,11 @@ def test_lembretes_e_apuracao_pos_encontro_na_dag():
 
     aud_res = mod.run_audit_post_meetings(conn_factory=lambda: _E2EConn(fake_db), now=now)
     assert aud_res["audited_slots"] == 1
+
+    small_group = next(m for m in fake_db["members"] if m["member_id"] == m_small_group)
+    assert small_group["no_show_count"] == 1
+    assert small_group["account_status"] == "ativo"
+    assert small_group["suspended_until"] is None
 
     withdrew_member = next(m for m in fake_db["members"] if m["member_id"] == m_withdrew)
     assert withdrew_member["commitment_points"] == 100

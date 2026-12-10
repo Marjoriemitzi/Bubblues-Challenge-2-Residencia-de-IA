@@ -15,17 +15,29 @@ from ..schemas.meetings import (
     JoinSlotRequest,
     ScheduledMeetingSchema,
 )
-from ..security import get_optional_member_id
+from ..security import get_current_member_id
 from ..services.meeting_service import (
     AccountSuspendedError,
     MeetingNotFoundError,
     MeetingRepository,
+    MemberNotFoundError,
+    VenueNotVerifiedError,
     get_meeting_repository,
 )
 
 logger = logging.getLogger("bubbles.meetings")
 
+# Todas as rotas exigem login: encontro, check-in, desistência e avaliação são sempre de um Membro
+# identificado, e só de quem está no Slot de Pareamento (os outros recebem 404).
 router = APIRouter(prefix="/api/meetings", tags=["Encontros e Pareamento"])
+
+
+def _member_gone() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Sessão inválida: membro não encontrado. Entre novamente.",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
 
 
 def _handle_db_err(exc: Exception) -> HTTPException:
@@ -38,7 +50,7 @@ def _handle_db_err(exc: Exception) -> HTTPException:
 
 @router.get("", response_model=List[ScheduledMeetingSchema])
 def list_meetings_endpoint(
-    member_id: Optional[str] = Depends(get_optional_member_id),
+    member_id: str = Depends(get_current_member_id),
     repo: MeetingRepository = Depends(get_meeting_repository),
 ) -> List[ScheduledMeetingSchema]:
     try:
@@ -50,7 +62,7 @@ def list_meetings_endpoint(
 @router.post("/slots", response_model=ScheduledMeetingSchema, status_code=status.HTTP_201_CREATED)
 def join_pairing_slot_endpoint(
     payload: JoinSlotRequest,
-    member_id: Optional[str] = Depends(get_optional_member_id),
+    member_id: str = Depends(get_current_member_id),
     repo: MeetingRepository = Depends(get_meeting_repository),
 ) -> ScheduledMeetingSchema:
     """Aloca o Membro em um Slot de Pareamento (3 a 8 pessoas) para o Local Verificado."""
@@ -61,6 +73,10 @@ def join_pairing_slot_endpoint(
             activity=payload.activity,
             venue_hint=payload.venue,
         )
+    except VenueNotVerifiedError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except MemberNotFoundError as exc:
+        raise _member_gone() from exc
     except AccountSuspendedError as exc:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -74,7 +90,7 @@ def join_pairing_slot_endpoint(
 def confirm_checkin_endpoint(
     meeting_id: str,
     payload: Optional[CheckinRequest] = None,
-    member_id: Optional[str] = Depends(get_optional_member_id),
+    member_id: str = Depends(get_current_member_id),
     repo: MeetingRepository = Depends(get_meeting_repository),
 ) -> ScheduledMeetingSchema:
     """Registra ou alterna a confirmação de Check-in Final do Membro."""
@@ -94,7 +110,7 @@ def confirm_checkin_endpoint(
 def cancel_early_endpoint(
     meeting_id: str,
     response: Response,
-    member_id: Optional[str] = Depends(get_optional_member_id),
+    member_id: str = Depends(get_current_member_id),
     repo: MeetingRepository = Depends(get_meeting_repository),
 ) -> ScheduledMeetingSchema:
     """Registra Desistência Prévia sem penalidade de compromisso nem registro de No-Show."""
@@ -112,12 +128,14 @@ def cancel_early_endpoint(
 def submit_feedback_endpoint(
     meeting_id: str,
     payload: FeedbackRequest,
-    member_id: Optional[str] = Depends(get_optional_member_id),
+    member_id: str = Depends(get_current_member_id),
     repo: MeetingRepository = Depends(get_meeting_repository),
 ) -> FeedbackResponse:
     """Registra avaliação pós-encontro e atualiza a reputação comunitária."""
     try:
         return repo.submit_feedback(member_id=member_id, meeting_id=meeting_id, payload=payload)
+    except MemberNotFoundError as exc:
+        raise _member_gone() from exc
     except MeetingNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except (psycopg.OperationalError, RuntimeError) as exc:

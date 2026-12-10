@@ -26,9 +26,6 @@ import encontro as _encontro_mod  # noqa: E402
 
 logger = logging.getLogger("bubbles.meetings")
 
-DEFAULT_GUEST_ID = "00000000-0000-0000-0000-000000000001"
-
-
 def _gerar_pauta(interesses: List[str]) -> List[str]:
     fn = getattr(_encontro_mod, "_gerar_pauta_quebra_gelo", None)
     if callable(fn):
@@ -57,19 +54,27 @@ class AccountSuspendedError(Exception):
 
 
 class MeetingNotFoundError(Exception):
-    """Encontro ou Slot de Pareamento não encontrado."""
+    """Encontro ou Slot de Pareamento não encontrado (ou o Membro não participa dele)."""
+
+
+class VenueNotVerifiedError(Exception):
+    """O place_id não está no catálogo de Locais Verificados (tabela places)."""
+
+
+class MemberNotFoundError(Exception):
+    """Token válido, mas o Membro não existe mais na base."""
 
 
 class MeetingRepository(Protocol):
-    def get_member_state(self, member_id: Optional[str]) -> Dict[str, Any]: ...
+    def get_member_state(self, member_id: str) -> Dict[str, Any]: ...
 
     def lookup_venue_from_db(self, place_id: str) -> Optional[VerifiedVenueSchema]: ...
 
-    def list_meetings(self, member_id: Optional[str]) -> List[ScheduledMeetingSchema]: ...
+    def list_meetings(self, member_id: str) -> List[ScheduledMeetingSchema]: ...
 
     def join_slot(
         self,
-        member_id: Optional[str],
+        member_id: str,
         place_id: str,
         activity: str,
         venue_hint: Optional[VerifiedVenueSchema] = None,
@@ -77,26 +82,27 @@ class MeetingRepository(Protocol):
 
     def confirm_checkin(
         self,
-        member_id: Optional[str],
+        member_id: str,
         meeting_id: str,
         coordinates: Optional[CoordinatesSchema] = None,
     ) -> ScheduledMeetingSchema: ...
 
     def cancel_early(
         self,
-        member_id: Optional[str],
+        member_id: str,
         meeting_id: str,
     ) -> ScheduledMeetingSchema: ...
 
     def submit_feedback(
         self,
-        member_id: Optional[str],
+        member_id: str,
         meeting_id: str,
         payload: FeedbackRequest,
     ) -> FeedbackResponse: ...
 
 
 def _fallback_venue(place_id: str, activity: str) -> VerifiedVenueSchema:
+    """Local sintético SÓ para o repositório em memória dos testes; a API real exige o local em `places`."""
     now_br = datetime.now(timezone.utc) - timedelta(hours=3)
     target = now_br + timedelta(days=2)
     months = ("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ")
@@ -203,63 +209,78 @@ def _row_to_venue(row: Dict[str, Any], activity: str = "encontro") -> VerifiedVe
     )
 
 
+_ACTIVE_PARTICIPATION = ("alocado", "confirmado_checkin")
+
+
+def _suspension_active(state: Dict[str, Any], now: Optional[datetime] = None) -> bool:
+    """Suspensao por No-Show vale ate `suspended_until`; sem data (legado), vale ate revisao manual."""
+    if state.get("account_status") != "suspenso_temporario":
+        return False
+    until = state.get("suspended_until")
+    return until is None or until > (now or datetime.now(timezone.utc))
+
+
+def _verified_venue(db_venue: VerifiedVenueSchema, hint: Optional[VerifiedVenueSchema]) -> VerifiedVenueSchema:
+    """Usa o card que o Membro viu (datas, score, pauta), mas a identidade do local vem SEMPRE do banco.
+
+    O cliente nao pode declarar um local como verificado nem trocar nome, endereco ou acessibilidade (RNF01).
+    """
+    if hint is None or hint.place_id != db_venue.place_id:
+        return db_venue
+    return hint.model_copy(
+        update={
+            "name": db_venue.name,
+            "amenity": db_venue.amenity,
+            "kind": db_venue.kind,
+            "region": db_venue.region,
+            "address": db_venue.address,
+            "wheelchair": db_venue.wheelchair,
+            "is_public_verified": True,
+            "osm_url": db_venue.osm_url,
+            "osm_label": db_venue.osm_label,
+            "categories": db_venue.categories,
+        }
+    )
+
+
 class PostgresMeetingRepository:
     """Persistência oficial de Slots de Pareamento, Check-in, Desistência e Feedback no PostgreSQL."""
 
-    def get_member_state(self, member_id: Optional[str]) -> Dict[str, Any]:
-        if not member_id:
-            return {
-                "member_id": None,
-                "interests": [],
-                "commitment_points": 100,
-                "no_show_count": 0,
-                "account_status": "ativo",
-            }
-        try:
-            with get_connection(autocommit=True, dict_cursor=True) as conn:
-                with conn.cursor() as cur:
-                    cur.execute(
-                        """
-                        SELECT member_id, interests, commitment_points, no_show_count, account_status
-                        FROM members
-                        WHERE member_id = %s
-                        """,
-                        (member_id,),
-                    )
-                    row = cur.fetchone()
-                    if row:
-                        return dict(row)
-        except Exception as exc:
-            logger.debug("Não foi possível ler estado do membro (%s); usando padrão.", type(exc).__name__)
-        return {
-            "member_id": member_id,
-            "interests": [],
-            "commitment_points": 100,
-            "no_show_count": 0,
-            "account_status": "ativo",
-        }
+    def get_member_state(self, member_id: str) -> Dict[str, Any]:
+        with get_connection(autocommit=True, dict_cursor=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT member_id, interests, commitment_points, no_show_count,
+                           account_status, suspended_until
+                    FROM members
+                    WHERE member_id = %s
+                    """,
+                    (member_id,),
+                )
+                row = cur.fetchone()
+        if not row:
+            raise MemberNotFoundError("Membro não encontrado.")
+        return dict(row)
 
     def lookup_venue_from_db(self, place_id: str) -> Optional[VerifiedVenueSchema]:
         try:
             pid = int(place_id)
         except ValueError:
             return None
-        try:
-            with get_connection(autocommit=True, dict_cursor=True) as conn:
-                with conn.cursor() as cur:
-                    cur.execute(
-                        """
-                        SELECT place_id, nome, categoria, tipo_categoria, osm_id, osm_type,
-                               tags, nota_google, nota_app
-                        FROM places
-                        WHERE place_id = %s
-                        """,
-                        (pid,),
-                    )
-                    row = cur.fetchone()
-                    return _row_to_venue(dict(row)) if row else None
-        except Exception:
-            return None
+        with get_connection(autocommit=True, dict_cursor=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT place_id, nome, categoria, tipo_categoria, osm_id, osm_type,
+                           tags, nota_google, nota_app
+                    FROM places
+                    WHERE place_id = %s
+                    """,
+                    (pid,),
+                )
+                row = cur.fetchone()
+                return _row_to_venue(dict(row)) if row else None
 
     def _assemble_meeting(
         self,
@@ -286,8 +307,8 @@ class PostgresMeetingRepository:
             venue=venue,
             activity=str(slot_row["activity"]),
             status=status_val,
-            slotMembersCount=int(slot_row.get("slot_members_count", 3)),
-            confirmedCheckinCount=int(slot_row.get("confirmed_checkin_count", 0)),
+            slotMembersCount=max(1, int(slot_row.get("slot_members_count") or 1)),
+            confirmedCheckinCount=int(slot_row.get("confirmed_checkin_count") or 0),
             checkedIn=checked_in,
             groupInterests=list(group_interests),
             satisfaction=int(feedback_row["satisfaction"]) if feedback_row else None,
@@ -296,6 +317,7 @@ class PostgresMeetingRepository:
         )
 
     def _slot_counts(self, cur: Any, slot_id: str) -> Tuple[int, int]:
+        """(Membros ativos no slot, check-ins confirmados) — contagens reais, sem piso artificial."""
         cur.execute(
             """
             SELECT
@@ -307,13 +329,28 @@ class PostgresMeetingRepository:
             (slot_id,),
         )
         counts = cur.fetchone() or {}
-        active_members = int(counts.get("active_members", 1))
-        checked_in_count = int(counts.get("checked_in_count", 0))
-        slot_display = max(3, active_members) if active_members >= 3 else active_members
-        return slot_display, checked_in_count
+        return int(counts.get("active_members") or 0), int(counts.get("checked_in_count") or 0)
 
-    def list_meetings(self, member_id: Optional[str]) -> List[ScheduledMeetingSchema]:
-        target_member = member_id or DEFAULT_GUEST_ID
+    def _membership(self, cur: Any, meeting_id: str, member_id: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        """Slot + participação do Membro. Quem não está no slot recebe 404 (não revela que o encontro existe)."""
+        try:
+            uuid.UUID(str(meeting_id))
+        except ValueError as exc:
+            raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.") from exc
+        cur.execute("SELECT * FROM pairing_slots WHERE slot_id = %s::uuid FOR UPDATE", (meeting_id,))
+        slot = cur.fetchone()
+        if not slot:
+            raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
+        cur.execute(
+            "SELECT * FROM slot_members WHERE slot_id = %s::uuid AND member_id = %s::uuid",
+            (meeting_id, member_id),
+        )
+        member_row = cur.fetchone()
+        if not member_row:
+            raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
+        return dict(slot), dict(member_row)
+
+    def list_meetings(self, member_id: str) -> List[ScheduledMeetingSchema]:
         with get_connection(autocommit=True, dict_cursor=True) as conn:
             with conn.cursor() as cur:
                 cur.execute(
@@ -324,7 +361,13 @@ class PostgresMeetingRepository:
                         sm.checked_in,
                         mf.satisfaction,
                         mf.safety,
-                        mf.incident
+                        mf.incident,
+                        (SELECT COUNT(*) FROM slot_members x
+                          WHERE x.slot_id = ps.slot_id
+                            AND x.participation_status != 'desistencia_previa') AS slot_members_count,
+                        (SELECT COUNT(*) FROM slot_members x
+                          WHERE x.slot_id = ps.slot_id AND x.checked_in = TRUE
+                            AND x.participation_status != 'desistencia_previa') AS confirmed_checkin_count
                     FROM pairing_slots ps
                     JOIN slot_members sm
                       ON sm.slot_id = ps.slot_id
@@ -334,181 +377,179 @@ class PostgresMeetingRepository:
                      AND mf.member_id = %s::uuid
                     ORDER BY ps.scheduled_at ASC, ps.created_at DESC
                     """,
-                    (target_member, target_member),
+                    (member_id, member_id),
                 )
                 rows = cur.fetchall()
 
-        results: List[ScheduledMeetingSchema] = []
-        for r in rows:
-            row_dict = dict(r)
-            snap = row_dict.get("venue_snapshot") or {}
-            if isinstance(snap, str):
-                snap = json.loads(snap)
-            venue = VerifiedVenueSchema.model_validate(snap)
-            interests = row_dict.get("group_interests") or []
-            if isinstance(interests, str):
-                interests = json.loads(interests)
-            status_val: MeetingStatusType = row_dict["status"]
-            if row_dict.get("participation_status") == "desistencia_previa":
-                status_val = "cancelado"
-            results.append(
-                ScheduledMeetingSchema(
-                    id=str(row_dict["slot_id"]),
-                    venue=venue,
-                    activity=str(row_dict["activity"]),
-                    status=status_val,
-                    slotMembersCount=max(3, int(venue.group_size)),
-                    confirmedCheckinCount=1 if row_dict.get("checked_in") else 0,
-                    checkedIn=bool(row_dict.get("checked_in", False)),
-                    groupInterests=list(interests),
-                    satisfaction=row_dict.get("satisfaction"),
-                    safety=row_dict.get("safety"),
-                    safetyIncident=row_dict.get("incident"),
-                )
-            )
-        return results
+        return [
+            self._assemble_meeting(dict(r), dict(r), dict(r) if r.get("satisfaction") is not None else None)
+            for r in rows
+        ]
 
     def join_slot(
         self,
-        member_id: Optional[str],
+        member_id: str,
         place_id: str,
         activity: str,
         venue_hint: Optional[VerifiedVenueSchema] = None,
     ) -> ScheduledMeetingSchema:
+        """Aloca o Membro num Slot de Pareamento do local + turno (ADR-0003).
+
+        Reaproveita o slot em formação com vaga (até `max_members`) antes de abrir outro; se o Membro
+        já está num slot ativo desse local, devolve o mesmo (idempotente).
+        """
         member_state = self.get_member_state(member_id)
-        if member_state.get("account_status") == "suspenso_temporario":
+        if _suspension_active(member_state):
             raise AccountSuspendedError("Conta temporariamente suspensa por No-Show.")
 
-        venue = venue_hint or self.lookup_venue_from_db(place_id) or _fallback_venue(place_id, activity)
-        interests = list(dict.fromkeys([*(member_state.get("interests") or []), venue.kind, venue.vibe]))[:4]
-        target_member = member_id or DEFAULT_GUEST_ID
-
+        db_venue = self.lookup_venue_from_db(place_id)
+        if db_venue is None:
+            raise VenueNotVerifiedError(f"Local '{place_id}' não está no catálogo de Locais Verificados.")
+        venue = _verified_venue(db_venue, venue_hint)
+        turno = "tarde"
         now = datetime.now(timezone.utc)
-        scheduled_at = now + timedelta(days=2)
-        checkin_opens_at = scheduled_at - timedelta(minutes=60)
-        checkin_closes_at = scheduled_at - timedelta(minutes=30)
-        slot_id = str(uuid.uuid4())
-
-        initial_status: MeetingStatusType = "em_formacao"
-        slot_members_count = 3
 
         with get_connection() as conn:
             with conn.cursor() as cur:
-                if not member_id:
+                # 1. Já está num slot ativo deste local? Devolve o mesmo.
+                cur.execute(
+                    """
+                    SELECT ps.slot_id
+                    FROM pairing_slots ps
+                    JOIN slot_members sm ON sm.slot_id = ps.slot_id
+                    WHERE ps.place_id = %s AND ps.turno = %s
+                      AND ps.status IN ('em_formacao', 'confirmado')
+                      AND ps.scheduled_at > %s
+                      AND sm.member_id = %s::uuid
+                      AND sm.participation_status IN ('alocado', 'confirmado_checkin')
+                    LIMIT 1
+                    """,
+                    (str(venue.place_id), turno, now, member_id),
+                )
+                existing = cur.fetchone()
+
+                if existing:
+                    slot_id = str(existing["slot_id"])
+                else:
+                    # 2. Slot em formação com vaga e check-in ainda não aberto (trava contra corrida).
                     cur.execute(
                         """
-                        INSERT INTO members (member_id, name, email, password_hash)
-                        VALUES (%s::uuid, 'Visitante Bubbles', 'guest@bubbles.local', 'guest-no-login')
-                        ON CONFLICT (member_id) DO NOTHING
+                        SELECT ps.slot_id
+                        FROM pairing_slots ps
+                        WHERE ps.place_id = %s AND ps.turno = %s
+                          AND ps.status = 'em_formacao'
+                          AND ps.checkin_opens_at > %s
+                          AND (SELECT COUNT(*) FROM slot_members sm
+                                WHERE sm.slot_id = ps.slot_id
+                                  AND sm.participation_status != 'desistencia_previa') < ps.max_members
+                        ORDER BY ps.scheduled_at ASC
+                        LIMIT 1
+                        FOR UPDATE SKIP LOCKED
                         """,
-                        (DEFAULT_GUEST_ID,),
+                        (str(venue.place_id), turno, now),
+                    )
+                    open_slot = cur.fetchone()
+                    if open_slot:
+                        slot_id = str(open_slot["slot_id"])
+                    else:
+                        slot_id = str(uuid.uuid4())
+                        scheduled_at = now + timedelta(days=2)
+                        interests = list(
+                            dict.fromkeys([*(member_state.get("interests") or []), venue.kind, venue.vibe])
+                        )[:4]
+                        osm_type, osm_id = None, None
+                        if "/" in venue.osm_label:
+                            osm_type_raw, osm_id_raw = venue.osm_label.split()[-1].split("/", 1)
+                            osm_type = osm_type_raw
+                            osm_id = int(osm_id_raw) if osm_id_raw.isdigit() else None
+                        cur.execute(
+                            """
+                            INSERT INTO pairing_slots (
+                                slot_id, place_id, osm_type, osm_id, activity, turno,
+                                scheduled_at, checkin_opens_at, checkin_closes_at,
+                                status, min_quorum, max_members, group_interests, icebreakers, venue_snapshot
+                            )
+                            VALUES (%s::uuid, %s, %s, %s, %s, %s, %s, %s, %s,
+                                    'em_formacao', 3, 8, %s, %s, %s)
+                            """,
+                            (
+                                slot_id,
+                                str(venue.place_id),
+                                osm_type,
+                                osm_id,
+                                activity.strip(),
+                                turno,
+                                scheduled_at,
+                                scheduled_at - timedelta(minutes=60),
+                                scheduled_at - timedelta(minutes=30),
+                                Jsonb(interests),
+                                Jsonb(list(venue.icebreakers)),
+                                Jsonb(venue.model_dump(by_alias=True)),
+                            ),
+                        )
+
+                    # Volta ao slot após Desistência Prévia: participação recomeça do zero.
+                    cur.execute(
+                        """
+                        INSERT INTO slot_members (slot_id, member_id, participation_status)
+                        VALUES (%s::uuid, %s::uuid, 'alocado')
+                        ON CONFLICT (slot_id, member_id) DO UPDATE
+                        SET participation_status = 'alocado',
+                            checked_in = FALSE,
+                            checked_in_at = NULL,
+                            cancelled_early_at = NULL
+                        """,
+                        (slot_id, member_id),
                     )
 
-                cur.execute(
-                    """
-                    INSERT INTO pairing_slots (
-                        slot_id, place_id, osm_type, osm_id, activity, turno,
-                        scheduled_at, checkin_opens_at, checkin_closes_at,
-                        status, min_quorum, max_members, group_interests, icebreakers, venue_snapshot
-                    )
-                    VALUES (
-                        %s::uuid, %s, %s, %s, %s, %s,
-                        %s, %s, %s,
-                        %s, 3, 8, %s, %s, %s
-                    )
-                    RETURNING *
-                    """,
-                    (
-                        slot_id,
-                        str(venue.place_id),
-                        venue.osm_label.split()[1].split("/")[0] if "/" in venue.osm_label else "node",
-                        int(venue.osm_label.split("/")[1]) if "/" in venue.osm_label and venue.osm_label.split("/")[1].isdigit() else None,
-                        activity.strip(),
-                        "tarde",
-                        scheduled_at,
-                        checkin_opens_at,
-                        checkin_closes_at,
-                        initial_status,
-                        Jsonb(interests),
-                        Jsonb(list(venue.icebreakers)),
-                        Jsonb(venue.model_dump(by_alias=True)),
-                    ),
-                )
-                slot_row = dict(cur.fetchone())
-
-                cur.execute(
-                    """
-                    INSERT INTO slot_members (slot_id, member_id, participation_status)
-                    VALUES (%s::uuid, %s::uuid, 'alocado')
-                    ON CONFLICT (slot_id, member_id) DO NOTHING
-                    RETURNING *
-                    """,
-                    (slot_id, target_member),
-                )
-                member_row = dict(cur.fetchone() or {})
+                slot_row, member_row = self._membership(cur, slot_id, member_id)
+                slot_row["slot_members_count"], slot_row["confirmed_checkin_count"] = self._slot_counts(cur, slot_id)
             conn.commit()
 
-        slot_row["slot_members_count"] = slot_members_count
-        slot_row["confirmed_checkin_count"] = 0
         return self._assemble_meeting(slot_row, member_row, None)
 
     def confirm_checkin(
         self,
-        member_id: Optional[str],
+        member_id: str,
         meeting_id: str,
         coordinates: Optional[CoordinatesSchema] = None,
     ) -> ScheduledMeetingSchema:
-        target_member = member_id or DEFAULT_GUEST_ID
         now = datetime.now(timezone.utc)
         with get_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT * FROM pairing_slots WHERE slot_id = %s::uuid", (meeting_id,))
-                slot = cur.fetchone()
-                if not slot:
+                slot, member_row = self._membership(cur, meeting_id, member_id)
+                if member_row["participation_status"] not in _ACTIVE_PARTICIPATION:
                     raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
-
                 cur.execute(
                     """
-                    INSERT INTO slot_members (
-                        slot_id, member_id, participation_status, checked_in,
-                        checked_in_at, checkin_latitude, checkin_longitude
-                    )
-                    VALUES (%s::uuid, %s::uuid, 'confirmado_checkin', TRUE, %s, %s, %s)
-                    ON CONFLICT (slot_id, member_id) DO UPDATE
+                    UPDATE slot_members
                     SET participation_status = 'confirmado_checkin',
                         checked_in = TRUE,
-                        checked_in_at = EXCLUDED.checked_in_at,
-                        checkin_latitude = COALESCE(EXCLUDED.checkin_latitude, slot_members.checkin_latitude),
-                        checkin_longitude = COALESCE(EXCLUDED.checkin_longitude, slot_members.checkin_longitude)
+                        checked_in_at = %s,
+                        checkin_latitude = COALESCE(%s, checkin_latitude),
+                        checkin_longitude = COALESCE(%s, checkin_longitude)
+                    WHERE slot_id = %s::uuid AND member_id = %s::uuid
                     RETURNING *
                     """,
                     (
-                        meeting_id,
-                        target_member,
                         now,
                         coordinates.latitude if coordinates else None,
                         coordinates.longitude if coordinates else None,
+                        meeting_id,
+                        member_id,
                     ),
                 )
                 member_row = dict(cur.fetchone())
-                slot_display, checked_in_count = self._slot_counts(cur, meeting_id)
+                slot["slot_members_count"], slot["confirmed_checkin_count"] = self._slot_counts(cur, meeting_id)
             conn.commit()
 
-        slot_dict = dict(slot)
-        slot_dict["slot_members_count"] = slot_display
-        slot_dict["confirmed_checkin_count"] = max(1, checked_in_count)
-        return self._assemble_meeting(slot_dict, member_row, None)
+        return self._assemble_meeting(slot, member_row, None)
 
-    def cancel_early(self, member_id: Optional[str], meeting_id: str) -> ScheduledMeetingSchema:
-        target_member = member_id or DEFAULT_GUEST_ID
+    def cancel_early(self, member_id: str, meeting_id: str) -> ScheduledMeetingSchema:
         now = datetime.now(timezone.utc)
         with get_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT * FROM pairing_slots WHERE slot_id = %s::uuid", (meeting_id,))
-                slot = cur.fetchone()
-                if not slot:
-                    raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
-
+                slot, _ = self._membership(cur, meeting_id, member_id)
                 cur.execute(
                     """
                     UPDATE slot_members
@@ -518,27 +559,25 @@ class PostgresMeetingRepository:
                     WHERE slot_id = %s::uuid AND member_id = %s::uuid
                     RETURNING *
                     """,
-                    (now, meeting_id, target_member),
+                    (now, meeting_id, member_id),
                 )
-                member_row = cur.fetchone()
+                member_row = dict(cur.fetchone())
+                slot["slot_members_count"], slot["confirmed_checkin_count"] = self._slot_counts(cur, meeting_id)
             conn.commit()
 
-        slot_dict = dict(slot)
-        slot_dict["status"] = "cancelado"
-        return self._assemble_meeting(slot_dict, dict(member_row) if member_row else None, None)
+        # A desistência é do Membro: o slot segue para os outros (o status "cancelado" é a visão dele).
+        return self._assemble_meeting(slot, member_row, None)
 
     def submit_feedback(
         self,
-        member_id: Optional[str],
+        member_id: str,
         meeting_id: str,
         payload: FeedbackRequest,
     ) -> FeedbackResponse:
-        target_member = member_id or DEFAULT_GUEST_ID
         with get_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT * FROM pairing_slots WHERE slot_id = %s::uuid", (meeting_id,))
-                slot = cur.fetchone()
-                if not slot:
+                slot, member_row = self._membership(cur, meeting_id, member_id)
+                if member_row["participation_status"] == "desistencia_previa":
                     raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
 
                 feedback_id = str(uuid.uuid4())
@@ -561,7 +600,7 @@ class PostgresMeetingRepository:
                     (
                         feedback_id,
                         meeting_id,
-                        target_member,
+                        member_id,
                         slot["place_id"],
                         slot.get("osm_type"),
                         slot.get("osm_id"),
@@ -580,6 +619,7 @@ class PostgresMeetingRepository:
                     (meeting_id,),
                 )
                 slot_dict = dict(cur.fetchone())
+                slot_dict["slot_members_count"], slot_dict["confirmed_checkin_count"] = self._slot_counts(cur, meeting_id)
 
                 updated_app_rating: Optional[float] = None
                 try:
@@ -597,11 +637,10 @@ class PostgresMeetingRepository:
                         )
                 except ValueError:
                     pass
-
-                member_state = self.get_member_state(member_id)
             conn.commit()
 
-        meeting_schema = self._assemble_meeting(slot_dict, None, fb_row)
+        member_state = self.get_member_state(member_id)
+        meeting_schema = self._assemble_meeting(slot_dict, member_row, fb_row)
         return FeedbackResponse(
             message="Avaliação registrada com sucesso.",
             meeting=meeting_schema,
@@ -612,15 +651,18 @@ class PostgresMeetingRepository:
 
 
 class InMemoryMeetingRepository:
-    """Repositório em memória para testes unitários rápidos."""
+    """Repositório em memória para testes unitários rápidos (mesmas regras de acesso e pareamento)."""
 
-    def __init__(self, member_repo: Optional[Any] = None) -> None:
+    def __init__(self, member_repo: Optional[Any] = None, known_place_ids: Optional[set] = None) -> None:
         self._member_repo = member_repo
+        # None = qualquer place_id conta como verificado (testes que não simulam o catálogo).
+        self._known_place_ids = known_place_ids
         self.meetings: Dict[str, ScheduledMeetingSchema] = {}
+        self.participants: Dict[str, Dict[str, str]] = {}  # meeting_id -> {member_id: participation_status}
         self.feedbacks: List[Dict[str, Any]] = []
 
-    def _member_profile(self, member_id: Optional[str]) -> Dict[str, Any]:
-        if member_id and self._member_repo is not None:
+    def _member_profile(self, member_id: str) -> Dict[str, Any]:
+        if self._member_repo is not None:
             row = self._member_repo.get_by_id(member_id)
             if row:
                 return row
@@ -631,90 +673,112 @@ class InMemoryMeetingRepository:
             "account_status": "ativo",
         }
 
-    def list_meetings(self, member_id: Optional[str]) -> List[ScheduledMeetingSchema]:
-        return list(self.meetings.values())
+    def _counts(self, meeting_id: str) -> Tuple[int, int]:
+        parts = self.participants.get(meeting_id, {})
+        active = sum(1 for s in parts.values() if s != "desistencia_previa")
+        checked = sum(1 for s in parts.values() if s == "confirmado_checkin")
+        return max(1, active), checked
+
+    def _require_member(self, meeting_id: str, member_id: str) -> ScheduledMeetingSchema:
+        current = self.meetings.get(meeting_id)
+        if not current or member_id not in self.participants.get(meeting_id, {}):
+            raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
+        return current
+
+    def _view(self, meeting_id: str, member_id: str, **update: Any) -> ScheduledMeetingSchema:
+        active, checked = self._counts(meeting_id)
+        status = self.participants[meeting_id][member_id]
+        base = self.meetings[meeting_id].model_copy(
+            update={"slot_members_count": active, "confirmed_checkin_count": checked, **update}
+        )
+        self.meetings[meeting_id] = base
+        return base.model_copy(
+            update={
+                "checked_in": status == "confirmado_checkin",
+                **({"status": "cancelado"} if status == "desistencia_previa" else {}),
+            }
+        )
+
+    def list_meetings(self, member_id: str) -> List[ScheduledMeetingSchema]:
+        return [self._view(mid, member_id) for mid, parts in self.participants.items() if member_id in parts]
 
     def join_slot(
         self,
-        member_id: Optional[str],
+        member_id: str,
         place_id: str,
         activity: str,
         venue_hint: Optional[VerifiedVenueSchema] = None,
     ) -> ScheduledMeetingSchema:
         prof = self._member_profile(member_id)
-        if prof.get("account_status") == "suspenso_temporario":
+        if _suspension_active(prof):
             raise AccountSuspendedError("Conta temporariamente suspensa por No-Show.")
+        if self._known_place_ids is not None and str(place_id) not in self._known_place_ids:
+            raise VenueNotVerifiedError(f"Local '{place_id}' não está no catálogo de Locais Verificados.")
 
-        venue = venue_hint or _fallback_venue(place_id, activity)
+        for mid, meeting in self.meetings.items():
+            parts = self.participants[mid]
+            if meeting.venue.place_id != str(place_id) or meeting.status != "em_formacao":
+                continue
+            if member_id in parts and parts[member_id] != "desistencia_previa":
+                return self._view(mid, member_id)
+            if self._counts(mid)[0] < 8 or member_id in parts:
+                parts[member_id] = "alocado"
+                return self._view(mid, member_id)
+
+        db_venue = _fallback_venue(place_id, activity)
+        venue = _verified_venue(db_venue, venue_hint)
         interests = list(dict.fromkeys([*(prof.get("interests") or []), venue.kind, venue.vibe]))[:4]
-        meeting_id = f"slot-{uuid.uuid4().hex[:8]}"
-        meeting = ScheduledMeetingSchema(
+        meeting_id = str(uuid.uuid4())
+        self.meetings[meeting_id] = ScheduledMeetingSchema(
             id=meeting_id,
             venue=venue,
             activity=activity.strip(),
             status="em_formacao",
-            slotMembersCount=3,
+            slotMembersCount=1,
             confirmedCheckinCount=0,
             checkedIn=False,
             groupInterests=interests,
         )
-        self.meetings[meeting_id] = meeting
-        return meeting
+        self.participants[meeting_id] = {member_id: "alocado"}
+        return self._view(meeting_id, member_id)
 
     def confirm_checkin(
         self,
-        member_id: Optional[str],
+        member_id: str,
         meeting_id: str,
         coordinates: Optional[CoordinatesSchema] = None,
     ) -> ScheduledMeetingSchema:
-        current = self.meetings.get(meeting_id)
-        if not current:
+        self._require_member(meeting_id, member_id)
+        if self.participants[meeting_id][member_id] not in _ACTIVE_PARTICIPATION:
             raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
-        next_checked = not current.checked_in
-        next_count = max(1, current.confirmed_checkin_count + (1 if next_checked else -1))
-        updated = current.model_copy(
-            update={
-                "checked_in": next_checked,
-                "confirmed_checkin_count": next_count,
-                "status": "confirmado" if next_checked else current.status,
-            }
-        )
-        self.meetings[meeting_id] = updated
-        return updated
+        self.participants[meeting_id][member_id] = "confirmado_checkin"
+        return self._view(meeting_id, member_id)
 
-    def cancel_early(self, member_id: Optional[str], meeting_id: str) -> ScheduledMeetingSchema:
-        current = self.meetings.get(meeting_id)
-        if not current:
-            raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
-        updated = current.model_copy(update={"status": "cancelado", "checked_in": False})
-        self.meetings[meeting_id] = updated
-        return updated
+    def cancel_early(self, member_id: str, meeting_id: str) -> ScheduledMeetingSchema:
+        self._require_member(meeting_id, member_id)
+        self.participants[meeting_id][member_id] = "desistencia_previa"
+        return self._view(meeting_id, member_id)
 
     def submit_feedback(
         self,
-        member_id: Optional[str],
+        member_id: str,
         meeting_id: str,
         payload: FeedbackRequest,
     ) -> FeedbackResponse:
-        current = self.meetings.get(meeting_id)
-        if not current:
+        current = self._require_member(meeting_id, member_id)
+        if self.participants[meeting_id][member_id] == "desistencia_previa":
             raise MeetingNotFoundError(f"Encontro '{meeting_id}' não encontrado.")
-
-        updated = current.model_copy(
-            update={
-                "status": "concluido",
-                "satisfaction": payload.satisfaction,
-                "safety": payload.safety,
-                "safety_incident": payload.incident,
-            }
-        )
-        self.meetings[meeting_id] = updated
         self.feedbacks.append({"meeting_id": meeting_id, "member_id": member_id, **payload.model_dump()})
-
+        updated = self._view(
+            meeting_id,
+            member_id,
+            status="concluido",
+            satisfaction=payload.satisfaction,
+            safety=payload.safety,
+            safety_incident=payload.incident,
+        )
         prof = self._member_profile(member_id)
-        current_app = float(current.venue.app_rating)
-        new_app = round((current_app * 0.7) + (float(payload.satisfaction) * 0.3), 2)
-
+        new_app = round((float(current.venue.app_rating) * 0.7) + (float(payload.satisfaction) * 0.3), 2)
         return FeedbackResponse(
             message="Avaliação registrada com sucesso.",
             meeting=updated,

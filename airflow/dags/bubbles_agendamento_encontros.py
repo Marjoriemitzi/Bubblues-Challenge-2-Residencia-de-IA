@@ -44,6 +44,10 @@ def _gerar_pauta(interesses: List[str]) -> List[str]:
     ]
 
 
+# Suspensão temporária por reincidência de No-Show: expira sozinha (ver _suspension_active na API).
+SUSPENSAO_NO_SHOW = timedelta(days=7)
+
+
 def _apurar_presenca_membro(membro: Dict[str, Any], outcome: str) -> Dict[str, Any]:
     pts = int(membro.get("pontos_compromisso", 100))
     no_shows = int(membro.get("no_show_count", 0))
@@ -298,15 +302,11 @@ def run_audit_post_meetings(
                     if status_part == "desistencia_previa":
                         continue
 
-                    attended_count = p.get("attended_count")
-                    if attended_count is not None and int(attended_count) >= 3:
-                        outcome = "presente"
-                    elif p.get("checked_in") and attended_count is None:
-                        outcome = "presente"
-                    elif p.get("checked_in"):
-                        outcome = "no_show"
-                    else:
-                        outcome = "presente"
+                    # Quem avaliou o encontro esteve lá: `attended_count` é quantas pessoas ELE viu,
+                    # não prova de falta. Antes, relatar "só 2 apareceram" punia o próprio relator.
+                    # Ainda não há sinal de ausência (geofence/QR no local); até lá ninguém leva No-Show
+                    # por inferência (ADR-0003: na dúvida, não punir).
+                    outcome = "presente"
 
                     resultado = _apurar_presenca_membro(
                         {
@@ -331,6 +331,7 @@ def run_audit_post_meetings(
                         SET commitment_points = %s,
                             no_show_count = %s,
                             account_status = %s,
+                            suspended_until = CASE WHEN %s = 'suspenso_temporario' THEN %s ELSE NULL END,
                             updated_at = %s
                         WHERE member_id = %s
                         """,
@@ -338,6 +339,8 @@ def run_audit_post_meetings(
                             resultado["pontos_compromisso"],
                             resultado["no_show_count"],
                             resultado["status_conta"],
+                            resultado["status_conta"],
+                            ref_now + SUSPENSAO_NO_SHOW,
                             ref_now,
                             p["member_id"],
                         ),

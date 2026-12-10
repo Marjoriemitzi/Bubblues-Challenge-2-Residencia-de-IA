@@ -36,6 +36,19 @@ ensure_repo_paths()
 load_project_envs()
 
 
+DEV_JWT_SECRET = "bubbles-dev-secret-change-in-production"
+# Valores de exemplo que nunca podem assinar tokens fora de desenvolvimento/teste.
+_INSECURE_JWT_SECRETS = {
+    DEV_JWT_SECRET,
+    "troque-esta-chave-por-uma-string-aleatoria-longa-em-producao",
+}
+_MIN_JWT_SECRET_LEN = 32
+
+
+class InsecureConfigError(RuntimeError):
+    """Configuracao insegura para o ambiente atual (ex.: segredo JWT de exemplo em producao)."""
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=str(REPO_ROOT / ".env"),
@@ -46,8 +59,10 @@ class Settings(BaseSettings):
     # Aplicação
     app_name: str = "Bubbles API"
     app_version: str = "1.0.0"
-    app_env: str = Field(default="development", alias="APP_ENV")
-    app_debug: bool = Field(default=True, alias="APP_DEBUG")
+    # Padrao seguro: sem APP_ENV, o backend se comporta como producao (sem token de reset na resposta,
+    # sem segredo JWT de exemplo). O .env.example define APP_ENV=development para rodar localmente.
+    app_env: str = Field(default="production", alias="APP_ENV")
+    app_debug: bool = Field(default=False, alias="APP_DEBUG")
     api_host: str = Field(default="0.0.0.0", alias="API_HOST")
     api_port: int = Field(default=8000, alias="API_PORT")
     cors_origins_raw: str = Field(
@@ -56,10 +71,7 @@ class Settings(BaseSettings):
     )
 
     # JWT / Segurança
-    jwt_secret_key: str = Field(
-        default="bubbles-dev-secret-change-in-production",
-        alias="JWT_SECRET_KEY",
-    )
+    jwt_secret_key: str = Field(default=DEV_JWT_SECRET, alias="JWT_SECRET_KEY")
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
     jwt_expire_minutes: int = Field(default=10080, alias="JWT_EXPIRE_MINUTES")
 
@@ -90,6 +102,24 @@ class Settings(BaseSettings):
     def cors_origins(self) -> List[str]:
         origins = [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]
         return origins or ["*"]
+
+    @property
+    def is_dev_or_test(self) -> bool:
+        return self.app_env.strip().lower() in ("development", "test")
+
+    def validate_security(self) -> None:
+        """Falha cedo se o segredo JWT for o de exemplo (ou curto) fora de desenvolvimento/teste.
+
+        Com o segredo publico do repositorio, qualquer um forjaria tokens de qualquer Membro.
+        """
+        if self.is_dev_or_test:
+            return
+        secret = self.jwt_secret_key.strip()
+        if secret in _INSECURE_JWT_SECRETS or len(secret) < _MIN_JWT_SECRET_LEN:
+            raise InsecureConfigError(
+                f"JWT_SECRET_KEY ausente, de exemplo ou com menos de {_MIN_JWT_SECRET_LEN} caracteres "
+                f"com APP_ENV={self.app_env!r}. Gere um com: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
+            )
 
     @property
     def has_deepseek_key(self) -> bool:
