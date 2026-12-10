@@ -332,3 +332,28 @@ def test_validar_busca_vazia_e_erro_de_uso():
     t, _ = _com_validador(FakeBusca(_registro([])))
     b = _buscar(t)["busca_id"]
     assert "nao tem candidatos" in t.executar("validar_candidatos", {"busca_id": b})["erro"]
+
+
+# ------------------------------------------------------------------ centro da busca
+SAMAMBAIA = {"nome": "Samambaia", "tipo": "place=suburb", "latitude": -15.8902, "longitude": -48.1483}
+
+
+def test_depois_de_resolver_a_regiao_o_centro_tem_de_ser_ela():
+    # Caso J-09: o agente resolveu Samambaia e depois buscou num centro ~8 km a leste. A distancia
+    # dos resultados (1,2 km) era medida desse centro, e os lugares ficavam a ~5 km de Samambaia.
+    t, fake = _tools(regioes=lambda con, nome, limite: [SAMAMBAIA])
+    t.executar("resolver_regiao", {"nome": "Samambaia"})
+
+    movido = _buscar(t, latitude=-15.8734, longitude=-48.0720)
+    assert "regiao do pedido" in movido["erro"] and fake.chamadas == []
+
+    assert "erro" not in _buscar(t, latitude=-15.8905, longitude=-48.1480)  # arredondado: dentro da folga
+    assert len(fake.chamadas) == 1
+
+
+def test_sem_regiao_resolvida_as_buscas_ficam_no_centro_da_primeira():
+    t, fake = _tools()
+    assert "erro" not in _buscar(t)
+    assert "nao muda entre buscas" in _buscar(t, latitude=-15.70, longitude=-47.90)["erro"]
+    assert "erro" not in _buscar(t, texto_consulta="outra coisa")
+    assert len(fake.chamadas) == 2

@@ -217,6 +217,10 @@ def buscar(
     `tipos` filtra por `places.categoria` (ex.: ["cafe", "park"]). Se houver menos
     de k candidatos elegiveis, o raio e ampliado uma unica vez.
 
+    Quando o raio e ampliado, os elegiveis DENTRO do raio pedido vem sempre primeiro (sao menos de k, entao
+    todos entram) e os de fora so completam a lista: a ampliacao preenche vagas, nao troca um lugar perto
+    por um mais longe que pontuou melhor.
+
     `prioridade` (opcional): funcao que recebe os place_ids elegiveis DENTRO do raio pedido (nunca os
     do raio ampliado) e devolve {place_id: bonus}. O bonus so muda a ORDEM (score + bonus); o score e
     a decomposicao continuam os da formula, e o registro guarda os bonus aplicados. Os candidatos sao
@@ -267,11 +271,14 @@ def buscar(
 
     pontuados = sorted(
         (_pontuar(linha, etiquetas_desejadas) for linha in linhas),
-        key=lambda p: chave_ordenacao(
-            p["total"] + bonus.get(str(p["linha"]["place_id"]), 0.0),
-            p["linha"]["distancia_m"],
-            p["linha"]["osm_type"],
-            p["linha"]["osm_id"],
+        key=lambda p: (
+            p["linha"]["distancia_m"] > raio_m,  # so pesa quando ampliou: sem ampliacao, todos estao no raio
+            *chave_ordenacao(
+                p["total"] + bonus.get(str(p["linha"]["place_id"]), 0.0),
+                p["linha"]["distancia_m"],
+                p["linha"]["osm_type"],
+                p["linha"]["osm_id"],
+            ),
         ),
     )
     resultados = [

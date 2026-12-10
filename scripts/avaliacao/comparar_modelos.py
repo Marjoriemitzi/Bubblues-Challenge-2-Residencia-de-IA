@@ -329,7 +329,7 @@ def _fmt(v: Any) -> str:
 
 def relatorio() -> Path:
     dados = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(SAIDA.glob("*.json"))
-             if p.name != ARQ_INTENCOES.name}
+             if p.name not in (ARQ_INTENCOES.name, "concorrencia_ollama.json")}
     ordem = sorted(dados, key=lambda k: (not k.startswith("deepseek"), k))
     linhas = ["# DeepSeek x Qwen 2.5 local: comparativo nos agentes do Bubbles", "",
               "Gerado por `scripts/avaliacao/comparar_modelos.py`. Mesmos casos e métricas para todos; o juiz é sempre "

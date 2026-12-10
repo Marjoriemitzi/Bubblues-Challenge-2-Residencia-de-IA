@@ -187,6 +187,19 @@ def test_amplia_o_raio_uma_unica_vez(conexao):
     assert registro["status"] == "parcial"
 
 
+def test_ampliacao_so_completa_a_lista_e_nao_tira_quem_esta_no_raio(conexao):
+    # Caso J-04: faltava resultado no raio pedido, o raio dobrou e lugares mais longe, com texto mais
+    # parecido com a consulta, empurraram para fora do top-k os que estavam dentro do raio.
+    inserir(conexao, "perto_sem_afinidade", metros=900, embedding=eixo(1))
+    inserir(conexao, "longe_com_afinidade_1", metros=1500, embedding=eixo(0), osm_id=901)
+    inserir(conexao, "longe_com_afinidade_2", metros=1600, embedding=eixo(0), osm_id=902)
+
+    registro = executar(conexao, raio_m=1000, k=2)
+
+    assert registro["raio"]["ampliado"] is True
+    assert nomes(registro) == ["perto_sem_afinidade", "longe_com_afinidade_1"]
+
+
 def test_nao_amplia_quando_ja_ha_k_resultados(conexao):
     inserir(conexao, "A", metros=100)
     inserir(conexao, "B", metros=200)
