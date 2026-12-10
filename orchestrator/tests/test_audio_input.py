@@ -1,4 +1,3 @@
-
 import pytest
 
 from orchestrator import audio_input

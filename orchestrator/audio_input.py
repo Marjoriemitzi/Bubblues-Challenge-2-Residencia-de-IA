@@ -1,4 +1,3 @@
-
 """Transcrição local de áudio usando Whisper e FFmpeg."""
 
 import os
@@ -7,9 +6,6 @@ import tempfile
 import threading
 from functools import lru_cache
 from pathlib import Path
-
-import imageio_ffmpeg
-import whisper
 
 
 _ffmpeg_lock = threading.Lock()
@@ -28,6 +24,8 @@ def _ensure_ffmpeg() -> None:
             return
 
         if _ffmpeg_dir is None:
+            import imageio_ffmpeg  # noqa: PLC0415 (opcional: so sem ffmpeg no PATH)
+
             ffmpeg_exe = Path(imageio_ffmpeg.get_ffmpeg_exe())
             _ffmpeg_dir = tempfile.mkdtemp(prefix="bubblues-ffmpeg-")
 
@@ -42,6 +40,8 @@ def _ensure_ffmpeg() -> None:
 @lru_cache(maxsize=2)
 def _get_model(model_name: str):
     """Carrega e mantém o modelo Whisper em cache."""
+    import whisper  # noqa: PLC0415 (pesado: torch; so carrega quando ha audio)
+
     return whisper.load_model(model_name)
 
 
