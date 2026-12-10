@@ -22,7 +22,7 @@ Interface Web do **Bubbles** para descoberta de **Locais Verificados**, interpre
 VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
-> Em desenvolvimento, o backend FastAPI e a configuração de proxy `/api` em `vite.config.ts` são consolidados a partir da branch `feat/deploy-iac`.
+> O backend FastAPI chega pelo PR #22; o proxy `/api` em `vite.config.ts` e o envio do token de login (as rotas `/api/meetings/*` exigem `Authorization: Bearer`) vêm da branch `feat/deploy-iac`.
 
 ---
 

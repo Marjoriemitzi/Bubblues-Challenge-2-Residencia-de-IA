@@ -16,7 +16,7 @@ flowchart TD
     end
 
     subgraph GatewayLayer["Camada de API & Orquestração (FastAPI + LangGraph)"]
-        API["API REST FastAPI + Caddy<br/>(branch feat/deploy-iac)<br/>• Auth JWT, Perfil Base e Encontros<br/>• STT local (faster-whisper)<br/>• Logs estruturados + Tratamento de erros"]
+        API["API REST FastAPI (PR #22)<br/>+ Caddy e STT (feat/deploy-iac)<br/>• Auth JWT, Perfil Base e Encontros<br/>• STT local (faster-whisper)<br/>• Logs estruturados + Tratamento de erros"]
         ORQ["Orquestrador LangGraph (orchestrator/)<br/>• NLU Agent (DeepSeek -> Contrato 2)<br/>• Descarte imediato de raw_query (RNF02)<br/>• Retrieval Agent (LLM tool use) + fallback Pipeline<br/>• RetrievalGate + EvidenceValidator (RNF01)<br/>• Communication Agent (LLM) + Áudio TTS"]
     end
 
@@ -28,13 +28,13 @@ flowchart TD
 
     subgraph StorageLayer["Camada de Armazenamento Unificado (PostgreSQL)"]
         DB_GEO["PostGIS + pgvector<br/>• places (4.527+ Locais Verificados, vector 768d)<br/>• regioes (RAs, bairros e quadras do DF)<br/>• ST_DWithin() + distância de cosseno"]
-        DB_AUD["Rastreabilidade & Encontros<br/>• evidencias_busca (parâmetros e retorno)<br/>• evidencias_auditoria (Contrato 4)<br/>• Tabelas de Membros e Slots (feat/deploy-iac)"]
+        DB_AUD["Rastreabilidade & Encontros<br/>• evidencias_busca (parâmetros e retorno)<br/>• evidencias_auditoria (Contrato 4)<br/>• Tabelas de Membros e Slots (PR #22)"]
     end
 
     subgraph IngestionPipeline["Pipeline de Ingestão e Automação (data-pipeline/)"]
         OSM["OpenStreetMap / Overpass API<br/>(amenity, wheelchair, opening_hours, tags)"]
         CLEAN["Pipeline ETL & Curadoria<br/>• extract.py -> transform.py -> load.py<br/>• curadoria.sql + gerar_embeddings.py<br/>• encontro.py (Slots, Quórum e Pauta Quebra-Gelo)"]
-        AIRFLOW["Apache Airflow (feat/deploy-iac)<br/>• Quórum Mínimo e lembretes (*/5 min)<br/>• Atualização periódica OSM"]
+        AIRFLOW["Apache Airflow (PR #22)<br/>• Quórum Mínimo e lembretes (*/5 min)<br/>• Atualização periódica OSM"]
     end
 
     WEB <-->|"HTTPS / REST (/api/*)"| API

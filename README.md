@@ -28,7 +28,7 @@ flowchart TD
         MOB["App Mobile<br/>Expo / React Native<br/>(mobile/)"]
     end
 
-    subgraph APILayer["2. Gateway & Backend REST (branch feat/deploy-iac)"]
+    subgraph APILayer["2. Gateway & Backend REST (PR #22 + feat/deploy-iac)"]
         CADDY["Caddy Reverse Proxy / HTTPS<br/>(deploy/Caddyfile)"]
         API["API FastAPI + Auth JWT + Logs<br/>(backend/app/)"]
         STT["Transcrição Local STT<br/>faster-whisper (audio_input.py)"]
@@ -47,7 +47,7 @@ flowchart TD
     subgraph DataLayer["4. Banco Vetorial, Geoespacial & Pipeline (data-pipeline/)"]
         PG["PostgreSQL + PostGIS + pgvector<br/>places (768d) · regioes · estabelecimentos<br/>evidencias_busca · evidencias_auditoria"]
         ETL["Pipeline OSM + Curadoria + Embeddings<br/>extract.py · transform.py · load.py · curadoria.sql<br/>gerar_embeddings.py · encontro.py"]
-        AIRFLOW["Apache Airflow DAGs<br/>Agendamento/Quórum & Refresh OSM<br/>(branch feat/deploy-iac)"]
+        AIRFLOW["Apache Airflow DAGs<br/>Agendamento/Quórum & Refresh OSM<br/>(PR #22)"]
     end
 
     subgraph ObsLayer["5. Serviços Externos & Observabilidade"]
@@ -86,7 +86,7 @@ flowchart TD
     API -.->|"Tracing por rota"| LF
 ```
 
-> **Nota sobre a consolidação de branches:** o núcleo multiagente (`orchestrator/`), o pipeline geoespacial/vetorial (`data-pipeline/`), a interface Web (`frontend/`) e o aplicativo Mobile (`mobile/`) já estão integrados na `main`. As camadas de API REST (`backend/`), DAGs (`airflow/`), entrada por voz via `faster-whisper` e IaC de implantação (`DEPLOY.md`, `Makefile`, `infra/`) estão na branch de integração `feat/deploy-iac`, e o enriquecimento com avaliações do Google Places está no PR #24 (`feat/google-reviews`).
+> **Nota sobre a consolidação de branches:** o núcleo multiagente (`orchestrator/`), o pipeline geoespacial/vetorial (`data-pipeline/`), a interface Web (`frontend/`) e o aplicativo Mobile (`mobile/`) já estão integrados na `main`. A API REST (`backend/`), as DAGs (`airflow/`), o `docker-compose.yml` e o `DEPLOY.md` chegam pelo PR #22 (`feat/backend-airflow`); o enriquecimento com avaliações do Google Places, pelo PR #24 (`feat/google-reviews`, empilhado sobre o #22). A entrada por voz via `faster-whisper`, o Caddy e a IaC de implantação (`deploy/`, `infra/`, `Makefile`, `tests/e2e/`) estão na branch `feat/deploy-iac`, construída sobre o #22.
 
 ---
 
@@ -96,13 +96,13 @@ flowchart TD
 | :--- | :--- |
 | **Frontend Web** | React 19, TypeScript, Vite 8, Tailwind CSS 4 |
 | **Aplicativo Mobile** | React Native, Expo (SDK 58), React Navigation, `expo-location`, `expo-notifications`, `expo-secure-store`, `AsyncStorage`, EAS Build |
-| **Backend REST** *(branch `feat/deploy-iac`)* | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, `psycopg` (pool PostgreSQL), autenticação JWT (`HS256`) + `scrypt` |
+| **Backend REST** *(PR #22)* | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, `psycopg` (pool PostgreSQL), autenticação JWT (`HS256`) + `scrypt` |
 | **Orquestração Multiagente** | LangGraph (`StateGraph`), Pydantic v2 (`extra="forbid"` nos Contratos 2, 3 e 4) |
 | **LLM** | DeepSeek (`deepseek-flash` via SDK `openai`, suporte a tool calling, modo `/beta` strict, retries e deadline real) |
 | **RAG & Embeddings** | `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` (768 dimensões, distância de cosseno), busca híbrida geoespacial + semântica |
 | **Banco Vetorial & Geoespacial** | PostgreSQL com extensões **PostGIS** (`ST_DWithin` em `geography`) e **pgvector** (`vector(768)`) |
 | **Multimodalidade (Áudio)** | **TTS:** OpenAI TTS (`tts-1`) com fallback local (`pyttsx3` / macOS `say`) · **STT:** Web Speech API (Web) e `faster-whisper` / `expo-audio` *(em `feat/deploy-iac`)* |
-| **Agendamento & ETL** | OpenStreetMap (Overpass API), Pandas, Shapely, `curadoria.sql` · Apache Airflow *(em `feat/deploy-iac`)* |
+| **Agendamento & ETL** | OpenStreetMap (Overpass API), Pandas, Shapely, `curadoria.sql` · Apache Airflow *(PR #22)* |
 | **Observabilidade & Evals** | Langfuse (tracing hierárquico sem PII), logs estruturados Python, auditoria SQL persistida (`evidencias_busca`, `evidencias_auditoria`) |
 | **Testes, CI & Infra** | `pytest`, Node benchmark (`scripts/eval_benchmark.js`), Playwright E2E *(em `feat/deploy-iac`)*, Docker & Docker Compose, GitHub Actions, Caddy, Terraform & Ansible *(em `feat/deploy-iac`)* |
 
@@ -152,7 +152,7 @@ flowchart TD
 └── .env.example                   # Modelo de variáveis de ambiente
 ```
 
-> Na branch de integração `feat/deploy-iac` encontram-se ainda `backend/` (API FastAPI), `airflow/` (DAGs de quórum e atualização OSM), `deploy/` (Caddy + Compose de produção), `infra/` (Terraform + Ansible para Azure), `tests/e2e/`, `docker-compose.yml`, `Makefile` e `DEPLOY.md`.
+> O PR #22 (`feat/backend-airflow`) traz ainda `backend/` (API FastAPI), `airflow/` (DAGs de quórum e atualização OSM), `docker-compose.yml` e `DEPLOY.md`; a branch `feat/deploy-iac` acrescenta `deploy/` (Caddy + Compose de produção), `infra/` (Terraform + Ansible para Azure), `tests/e2e/` e `Makefile`.
 
 ---
 
@@ -239,7 +239,7 @@ Consulte [mobile/README.md](mobile/README.md) para detalhes sobre recursos nativ
 
 ### 6. Implantação Integrada (Docker Compose + Produção Azure)
 
-A implantação unificada ponta a ponta (PostgreSQL + API FastAPI + Apache Airflow + Caddy HTTPS + Web estático + Terraform/Ansible na Azure) está consolidada na branch `feat/deploy-iac` nos arquivos `docker-compose.yml`, `deploy/docker-compose.prod.yml`, `deploy/Caddyfile`, `Makefile` e `DEPLOY.md`. Em resumo, após o merge dessa branch na `main`:
+A implantação unificada ponta a ponta (PostgreSQL + API FastAPI + Apache Airflow + Caddy HTTPS + Web estático + Terraform/Ansible na Azure) usa o `docker-compose.yml` e o `DEPLOY.md` do PR #22 mais `deploy/docker-compose.prod.yml`, `deploy/Caddyfile` e `Makefile` da branch `feat/deploy-iac`. Em resumo, após o merge desses dois na `main`:
 
 ```bash
 # Ambiente local completo containerizado
