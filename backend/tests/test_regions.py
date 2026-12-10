@@ -77,6 +77,8 @@ def test_regiao_citada_no_texto(texto, esperado):
 
 @pytest.mark.parametrize("arquivo", ["frontend/src/data/regioes.ts", "mobile/src/data/regioes.ts"])
 def test_listas_do_web_e_do_app_iguais_a_do_backend(arquivo):
+    if not (RAIZ / arquivo).is_file():
+        pytest.skip(f"{arquivo} não está neste ambiente (imagem da API sem o front)")
     fonte = (RAIZ / arquivo).read_text(encoding="utf-8")
     bloco = re.search(r"REGIOES_SUGERIDAS[^=]*=\s*\[(.*?)\]", fonte, re.S)
     assert bloco, f"REGIOES_SUGERIDAS não encontrada em {arquivo}"

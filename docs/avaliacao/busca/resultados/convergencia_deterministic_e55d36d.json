@@ -1,0 +1,2370 @@
+{
+  "alvo": "convergencia",
+  "modo": "deterministic",
+  "commit": "e55d36d",
+  "rodadas": 2,
+  "membros_simulados": 5,
+  "quando": "2026-12-10T12:35:22.713236+00:00",
+  "grupos": {
+    "G-01": {
+      "desejo": "cafe tranquilo na Asa Sul, sabado a tarde",
+      "execucoes": 10,
+      "sem_resultado": 0,
+      "slots_distintos": 5,
+      "slot_mais_comum": [
+        "3097|2026-12-12|tarde",
+        10
+      ],
+      "estabilidade": {
+        "pares": 5,
+        "jaccard": 1.0,
+        "top1_igual": 1.0,
+        "intencao_igual": 1.0
+      },
+      "convergencia": {
+        "pares": 40,
+        "algum_slot_em_comum": 1.0,
+        "jaccard": 0.54,
+        "chance_par_top1": 0.6,
+        "chance_par_acaso": 0.2222,
+        "intencao_campos": {
+          "activity": 0.0,
+          "targetCategory": 1.0,
+          "when": 1.0,
+          "region": 1.0,
+          "noiseTolerance": 1.0,
+          "wheelchairRequired": 1.0
+        }
+      },
+      "chance_grupo_5_top1": 1.0,
+      "chance_grupo_5_acaso": 0.4133
+    },
+    "G-02": {
+      "desejo": "parque para caminhar em Ceilandia, domingo de manha",
+      "execucoes": 10,
+      "sem_resultado": 0,
+      "slots_distintos": 3,
+      "slot_mais_comum": [
+        "4041|2026-12-13|manha",
+        10
+      ],
+      "estabilidade": {
+        "pares": 5,
+        "jaccard": 1.0,
+        "top1_igual": 1.0,
+        "intencao_igual": 1.0
+      },
+      "convergencia": {
+        "pares": 40,
+        "algum_slot_em_comum": 1.0,
+        "jaccard": 1.0,
+        "chance_par_top1": 1.0,
+        "chance_par_acaso": 0.3333,
+        "intencao_campos": {
+          "activity": 0.0,
+          "targetCategory": 1.0,
+          "when": 1.0,
+          "region": 1.0,
+          "noiseTolerance": 1.0,
+          "wheelchairRequired": 1.0
+        }
+      },
+      "chance_grupo_5_top1": 1.0,
+      "chance_grupo_5_acaso": 0.6305
+    },
+    "G-03": {
+      "desejo": "bar para jogos de tabuleiro em Taguatinga, sexta a noite",
+      "execucoes": 10,
+      "sem_resultado": 0,
+      "slots_distintos": 3,
+      "slot_mais_comum": [
+        "4192|2026-12-11|noite",
+        10
+      ],
+      "estabilidade": {
+        "pares": 5,
+        "jaccard": 1.0,
+        "top1_igual": 1.0,
+        "intencao_igual": 1.0
+      },
+      "convergencia": {
+        "pares": 40,
+        "algum_slot_em_comum": 1.0,
+        "jaccard": 1.0,
+        "chance_par_top1": 0.6,
+        "chance_par_acaso": 0.3333,
+        "intencao_campos": {
+          "activity": 0.0,
+          "targetCategory": 1.0,
+          "when": 1.0,
+          "region": 1.0,
+          "noiseTolerance": 1.0,
+          "wheelchairRequired": 1.0
+        }
+      },
+      "chance_grupo_5_top1": 1.0,
+      "chance_grupo_5_acaso": 0.6242
+    },
+    "G-04": {
+      "desejo": "exposicao ou espaco cultural no Plano Piloto, sabado a tarde",
+      "execucoes": 10,
+      "sem_resultado": 0,
+      "slots_distintos": 9,
+      "slot_mais_comum": [
+        "3149|2026-12-12|tarde",
+        8
+      ],
+      "estabilidade": {
+        "pares": 5,
+        "jaccard": 1.0,
+        "top1_igual": 1.0,
+        "intencao_igual": 1.0
+      },
+      "convergencia": {
+        "pares": 40,
+        "algum_slot_em_comum": 0.7,
+        "jaccard": 0.2,
+        "chance_par_top1": 0.2,
+        "chance_par_acaso": 0.1,
+        "intencao_campos": {
+          "activity": 0.0,
+          "targetCategory": 1.0,
+          "when": 1.0,
+          "region": 1.0,
+          "noiseTolerance": 1.0,
+          "wheelchairRequired": 1.0
+        }
+      },
+      "chance_grupo_5_top1": 0.6873,
+      "chance_grupo_5_acaso": 0.194
+    },
+    "G-05": {
+      "desejo": "cafe acessivel em Aguas Claras, a tarde (vago)",
+      "execucoes": 10,
+      "sem_resultado": 0,
+      "slots_distintos": 4,
+      "slot_mais_comum": [
+        "2651|2026-12-12|tarde",
+        10
+      ],
+      "estabilidade": {
+        "pares": 5,
+        "jaccard": 1.0,
+        "top1_igual": 1.0,
+        "intencao_igual": 1.0
+      },
+      "convergencia": {
+        "pares": 40,
+        "algum_slot_em_comum": 1.0,
+        "jaccard": 0.8,
+        "chance_par_top1": 0.4,
+        "chance_par_acaso": 0.2889,
+        "intencao_campos": {
+          "activity": 0.0,
+          "targetCategory": 1.0,
+          "when": 1.0,
+          "region": 1.0,
+          "noiseTolerance": 1.0,
+          "wheelchairRequired": 1.0
+        }
+      },
+      "chance_grupo_5_top1": 1.0,
+      "chance_grupo_5_acaso": 0.5503
+    },
+    "G-06": {
+      "desejo": "cafe tranquilo a tarde, sem citar regiao, Membros em RAs vizinhas",
+      "execucoes": 10,
+      "sem_resultado": 0,
+      "slots_distintos": 12,
+      "slot_mais_comum": [
+        "2687|2026-12-12|tarde",
+        4
+      ],
+      "estabilidade": {
+        "pares": 5,
+        "jaccard": 1.0,
+        "top1_igual": 1.0,
+        "intencao_igual": 1.0
+      },
+      "convergencia": {
+        "pares": 40,
+        "algum_slot_em_comum": 0.2,
+        "jaccard": 0.07,
+        "chance_par_top1": 0.0,
+        "chance_par_acaso": 0.0333,
+        "intencao_campos": {
+          "activity": 0.0,
+          "targetCategory": 1.0,
+          "when": 1.0,
+          "region": 0.0,
+          "noiseTolerance": 1.0,
+          "wheelchairRequired": 1.0
+        }
+      },
+      "chance_grupo_5_top1": 0.2833,
+      "chance_grupo_5_acaso": 0.0862
+    }
+  },
+  "execucoes": [
+    {
+      "grupo": "G-01",
+      "rodada": 0,
+      "texto": "Quero um café tranquilo na Asa Sul no sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Quero um café tranquilo na Asa Sul no sábado à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "1361|2026-12-12|tarde",
+          "placeId": "1361",
+          "nome": "Magrelas Café"
+        },
+        {
+          "slot": "2447|2026-12-12|tarde",
+          "placeId": "2447",
+          "nome": "Café da Mata"
+        }
+      ],
+      "segundos": 8.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 1,
+      "texto": "Quero um café tranquilo na Asa Sul no sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Quero um café tranquilo na Asa Sul no sábado à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "1361|2026-12-12|tarde",
+          "placeId": "1361",
+          "nome": "Magrelas Café"
+        },
+        {
+          "slot": "2447|2026-12-12|tarde",
+          "placeId": "2447",
+          "nome": "Café da Mata"
+        }
+      ],
+      "segundos": 8.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 0,
+      "texto": "café calminho na asa sul sábado de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "café calminho na asa sul sábado de tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "1705|2026-12-12|tarde",
+          "placeId": "1705",
+          "nome": "Nosso Quadrado"
+        },
+        {
+          "slot": "2447|2026-12-12|tarde",
+          "placeId": "2447",
+          "nome": "Café da Mata"
+        }
+      ],
+      "segundos": 8.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 1,
+      "texto": "café calminho na asa sul sábado de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "café calminho na asa sul sábado de tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "1705|2026-12-12|tarde",
+          "placeId": "1705",
+          "nome": "Nosso Quadrado"
+        },
+        {
+          "slot": "2447|2026-12-12|tarde",
+          "placeId": "2447",
+          "nome": "Café da Mata"
+        }
+      ],
+      "segundos": 8.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 0,
+      "texto": "Procuro uma cafeteria sossegada na Asa Sul para sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Procuro uma cafeteria sossegada na Asa Sul para sábado à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "1773|2026-12-12|tarde",
+          "placeId": "1773",
+          "nome": "Da Vici Cafeteria"
+        },
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "1361|2026-12-12|tarde",
+          "placeId": "1361",
+          "nome": "Magrelas Café"
+        }
+      ],
+      "segundos": 2.2,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 1,
+      "texto": "Procuro uma cafeteria sossegada na Asa Sul para sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Procuro uma cafeteria sossegada na Asa Sul para sábado à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "1773|2026-12-12|tarde",
+          "placeId": "1773",
+          "nome": "Da Vici Cafeteria"
+        },
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "1361|2026-12-12|tarde",
+          "placeId": "1361",
+          "nome": "Magrelas Café"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 0,
+      "texto": "sábado à tarde, um café sem barulho ali na Asa Sul",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "sábado à tarde, um café sem barulho ali na Asa Sul",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "2447|2026-12-12|tarde",
+          "placeId": "2447",
+          "nome": "Café da Mata"
+        },
+        {
+          "slot": "1705|2026-12-12|tarde",
+          "placeId": "1705",
+          "nome": "Nosso Quadrado"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 1,
+      "texto": "sábado à tarde, um café sem barulho ali na Asa Sul",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "sábado à tarde, um café sem barulho ali na Asa Sul",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "2447|2026-12-12|tarde",
+          "placeId": "2447",
+          "nome": "Café da Mata"
+        },
+        {
+          "slot": "1705|2026-12-12|tarde",
+          "placeId": "1705",
+          "nome": "Nosso Quadrado"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 0,
+      "texto": "Bora num café tranquilo na Asa Sul sábado depois do almoço?",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Bora num café tranquilo na Asa Sul sábado depois do almoço?",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "1361|2026-12-12|tarde",
+          "placeId": "1361",
+          "nome": "Magrelas Café"
+        },
+        {
+          "slot": "2447|2026-12-12|tarde",
+          "placeId": "2447",
+          "nome": "Café da Mata"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-01",
+      "rodada": 1,
+      "texto": "Bora num café tranquilo na Asa Sul sábado depois do almoço?",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Bora num café tranquilo na Asa Sul sábado depois do almoço?",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Asa Sul · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "3097|2026-12-12|tarde",
+          "placeId": "3097",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "1361|2026-12-12|tarde",
+          "placeId": "1361",
+          "nome": "Magrelas Café"
+        },
+        {
+          "slot": "2447|2026-12-12|tarde",
+          "placeId": "2447",
+          "nome": "Café da Mata"
+        }
+      ],
+      "segundos": 2.2,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 0,
+      "texto": "Caminhada num parque em Ceilândia no domingo de manhã",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Caminhada num parque em Ceilândia no domingo de manhã",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 1,
+      "texto": "Caminhada num parque em Ceilândia no domingo de manhã",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Caminhada num parque em Ceilândia no domingo de manhã",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        }
+      ],
+      "segundos": 2.3,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 0,
+      "texto": "quero andar num parque na ceilandia domingo cedo",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "quero andar num parque na ceilandia domingo cedo",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 1,
+      "texto": "quero andar num parque na ceilandia domingo cedo",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "quero andar num parque na ceilandia domingo cedo",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        }
+      ],
+      "segundos": 2.2,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 0,
+      "texto": "Um parque em Ceilândia pra caminhar domingo pela manhã",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Um parque em Ceilândia pra caminhar domingo pela manhã",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 1,
+      "texto": "Um parque em Ceilândia pra caminhar domingo pela manhã",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Um parque em Ceilândia pra caminhar domingo pela manhã",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 0,
+      "texto": "domingo de manhã, caminhar ao ar livre na Ceilândia",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "domingo de manhã, caminhar ao ar livre na Ceilândia",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        }
+      ],
+      "segundos": 2.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 1,
+      "texto": "domingo de manhã, caminhar ao ar livre na Ceilândia",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "domingo de manhã, caminhar ao ar livre na Ceilândia",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        }
+      ],
+      "segundos": 2.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 0,
+      "texto": "Alguém topa uma caminhada no parque da Ceilândia domingo de manhã?",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Alguém topa uma caminhada no parque da Ceilândia domingo de manhã?",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    },
+    {
+      "grupo": "G-02",
+      "rodada": 1,
+      "texto": "Alguém topa uma caminhada no parque da Ceilândia domingo de manhã?",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Alguém topa uma caminhada no parque da Ceilândia domingo de manhã?",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Domingo pela manhã",
+        "region": "Ceilândia · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "park"
+      },
+      "cards": [
+        {
+          "slot": "4041|2026-12-13|manha",
+          "placeId": "4041",
+          "nome": "Praça da Pec Comunitaria 1/3"
+        },
+        {
+          "slot": "3711|2026-12-13|manha",
+          "placeId": "3711",
+          "nome": "Praça do Cidadão"
+        },
+        {
+          "slot": "3256|2026-12-13|manha",
+          "placeId": "3256",
+          "nome": "Praça dos Eucaliptos"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 0,
+      "texto": "Bar em Taguatinga para jogar jogos de tabuleiro na sexta à noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Bar em Taguatinga para jogar jogos de tabuleiro na sexta à noite",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        }
+      ],
+      "segundos": 2.7,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 1,
+      "texto": "Bar em Taguatinga para jogar jogos de tabuleiro na sexta à noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Bar em Taguatinga para jogar jogos de tabuleiro na sexta à noite",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        }
+      ],
+      "segundos": 2.7,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 0,
+      "texto": "jogatina de tabuleiro num bar de taguatinga sexta a noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "jogatina de tabuleiro num bar de taguatinga sexta a noite",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        },
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 1,
+      "texto": "jogatina de tabuleiro num bar de taguatinga sexta a noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "jogatina de tabuleiro num bar de taguatinga sexta a noite",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        },
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        }
+      ],
+      "segundos": 2.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 0,
+      "texto": "Sexta à noite, um bar em Taguatinga onde dê pra jogar board game",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Sexta à noite, um bar em Taguatinga onde dê pra jogar board game",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 1,
+      "texto": "Sexta à noite, um bar em Taguatinga onde dê pra jogar board game",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Sexta à noite, um bar em Taguatinga onde dê pra jogar board game",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 0,
+      "texto": "quero jogar jogos de tabuleiro tomando uma cerveja em Taguatinga na sexta de noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "quero jogar jogos de tabuleiro tomando uma cerveja em Taguatinga na sexta de noi",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        },
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 1,
+      "texto": "quero jogar jogos de tabuleiro tomando uma cerveja em Taguatinga na sexta de noite",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "quero jogar jogos de tabuleiro tomando uma cerveja em Taguatinga na sexta de noi",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        },
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        }
+      ],
+      "segundos": 2.3,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 0,
+      "texto": "Pub em Taguatinga pra uma noite de jogos na sexta",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Pub em Taguatinga pra uma noite de jogos na sexta",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    },
+    {
+      "grupo": "G-03",
+      "rodada": 1,
+      "texto": "Pub em Taguatinga pra uma noite de jogos na sexta",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Pub em Taguatinga pra uma noite de jogos na sexta",
+        "vibe": "descontraído",
+        "noiseTolerance": "indiferente",
+        "when": "Sexta à noite",
+        "region": "Taguatinga · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "pub"
+      },
+      "cards": [
+        {
+          "slot": "4192|2026-12-11|noite",
+          "placeId": "4192",
+          "nome": "Bar e Restaurante do Cabeça"
+        },
+        {
+          "slot": "2817|2026-12-11|noite",
+          "placeId": "2817",
+          "nome": "Bar do Peixe"
+        },
+        {
+          "slot": "2273|2026-12-11|noite",
+          "placeId": "2273",
+          "nome": "Bar dos amigos"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 0,
+      "texto": "Quero ver uma exposição no Plano Piloto no sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Quero ver uma exposição no Plano Piloto no sábado à tarde",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "1233|2026-12-12|tarde",
+          "placeId": "1233",
+          "nome": "Espaço f/508 de Fotografia"
+        },
+        {
+          "slot": "3149|2026-12-12|tarde",
+          "placeId": "3149",
+          "nome": "Espaço Cultural Alexandre Innecco"
+        },
+        {
+          "slot": "2369|2026-12-12|tarde",
+          "placeId": "2369",
+          "nome": "Anfiteatro 09"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 1,
+      "texto": "Quero ver uma exposição no Plano Piloto no sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Quero ver uma exposição no Plano Piloto no sábado à tarde",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "1233|2026-12-12|tarde",
+          "placeId": "1233",
+          "nome": "Espaço f/508 de Fotografia"
+        },
+        {
+          "slot": "3149|2026-12-12|tarde",
+          "placeId": "3149",
+          "nome": "Espaço Cultural Alexandre Innecco"
+        },
+        {
+          "slot": "2369|2026-12-12|tarde",
+          "placeId": "2369",
+          "nome": "Anfiteatro 09"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 0,
+      "texto": "algum museu ou galeria no plano piloto sábado de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "algum museu ou galeria no plano piloto sábado de tarde",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "1233|2026-12-12|tarde",
+          "placeId": "1233",
+          "nome": "Espaço f/508 de Fotografia"
+        },
+        {
+          "slot": "3149|2026-12-12|tarde",
+          "placeId": "3149",
+          "nome": "Espaço Cultural Alexandre Innecco"
+        },
+        {
+          "slot": "1244|2026-12-12|tarde",
+          "placeId": "1244",
+          "nome": "Oficina de Arte"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 1,
+      "texto": "algum museu ou galeria no plano piloto sábado de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "algum museu ou galeria no plano piloto sábado de tarde",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "1233|2026-12-12|tarde",
+          "placeId": "1233",
+          "nome": "Espaço f/508 de Fotografia"
+        },
+        {
+          "slot": "3149|2026-12-12|tarde",
+          "placeId": "3149",
+          "nome": "Espaço Cultural Alexandre Innecco"
+        },
+        {
+          "slot": "1244|2026-12-12|tarde",
+          "placeId": "1244",
+          "nome": "Oficina de Arte"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 0,
+      "texto": "Programa cultural no Plano Piloto, sábado à tarde: exposição de arte",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Programa cultural no Plano Piloto, sábado à tarde: exposição de arte",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "3149|2026-12-12|tarde",
+          "placeId": "3149",
+          "nome": "Espaço Cultural Alexandre Innecco"
+        },
+        {
+          "slot": "1656|2026-12-12|tarde",
+          "placeId": "1656",
+          "nome": "Espaço Cultural Canteiro Central"
+        },
+        {
+          "slot": "2156|2026-12-12|tarde",
+          "placeId": "2156",
+          "nome": "Espaco Brasilia Eventos"
+        }
+      ],
+      "segundos": 2.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 1,
+      "texto": "Programa cultural no Plano Piloto, sábado à tarde: exposição de arte",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Programa cultural no Plano Piloto, sábado à tarde: exposição de arte",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "3149|2026-12-12|tarde",
+          "placeId": "3149",
+          "nome": "Espaço Cultural Alexandre Innecco"
+        },
+        {
+          "slot": "1656|2026-12-12|tarde",
+          "placeId": "1656",
+          "nome": "Espaço Cultural Canteiro Central"
+        },
+        {
+          "slot": "2156|2026-12-12|tarde",
+          "placeId": "2156",
+          "nome": "Espaco Brasilia Eventos"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 0,
+      "texto": "sábado à tarde quero conhecer um centro cultural no Plano",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "sábado à tarde quero conhecer um centro cultural no Plano",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "3149|2026-12-12|tarde",
+          "placeId": "3149",
+          "nome": "Espaço Cultural Alexandre Innecco"
+        },
+        {
+          "slot": "1656|2026-12-12|tarde",
+          "placeId": "1656",
+          "nome": "Espaço Cultural Canteiro Central"
+        },
+        {
+          "slot": "4141|2026-12-12|tarde",
+          "placeId": "4141",
+          "nome": "Escada do Ceubinho"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 1,
+      "texto": "sábado à tarde quero conhecer um centro cultural no Plano",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "sábado à tarde quero conhecer um centro cultural no Plano",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "3149|2026-12-12|tarde",
+          "placeId": "3149",
+          "nome": "Espaço Cultural Alexandre Innecco"
+        },
+        {
+          "slot": "1656|2026-12-12|tarde",
+          "placeId": "1656",
+          "nome": "Espaço Cultural Canteiro Central"
+        },
+        {
+          "slot": "4141|2026-12-12|tarde",
+          "placeId": "4141",
+          "nome": "Escada do Ceubinho"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 0,
+      "texto": "Exposição de arte em Brasília (Plano Piloto) no sábado depois do almoço",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Exposição de arte em Brasília (Plano Piloto) no sábado depois do almoço",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "2947|2026-12-12|tarde",
+          "placeId": "2947",
+          "nome": "Casa da Cultura Brasília"
+        },
+        {
+          "slot": "3475|2026-12-12|tarde",
+          "placeId": "3475",
+          "nome": "Expobrasília - Pavilhão de Exposições do Parque da Cidade"
+        },
+        {
+          "slot": "2156|2026-12-12|tarde",
+          "placeId": "2156",
+          "nome": "Espaco Brasilia Eventos"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    },
+    {
+      "grupo": "G-04",
+      "rodada": 1,
+      "texto": "Exposição de arte em Brasília (Plano Piloto) no sábado depois do almoço",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Exposição de arte em Brasília (Plano Piloto) no sábado depois do almoço",
+        "vibe": "descontraído",
+        "noiseTolerance": "moderado",
+        "when": "Sábado à tarde",
+        "region": "Plano Piloto · até 6 km",
+        "maxRadiusKm": 6.0,
+        "wheelchairRequired": false,
+        "targetCategory": "arts_centre"
+      },
+      "cards": [
+        {
+          "slot": "2947|2026-12-12|tarde",
+          "placeId": "2947",
+          "nome": "Casa da Cultura Brasília"
+        },
+        {
+          "slot": "3475|2026-12-12|tarde",
+          "placeId": "3475",
+          "nome": "Expobrasília - Pavilhão de Exposições do Parque da Cidade"
+        },
+        {
+          "slot": "2156|2026-12-12|tarde",
+          "placeId": "2156",
+          "nome": "Espaco Brasilia Eventos"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 0,
+      "texto": "um café em Águas Claras à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "um café em Águas Claras à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "4186|2026-12-12|tarde",
+          "placeId": "4186",
+          "nome": "Casa de Biscoitos Mineiros"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 1,
+      "texto": "um café em Águas Claras à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "um café em Águas Claras à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "4186|2026-12-12|tarde",
+          "placeId": "4186",
+          "nome": "Casa de Biscoitos Mineiros"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 0,
+      "texto": "cafeteria acessível em Águas Claras de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "cafeteria acessível em Águas Claras de tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "4186|2026-12-12|tarde",
+          "placeId": "4186",
+          "nome": "Casa de Biscoitos Mineiros"
+        }
+      ],
+      "segundos": 3.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 1,
+      "texto": "cafeteria acessível em Águas Claras de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "cafeteria acessível em Águas Claras de tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "4186|2026-12-12|tarde",
+          "placeId": "4186",
+          "nome": "Casa de Biscoitos Mineiros"
+        }
+      ],
+      "segundos": 2.3,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 0,
+      "texto": "tomar um café em aguas claras",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "tomar um café em aguas claras",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "3053|2026-12-12|tarde",
+          "placeId": "3053",
+          "nome": "Fabriquê Coffee CO"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 1,
+      "texto": "tomar um café em aguas claras",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "tomar um café em aguas claras",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "3053|2026-12-12|tarde",
+          "placeId": "3053",
+          "nome": "Fabriquê Coffee CO"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 0,
+      "texto": "Algum lugar pra um café à tarde em Águas Claras",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Algum lugar pra um café à tarde em Águas Claras",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "4186|2026-12-12|tarde",
+          "placeId": "4186",
+          "nome": "Casa de Biscoitos Mineiros"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 1,
+      "texto": "Algum lugar pra um café à tarde em Águas Claras",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Algum lugar pra um café à tarde em Águas Claras",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "4186|2026-12-12|tarde",
+          "placeId": "4186",
+          "nome": "Casa de Biscoitos Mineiros"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 0,
+      "texto": "café da tarde em Águas Claras com acesso pra cadeirante",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "café da tarde em Águas Claras com acesso pra cadeirante",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "4186|2026-12-12|tarde",
+          "placeId": "4186",
+          "nome": "Casa de Biscoitos Mineiros"
+        }
+      ],
+      "segundos": 2.6,
+      "erro": null
+    },
+    {
+      "grupo": "G-05",
+      "rodada": 1,
+      "texto": "café da tarde em Águas Claras com acesso pra cadeirante",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "café da tarde em Águas Claras com acesso pra cadeirante",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 4 km",
+        "maxRadiusKm": 4.0,
+        "wheelchairRequired": true,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2689|2026-12-12|tarde",
+          "placeId": "2689",
+          "nome": "Starbucks"
+        },
+        {
+          "slot": "2651|2026-12-12|tarde",
+          "placeId": "2651",
+          "nome": "Cheirin Bão - DF Plaza"
+        },
+        {
+          "slot": "4186|2026-12-12|tarde",
+          "placeId": "4186",
+          "nome": "Casa de Biscoitos Mineiros"
+        }
+      ],
+      "segundos": 1.9,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 0,
+      "texto": "Quero um café tranquilo no sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Quero um café tranquilo no sábado à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Guará · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "1563|2026-12-12|tarde",
+          "placeId": "1563",
+          "nome": "Fran's Café"
+        },
+        {
+          "slot": "3150|2026-12-12|tarde",
+          "placeId": "3150",
+          "nome": "Império do Crepe"
+        },
+        {
+          "slot": "3098|2026-12-12|tarde",
+          "placeId": "3098",
+          "nome": "Acervo Café"
+        }
+      ],
+      "segundos": 2.3,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 1,
+      "texto": "Quero um café tranquilo no sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Quero um café tranquilo no sábado à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Guará · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "1563|2026-12-12|tarde",
+          "placeId": "1563",
+          "nome": "Fran's Café"
+        },
+        {
+          "slot": "3150|2026-12-12|tarde",
+          "placeId": "3150",
+          "nome": "Império do Crepe"
+        },
+        {
+          "slot": "3098|2026-12-12|tarde",
+          "placeId": "3098",
+          "nome": "Acervo Café"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 0,
+      "texto": "café calminho sábado de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "café calminho sábado de tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2740|2026-12-12|tarde",
+          "placeId": "2740",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "2687|2026-12-12|tarde",
+          "placeId": "2687",
+          "nome": "002 cafés, chas e experiências"
+        },
+        {
+          "slot": "2688|2026-12-12|tarde",
+          "placeId": "2688",
+          "nome": "Um Biscoito"
+        }
+      ],
+      "segundos": 1.8,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 1,
+      "texto": "café calminho sábado de tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "café calminho sábado de tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Águas Claras · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2740|2026-12-12|tarde",
+          "placeId": "2740",
+          "nome": "The Coffee"
+        },
+        {
+          "slot": "2687|2026-12-12|tarde",
+          "placeId": "2687",
+          "nome": "002 cafés, chas e experiências"
+        },
+        {
+          "slot": "2688|2026-12-12|tarde",
+          "placeId": "2688",
+          "nome": "Um Biscoito"
+        }
+      ],
+      "segundos": 2.3,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 0,
+      "texto": "Procuro uma cafeteria sossegada para sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Procuro uma cafeteria sossegada para sábado à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Núcleo Bandeirante · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2736|2026-12-12|tarde",
+          "placeId": "2736",
+          "nome": "Skina Drinks"
+        },
+        {
+          "slot": "1538|2026-12-12|tarde",
+          "placeId": "1538",
+          "nome": "Café dos Estados"
+        },
+        {
+          "slot": "2743|2026-12-12|tarde",
+          "placeId": "2743",
+          "nome": "INFOCAFÉ"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 1,
+      "texto": "Procuro uma cafeteria sossegada para sábado à tarde",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Procuro uma cafeteria sossegada para sábado à tarde",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Núcleo Bandeirante · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "2736|2026-12-12|tarde",
+          "placeId": "2736",
+          "nome": "Skina Drinks"
+        },
+        {
+          "slot": "1538|2026-12-12|tarde",
+          "placeId": "1538",
+          "nome": "Café dos Estados"
+        },
+        {
+          "slot": "2743|2026-12-12|tarde",
+          "placeId": "2743",
+          "nome": "INFOCAFÉ"
+        }
+      ],
+      "segundos": 2.2,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 0,
+      "texto": "sábado à tarde, um café sem barulho",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "sábado à tarde, um café sem barulho",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Park Way · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "1538|2026-12-12|tarde",
+          "placeId": "1538",
+          "nome": "Café dos Estados"
+        },
+        {
+          "slot": "2736|2026-12-12|tarde",
+          "placeId": "2736",
+          "nome": "Skina Drinks"
+        },
+        {
+          "slot": "2687|2026-12-12|tarde",
+          "placeId": "2687",
+          "nome": "002 cafés, chas e experiências"
+        }
+      ],
+      "segundos": 2.1,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 1,
+      "texto": "sábado à tarde, um café sem barulho",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "sábado à tarde, um café sem barulho",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Park Way · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "1538|2026-12-12|tarde",
+          "placeId": "1538",
+          "nome": "Café dos Estados"
+        },
+        {
+          "slot": "2736|2026-12-12|tarde",
+          "placeId": "2736",
+          "nome": "Skina Drinks"
+        },
+        {
+          "slot": "2687|2026-12-12|tarde",
+          "placeId": "2687",
+          "nome": "002 cafés, chas e experiências"
+        }
+      ],
+      "segundos": 2.4,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 0,
+      "texto": "Um café tranquilo sábado depois do almoço",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Um café tranquilo sábado depois do almoço",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Cruzeiro · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "1624|2026-12-12|tarde",
+          "placeId": "1624",
+          "nome": "California Coffee"
+        },
+        {
+          "slot": "802|2026-12-12|tarde",
+          "placeId": "802",
+          "nome": "Café do Ponto"
+        },
+        {
+          "slot": "1476|2026-12-12|tarde",
+          "placeId": "1476",
+          "nome": "Pastry"
+        }
+      ],
+      "segundos": 1.8,
+      "erro": null
+    },
+    {
+      "grupo": "G-06",
+      "rodada": 1,
+      "texto": "Um café tranquilo sábado depois do almoço",
+      "intencao": {
+        "status": "VALID",
+        "reason": null,
+        "activity": "Um café tranquilo sábado depois do almoço",
+        "vibe": "tranquilo e acolhedor",
+        "noiseTolerance": "baixo",
+        "when": "Sábado à tarde",
+        "region": "Cruzeiro · até 5 km",
+        "maxRadiusKm": 5.0,
+        "wheelchairRequired": false,
+        "targetCategory": "cafe"
+      },
+      "cards": [
+        {
+          "slot": "1624|2026-12-12|tarde",
+          "placeId": "1624",
+          "nome": "California Coffee"
+        },
+        {
+          "slot": "802|2026-12-12|tarde",
+          "placeId": "802",
+          "nome": "Café do Ponto"
+        },
+        {
+          "slot": "1476|2026-12-12|tarde",
+          "placeId": "1476",
+          "nome": "Pastry"
+        }
+      ],
+      "segundos": 2.5,
+      "erro": null
+    }
+  ]
+}
