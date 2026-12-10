@@ -9,6 +9,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from ..config import ensure_repo_paths, get_settings
 from ..db import get_connection
+from ..regions import find_region_in_text, normalizar
 from ..schemas.discovery import (
     CoordinatesSchema,
     InterpretedIntentSchema,
@@ -16,6 +17,8 @@ from ..schemas.discovery import (
     VerifiedVenueSchema,
 )
 from ..schemas.member import MemberProfileSchema
+from .meeting_service import horario_de
+from .slots_abertos import PostgresSlotsAbertos, SemSlotsAbertos, SlotsAbertos, bonus_slot_aberto
 
 ensure_repo_paths()
 
@@ -31,6 +34,7 @@ from orchestrator.contracts import (  # noqa: E402
 from orchestrator.evidence_store import PostgresEvidenceStore  # noqa: E402
 from orchestrator.graph import run as run_graph  # noqa: E402
 from orchestrator.observabilidade import observar  # noqa: E402
+from orchestrator.retrieval_common import _pipeline as _data_pipeline  # noqa: E402
 from orchestrator.retrieval_factory import montar_grafo  # noqa: E402
 from orchestrator.validation_tool import EvidenceValidator  # noqa: E402
 
@@ -74,10 +78,6 @@ _OUT_OF_SCOPE_KEYWORDS = (
 _IMPOSSIBLE_KEYWORDS = (
     "patinação no gelo", "patinacao no gelo", "narnia", "nárnia",
     "03:30", "3h30", "3:30 da madrugada", "marte",
-)
-_REGION_CANDIDATES = (
-    "Asa Sul", "Asa Norte", "Plano Piloto", "Sudoeste", "Águas Claras",
-    "Taguatinga", "Lago Sul", "Lago Norte", "Guará", "Cruzeiro", "Octogonal",
 )
 
 
@@ -133,16 +133,41 @@ def _stricter_noise(a: str, b: str) -> str:
     return a if order.get(a, 2) <= order.get(b, 2) else b
 
 
+_DIAS_SEMANA = (
+    ("segunda", "Segunda", 0), ("terca", "Terça", 1), ("quarta", "Quarta", 2), ("quinta", "Quinta", 3),
+    ("sexta", "Sexta", 4), ("sabado", "Sábado", 5), ("domingo", "Domingo", 6),
+)
+
+
+def dia_do_texto(texto: str) -> Optional[str]:
+    """Dia pedido no texto livre ("Domingo", "Sexta", "Amanhã", "Hoje"), ou None.
+
+    O contrato TemporalConstraints só guarda o turno; sem isto, "domingo de manhã" virava "amanhã de manhã" e o
+    Slot de Pareamento ia para o dia errado. Lido aqui, antes do texto ser descartado (RNF02).
+    """
+    alvo = f" {normalizar(texto or '')} "
+    for chave, rotulo, _ in _DIAS_SEMANA:
+        if f" {chave} " in alvo:
+            return rotulo
+    if " fim de semana " in alvo or " fds " in alvo:
+        return "Sábado"
+    if " amanha " in alvo:
+        return "Amanhã"
+    if " hoje " in alvo:
+        return "Hoje"
+    return None
+
+
 def _next_meeting_slot(when_label: str) -> tuple[str, str, str, str, str]:
     now = datetime.now(timezone.utc) - timedelta(hours=3)
     target = now + timedelta(days=1)
     low = (when_label or "").lower()
-    if "sábado" in low or "sabado" in low:
-        days_ahead = (5 - now.weekday()) % 7 or 7
-        target = now + timedelta(days=days_ahead)
-    elif "domingo" in low:
-        days_ahead = (6 - now.weekday()) % 7 or 7
-        target = now + timedelta(days=days_ahead)
+    chave = f" {normalizar(when_label or '')} "
+    dia = next((num for nome, _, num in _DIAS_SEMANA if f" {nome} " in chave), None)
+    if dia is not None:
+        target = now + timedelta(days=(dia - now.weekday()) % 7 or 7)
+    elif " hoje " in chave:
+        target = now
 
     if "manhã" in low or "manha" in low:
         hours_range, open_until = "09:30 — 11:30", "19:00"
@@ -158,17 +183,31 @@ def _next_meeting_slot(when_label: str) -> tuple[str, str, str, str, str]:
     return day, month, weekday, hours_range, time_label
 
 
-def _format_when_from_temporal(temporal: TemporalConstraints) -> str:
+def slot_do_pedido(when_label: str, now: Optional[datetime] = None) -> tuple[str, datetime]:
+    """(turno, início) do Slot de Pareamento em que o Membro cairia escolhendo um card desta busca.
+
+    Todos os cards de uma busca têm o mesmo dia e faixa de horário (vindos do `when` da intenção), então a
+    chave do slot por local é place_id + este par — a mesma conta de `join_slot` (`horario_do_slot`).
+    """
+    day, month, _, hours_range, _ = _next_meeting_slot(when_label)
+    return horario_de(hours_range, day, month, now or datetime.now(timezone.utc))
+
+
+def _format_when_from_temporal(temporal: TemporalConstraints, dia: Optional[str] = None) -> str:
     slot_map = {
         "manha": "Manhã (09h — 12h)",
         "tarde": "Sábado à tarde",
         "noite": "Início da noite (18h — 21h)",
         "madrugada": "Madrugada",
     }
+    turno_com_dia = {"manha": "pela manhã", "tarde": "à tarde", "noite": "à noite"}
     if temporal.specific_hours:
-        return temporal.specific_hours
-    if temporal.preferred_time_slot:
-        return slot_map.get(temporal.preferred_time_slot.lower(), temporal.preferred_time_slot)
+        return f"{dia} · {temporal.specific_hours}" if dia else temporal.specific_hours
+    slot = (temporal.preferred_time_slot or "").lower() or None
+    if dia:
+        return f"{dia} {turno_com_dia.get(slot or 'tarde', slot)}"
+    if slot:
+        return slot_map.get(slot, temporal.preferred_time_slot)
     return "Sábado à tarde"
 
 
@@ -223,7 +262,7 @@ def _deterministic_nlu_fallback(
         amenities.append("park")
     if any(w in low for w in ("livro", "leitura", "biblioteca", "livraria")):
         amenities.append("library")
-    if any(w in low for w in ("exposição", "exposicao", "cultura", "arte", "oficina", "cerâmica")):
+    if any(w in low for w in ("exposição", "exposicao", "cultura", "arte", "oficina", "cerâmica", "museu", "galeria")):
         amenities.append("arts_centre")
     if any(w in low for w in ("cinema", "filme")):
         amenities.append("cinema")
@@ -234,10 +273,10 @@ def _deterministic_nlu_fallback(
     if not amenities:
         amenities = ["cafe", "park"]
 
-    region = next((r for r in _REGION_CANDIDATES if r.lower() in low), profile.region)
+    region = find_region_in_text(raw_text) or profile.region
 
     preferred_slot = None
-    if any(w in low for w in ("manhã", "manha", "matinal")):
+    if any(w in low for w in ("manhã", "manha", "matinal", "cedo")):
         preferred_slot = "manha"
     elif any(w in low for w in ("tarde", "almoço", "almoco")):
         preferred_slot = "tarde"
@@ -286,6 +325,7 @@ def _deterministic_nlu_fallback(
 def structured_request_to_intent(
     req: StructuredRequest,
     profile: MemberProfileSchema,
+    dia: Optional[str] = None,
 ) -> InterpretedIntentSchema:
     if not req.intent_valid:
         status_val = "OUT_OF_SCOPE" if req.out_of_scope else "NO_RESULTS"
@@ -306,7 +346,7 @@ def structured_request_to_intent(
         activity=req.activity,
         vibe=req.vibe,
         noiseTolerance=noise,  # type: ignore[arg-type]
-        when=_format_when_from_temporal(req.temporal_constraints),
+        when=_format_when_from_temporal(req.temporal_constraints, dia),
         region=f"{region_name} · até {radius_km:g} km",
         maxRadiusKm=radius_km,
         wheelchairRequired=wheelchair_req,
@@ -450,9 +490,41 @@ class DiscoveryService:
         *,
         categories_loader: Optional[Callable[[], List[str]]] = None,
         zero_turn_catalog_loader: Optional[Callable[[MemberProfileSchema, Optional[CoordinatesSchema]], List[Dict[str, Any]]]] = None,
+        slots_abertos: Optional[SlotsAbertos] = None,
     ) -> None:
         self._categories_loader = categories_loader
         self._zero_turn_catalog_loader = zero_turn_catalog_loader
+        self._slots_abertos = slots_abertos
+
+    def _slots(self) -> SlotsAbertos:
+        if self._slots_abertos is not None:
+            return self._slots_abertos
+        return PostgresSlotsAbertos() if get_settings().busca_favorecer_slot_aberto else SemSlotsAbertos()
+
+    def _contar_slots(self, place_ids: Sequence[str], turno: str, inicio: datetime) -> Dict[str, int]:
+        """Contagem de pessoas por slot aberto. Falha aqui nunca derruba a busca: só perde o sinal."""
+        try:
+            return self._slots().contar(place_ids, turno, inicio)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Slots abertos indisponíveis (%s); busca segue sem o sinal.", type(exc).__name__)
+            return {}
+
+    def _buscar_com_prioridade(self, turno: str, inicio: datetime) -> Callable[..., dict]:
+        """`busca.buscar` que sobe, entre os candidatos dentro do raio do Membro, os locais com slot aberto.
+
+        Entra no grafo pelo colaborador `buscar_fn` (o mesmo nos modos llm e deterministic): os candidatos,
+        o score e o gate de auditoria (RNF01) não mudam; só a ordem, e o registro de evidência guarda o bônus.
+        """
+        buscar = _data_pipeline()[0].buscar
+
+        def prioridade(place_ids: Sequence[str]) -> Dict[str, float]:
+            contagem = self._contar_slots(place_ids, turno, inicio)
+            return {pid: bonus_slot_aberto(n) for pid, n in contagem.items()}
+
+        def buscar_fn(*args: Any, **kwargs: Any) -> dict:
+            return buscar(*args, prioridade=prioridade, **kwargs)
+
+        return buscar_fn
 
     def _load_categories(self) -> List[str]:
         if self._categories_loader is not None:
@@ -491,7 +563,7 @@ class DiscoveryService:
         if structured is None:
             structured = _deterministic_nlu_fallback(raw_text, profile, req_id)
 
-        return structured_request_to_intent(structured, profile)
+        return structured_request_to_intent(structured, profile, dia_do_texto(raw_text))
 
     def recommend(
         self,
@@ -514,8 +586,12 @@ class DiscoveryService:
         def _preparsed_nlu(_state: Dict[str, Any]) -> Dict[str, Any]:
             return {"structured_request": structured_req.model_dump(), "note": "structured_request pré-validado"}
 
+        turno, inicio = slot_do_pedido(intent.when)
         validator = EvidenceValidator(store=PostgresEvidenceStore())
-        graph = montar_grafo(_preparsed_nlu, modo=mode, k=k_fetch, validator=validator)
+        graph = montar_grafo(
+            _preparsed_nlu, modo=mode, k=k_fetch, validator=validator,
+            buscar_fn=self._buscar_com_prioridade(turno, inicio),
+        )
         state = run_graph(graph, "(estruturado)", req_id, audio_enabled=False)
 
         search_resp = state.get("search_response")
@@ -526,6 +602,7 @@ class DiscoveryService:
         ev_by_id = {e.place_id: e for e in evidences}
         items = search_resp.items[page_offset * 3 : (page_offset + 1) * 3]
         region_clean = intent.region.split("·")[0].strip() if intent.region else "Brasília"
+        no_slot = self._contar_slots([str(i.place_id) for i in items], turno, inicio) if items else {}
 
         return [
             search_item_to_verified_venue(
@@ -535,7 +612,7 @@ class DiscoveryService:
                 when_label=intent.when,
                 vibe=intent.vibe,
                 region_fallback=region_clean,
-            )
+            ).model_copy(update={"open_slot_members": no_slot.get(str(item.place_id))})
             for idx, item in enumerate(items)
         ]
 

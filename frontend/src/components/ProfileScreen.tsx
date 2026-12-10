@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { makeInitials, type MemberProfile, type ScheduledMeeting } from '../data/bubblesData'
 import { Header, Icon, type Screen } from './Icons'
+import { RegionPicker } from './RegionPicker'
 
 export function Profile({
   profile,
@@ -162,18 +163,7 @@ export function Profile({
         {openSection === 'region' && (
           <section className="settings-panel">
             <h3>Região padrão em Brasília (DF)</h3>
-            <div className="settings-chips">
-              {['Asa Sul', 'Asa Norte', 'Plano Piloto'].map((reg) => (
-                <button
-                  type="button"
-                  key={reg}
-                  className={profile.region === reg ? 'active' : ''}
-                  onClick={() => onUpdateProfile({ ...profile, region: reg })}
-                >
-                  {reg}
-                </button>
-              ))}
-            </div>
+            <RegionPicker value={profile.region} onChange={(reg) => onUpdateProfile({ ...profile, region: reg })} />
           </section>
         )}
 

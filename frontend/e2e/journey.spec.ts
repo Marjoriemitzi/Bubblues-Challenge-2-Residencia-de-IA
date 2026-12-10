@@ -17,18 +17,29 @@ test('web: cadastro → onboarding → pedido → recomendações → slot → s
   expect((await signup).status()).toBe(201)
 
   await page.getByRole('button', { name: 'Pular por agora' }).click()
+  // Região: busca entre as 35 RAs do DF (sem acento) e grava o nome oficial
+  await page.getByLabel('Buscar região do DF').fill('ceilan')
+  await page.getByRole('option', { name: 'Ceilândia' }).click()
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/profile') && r.request().method() === 'PUT')
   await page.getByRole('button', { name: /Salvar Perfil Base e começar/ }).click()
-  expect((await saved).status()).toBe(200)
+  const savedResponse = await saved
+  expect(savedResponse.status()).toBe(200)
+  expect((await savedResponse.json()).region).toBe('Ceilândia')
 
   await page
     .getByPlaceholder(/Quero um café tranquilo na Asa Sul/)
     .fill('Quero um café tranquilo na Asa Sul no sábado à tarde')
   await page.getByRole('button', { name: /Encontrar meu grupo/ }).click()
+  const recommendations = page.waitForResponse((r) => r.url().endsWith('/api/recommendations'), { timeout: 90_000 })
   await page.getByRole('button', { name: /Está certinho/ }).click()
+  const venues = (await (await recommendations).json()) as Array<{ openSlotMembers?: number | null }>
 
   const enter = page.getByRole('button', { name: /Entrar no Slot de Pareamento/ }).first()
   await expect(enter).toBeVisible({ timeout: 90_000 })
+  // Slot em formação (o E2E de backend deixa um): o card mostra só quantas pessoas já entraram
+  if (venues.some((v) => v.openSlotMembers)) {
+    await expect(page.getByTestId('open-slot').first()).toContainText(/já entr(ou|aram)/)
+  }
   const slot = page.waitForResponse((r) => r.url().endsWith('/api/meetings/slots'))
   await enter.click()
   expect((await slot).status()).toBe(201)

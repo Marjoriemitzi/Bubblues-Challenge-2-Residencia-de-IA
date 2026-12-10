@@ -16,6 +16,7 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, Stepper, type IconName } from '../components/Icons'
+import { RegionPicker } from '../components/RegionPicker'
 import {
   AppHeader,
   Chip,
@@ -31,6 +32,7 @@ import { formatElapsed, useVoiceRequest } from '../services/voiceInput'
 import { useApp } from '../state/AppContext'
 import { colors, radii, shadows, useTypography } from '../theme/tokens'
 import {
+  formatOpenSlotLabel,
   formatWheelchairLabel,
   type NoiseTolerance,
   type VerifiedVenue,
@@ -501,12 +503,15 @@ export function ConfirmScreen({
               <View style={{ gap: 10 }}>
                 <Text style={[styles.boldBrown, { fontSize: type.small }]}>Turno preferido</Text>
                 <View style={styles.chipsWrap}>
-                  {[
-                    'Manhã (09h — 12h)',
-                    'Sábado à tarde',
-                    'Domingo pela manhã',
-                    'Início da noite (18h — 21h)',
-                  ].map((slot) => (
+                  {Array.from(
+                    new Set([
+                      intent.when,
+                      'Manhã (09h — 12h)',
+                      'Sábado à tarde',
+                      'Domingo pela manhã',
+                      'Início da noite (18h — 21h)',
+                    ]),
+                  ).map((slot) => (
                     <Chip
                       key={slot}
                       label={slot}
@@ -521,22 +526,12 @@ export function ConfirmScreen({
             {editingField === 'region' && (
               <View style={{ gap: 12 }}>
                 <Text style={[styles.boldBrown, { fontSize: type.small }]}>
-                  Região em Brasília (DF)
+                  Região em Brasília (DF) · até {intent.maxRadiusKm} km
                 </Text>
-                <View style={styles.chipsWrap}>
-                  {[
-                    'Asa Sul · até 5 km',
-                    'Asa Norte · até 5 km',
-                    'Plano Piloto · até 5 km',
-                  ].map((reg) => (
-                    <Chip
-                      key={reg}
-                      label={reg}
-                      active={intent.region === reg}
-                      onPress={() => setIntent({ ...intent, region: reg })}
-                    />
-                  ))}
-                </View>
+                <RegionPicker
+                  value={intent.region.split('·')[0].trim()}
+                  onChange={(reg) => setIntent({ ...intent, region: `${reg} · até ${intent.maxRadiusKm} km` })}
+                />
                 <View style={styles.toggleRow}>
                   <Switch
                     value={intent.wheelchairRequired}
@@ -705,6 +700,14 @@ export function RecommendationsScreen({
                           {venue.groupSize} pessoas (3 a 8)
                         </Text>
                       </View>
+                      {formatOpenSlotLabel(venue.openSlotMembers) ? (
+                        <View style={styles.factRow} testID="open-slot">
+                          <Icon name="people" size={16} color={colors.orange} />
+                          <Text style={[styles.openSlotText, { fontSize: type.caption }]}>
+                            {formatOpenSlotLabel(venue.openSlotMembers)}
+                          </Text>
+                        </View>
+                      ) : null}
                     </View>
 
                     <View style={styles.chipsWrap}>
@@ -927,6 +930,11 @@ const styles = StyleSheet.create({
   },
   mutedCaption: {
     color: colors.muted,
+    lineHeight: 18,
+  },
+  openSlotText: {
+    color: colors.ink,
+    fontWeight: '700',
     lineHeight: 18,
   },
   mutedSmall: {

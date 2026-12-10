@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Protocol, Tuple
@@ -220,6 +221,49 @@ def _suspension_active(state: Dict[str, Any], now: Optional[datetime] = None) ->
     return until is None or until > (now or datetime.now(timezone.utc))
 
 
+_BRT = timezone(timedelta(hours=-3))  # Brasília, sem horário de verão desde 2019
+_MESES = ("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ")
+_RE_HORA = re.compile(r"(\d{1,2})[:h](\d{2})?")
+_ANTECEDENCIA_MINIMA = timedelta(minutes=90)  # o check-in abre 60 min antes: o slot precisa caber nisso
+_HORIZONTE_MAXIMO = timedelta(days=31)
+
+
+def _turno_da_hora(hora: int) -> str:
+    return "manha" if hora < 12 else ("tarde" if hora < 18 else "noite")
+
+
+def horario_do_slot(venue: VerifiedVenueSchema, now: datetime) -> Tuple[str, datetime]:
+    """Turno e início do encontro a partir do card que o Membro escolheu (dia + faixa de horário).
+
+    O Slot de Pareamento é por local + dia + turno: quem pediu "sábado de manhã" não cai no grupo de
+    "domingo à noite" do mesmo local. Card sem data legível (ou no passado, ou a mais de 31 dias) vira
+    daqui a 2 dias no turno do card, como antes.
+    """
+    return horario_de(venue.hours_range, venue.date_day, venue.date_month, now)
+
+
+def horario_de(hours_range: Optional[str], date_day: Optional[str], date_month: Optional[str],
+               now: datetime) -> Tuple[str, datetime]:
+    """(turno, início em UTC) a partir da faixa de horário e da data de um card (ver `horario_do_slot`)."""
+    hora, minuto = 15, 0
+    m = _RE_HORA.search(hours_range or "")
+    if m and int(m.group(1)) < 24:
+        hora, minuto = int(m.group(1)), int(m.group(2) or 0)
+    turno = _turno_da_hora(hora)
+
+    local = now.astimezone(_BRT)
+    try:
+        dia, mes = int(date_day or ""), _MESES.index((date_month or "").strip().upper()[:3]) + 1
+        inicio = local.replace(month=mes, day=dia, hour=hora, minute=minuto, second=0, microsecond=0)
+        if inicio < local - timedelta(days=1):  # dezembro pedindo janeiro: ano seguinte
+            inicio = inicio.replace(year=inicio.year + 1)
+    except (ValueError, TypeError):
+        inicio = None
+    if inicio is None or not (now + _ANTECEDENCIA_MINIMA <= inicio <= now + _HORIZONTE_MAXIMO):
+        inicio = (local + timedelta(days=2)).replace(hour=hora, minute=minuto, second=0, microsecond=0)
+    return turno, inicio.astimezone(timezone.utc)
+
+
 def _verified_venue(db_venue: VerifiedVenueSchema, hint: Optional[VerifiedVenueSchema]) -> VerifiedVenueSchema:
     """Usa o card que o Membro viu (datas, score, pauta), mas a identidade do local vem SEMPRE do banco.
 
@@ -239,6 +283,7 @@ def _verified_venue(db_venue: VerifiedVenueSchema, hint: Optional[VerifiedVenueS
             "osm_url": db_venue.osm_url,
             "osm_label": db_venue.osm_label,
             "categories": db_venue.categories,
+            "open_slot_members": None,  # contagem do momento da busca: o encontro tem a sua
         }
     )
 
@@ -406,8 +451,8 @@ class PostgresMeetingRepository:
         if db_venue is None:
             raise VenueNotVerifiedError(f"Local '{place_id}' não está no catálogo de Locais Verificados.")
         venue = _verified_venue(db_venue, venue_hint)
-        turno = "tarde"
         now = datetime.now(timezone.utc)
+        turno, scheduled_at = horario_do_slot(venue, now)
 
         with get_connection() as conn:
             with conn.cursor() as cur:
@@ -417,14 +462,13 @@ class PostgresMeetingRepository:
                     SELECT ps.slot_id
                     FROM pairing_slots ps
                     JOIN slot_members sm ON sm.slot_id = ps.slot_id
-                    WHERE ps.place_id = %s AND ps.turno = %s
+                    WHERE ps.place_id = %s AND ps.turno = %s AND ps.scheduled_at = %s
                       AND ps.status IN ('em_formacao', 'confirmado')
-                      AND ps.scheduled_at > %s
                       AND sm.member_id = %s::uuid
                       AND sm.participation_status IN ('alocado', 'confirmado_checkin')
                     LIMIT 1
                     """,
-                    (str(venue.place_id), turno, now, member_id),
+                    (str(venue.place_id), turno, scheduled_at, member_id),
                 )
                 existing = cur.fetchone()
 
@@ -436,7 +480,7 @@ class PostgresMeetingRepository:
                         """
                         SELECT ps.slot_id
                         FROM pairing_slots ps
-                        WHERE ps.place_id = %s AND ps.turno = %s
+                        WHERE ps.place_id = %s AND ps.turno = %s AND ps.scheduled_at = %s
                           AND ps.status = 'em_formacao'
                           AND ps.checkin_opens_at > %s
                           AND (SELECT COUNT(*) FROM slot_members sm
@@ -446,14 +490,13 @@ class PostgresMeetingRepository:
                         LIMIT 1
                         FOR UPDATE SKIP LOCKED
                         """,
-                        (str(venue.place_id), turno, now),
+                        (str(venue.place_id), turno, scheduled_at, now),
                     )
                     open_slot = cur.fetchone()
                     if open_slot:
                         slot_id = str(open_slot["slot_id"])
                     else:
                         slot_id = str(uuid.uuid4())
-                        scheduled_at = now + timedelta(days=2)
                         interests = list(
                             dict.fromkeys([*(member_state.get("interests") or []), venue.kind, venue.vibe])
                         )[:4]
@@ -659,6 +702,7 @@ class InMemoryMeetingRepository:
         self._known_place_ids = known_place_ids
         self.meetings: Dict[str, ScheduledMeetingSchema] = {}
         self.participants: Dict[str, Dict[str, str]] = {}  # meeting_id -> {member_id: participation_status}
+        self.slot_keys: Dict[str, Tuple[str, str, datetime]] = {}  # meeting_id -> (place_id, turno, início)
         self.feedbacks: List[Dict[str, Any]] = []
 
     def _member_profile(self, member_id: str) -> Dict[str, Any]:
@@ -715,9 +759,12 @@ class InMemoryMeetingRepository:
         if self._known_place_ids is not None and str(place_id) not in self._known_place_ids:
             raise VenueNotVerifiedError(f"Local '{place_id}' não está no catálogo de Locais Verificados.")
 
+        hint = venue_hint if venue_hint is not None and venue_hint.place_id == str(place_id) else None
+        turno, inicio = horario_do_slot(hint or _fallback_venue(place_id, activity), datetime.now(timezone.utc))
+        chave = (str(place_id), turno, inicio)
         for mid, meeting in self.meetings.items():
             parts = self.participants[mid]
-            if meeting.venue.place_id != str(place_id) or meeting.status != "em_formacao":
+            if self.slot_keys.get(mid) != chave or meeting.status != "em_formacao":
                 continue
             if member_id in parts and parts[member_id] != "desistencia_previa":
                 return self._view(mid, member_id)
@@ -740,6 +787,7 @@ class InMemoryMeetingRepository:
             groupInterests=interests,
         )
         self.participants[meeting_id] = {member_id: "alocado"}
+        self.slot_keys[meeting_id] = chave
         return self._view(meeting_id, member_id)
 
     def confirm_checkin(

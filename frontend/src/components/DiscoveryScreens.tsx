@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  formatOpenSlotLabel,
   formatWheelchairLabel,
   type InterpretedIntent,
   type MemberProfile,
@@ -9,6 +10,7 @@ import {
 } from '../data/bubblesData'
 import { ApiError, transcribeAudio } from '../services/api'
 import { Header, Icon, Logo, Stepper, type IconName, type Screen } from './Icons'
+import { RegionPicker } from './RegionPicker'
 
 /** Limite de gravação do pedido falado. */
 const MAX_RECORDING_MS = 60_000
@@ -403,26 +405,25 @@ export function Confirm({
                   value={intent.when}
                   onChange={(e) => onUpdateIntent({ ...intent, when: e.target.value })}
                 >
-                  <option value="Manhã (09h — 12h)">Manhã (09h — 12h)</option>
-                  <option value="Sábado à tarde">Sábado à tarde</option>
-                  <option value="Domingo pela manhã">Domingo pela manhã</option>
-                  <option value="Início da noite (18h — 21h)">Início da noite (18h — 21h)</option>
+                  {Array.from(
+                    new Set([intent.when, 'Manhã (09h — 12h)', 'Sábado à tarde', 'Domingo pela manhã', 'Início da noite (18h — 21h)']),
+                  ).map((slot) => (
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+                  ))}
                 </select>
               </label>
             )}
             {editingField === 'region' && (
               <>
-                <label>
-                  Região em Brasília (DF)
-                  <select
-                    value={intent.region}
-                    onChange={(e) => onUpdateIntent({ ...intent, region: e.target.value })}
-                  >
-                    <option value="Asa Sul · até 5 km">Asa Sul · até 5 km</option>
-                    <option value="Asa Norte · até 5 km">Asa Norte · até 5 km</option>
-                    <option value="Plano Piloto · até 5 km">Plano Piloto · até 5 km</option>
-                  </select>
-                </label>
+                <div className="region-field">
+                  <span>Região em Brasília (DF) · até {intent.maxRadiusKm} km</span>
+                  <RegionPicker
+                    value={intent.region.split('·')[0].trim()}
+                    onChange={(reg) => onUpdateIntent({ ...intent, region: `${reg} · até ${intent.maxRadiusKm} km` })}
+                  />
+                </div>
                 <label className="detail-toggle">
                   <input
                     type="checkbox"
@@ -511,6 +512,11 @@ export function Recommendations({
                         <span><Icon name="calendar" size={17}/>{venue.time}</span>
                         <span><Icon name="route" size={17}/>{venue.distanceLabel}</span>
                         <span><Icon name="people" size={17}/>{venue.groupSize} pessoas (3 a 8)</span>
+                        {formatOpenSlotLabel(venue.openSlotMembers) && (
+                          <span className="open-slot" data-testid="open-slot">
+                            <Icon name="people" size={17}/>{formatOpenSlotLabel(venue.openSlotMembers)}
+                          </span>
+                        )}
                       </div>
                       <div className="venue-badges">
                         <span className="venue-badge">{formatWheelchairLabel(venue.wheelchair)}</span>

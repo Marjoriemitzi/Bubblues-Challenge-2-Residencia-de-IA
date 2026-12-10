@@ -31,11 +31,16 @@ test.describe('Jornada do Membro no app (Expo Web)', () => {
 
     // Onboarding: interesses + estilo (persistidos via PUT /api/profile)
     await page.getByRole('button', { name: 'Pular' }).click()
+    // Região: busca entre as 35 RAs do DF (sem acento) e grava o nome oficial
+    await page.getByLabel('Buscar região do DF').fill('sao sebas')
+    await page.getByRole('button', { name: 'São Sebastião' }).click()
     const profileSaved = page.waitForResponse(
       (r) => r.url().endsWith('/api/profile') && r.request().method() === 'PUT',
     )
     await page.getByRole('button', { name: 'Salvar Perfil Base e começar' }).click()
-    expect((await profileSaved).status()).toBe(200)
+    const profileResponse = await profileSaved
+    expect(profileResponse.status()).toBe(200)
+    expect((await profileResponse.json()).region).toBe('São Sebastião')
 
     // Pedido em linguagem natural → NLU
     await page
@@ -48,13 +53,21 @@ test.describe('Jornada do Membro no app (Expo Web)', () => {
     // Recomendações reais (PostGIS + pgvector + Gate de Auditoria) vindas do seed [E2E]
     const recResponse = await recommendations
     expect(recResponse.status()).toBe(200)
-    const venues = (await recResponse.json()) as Array<{ name: string; isPublicVerified: boolean }>
+    const venues = (await recResponse.json()) as Array<{
+      name: string
+      isPublicVerified: boolean
+      openSlotMembers?: number | null
+    }>
     expect(venues.length).toBeGreaterThan(0)
     expect(venues[0].name).toContain('[E2E]')
     expect(venues.every((v) => v.isPublicVerified)).toBe(true)
 
     const enterSlot = page.getByRole('button', { name: 'Entrar no Slot de Pareamento' }).first()
     await expect(enterSlot).toBeVisible()
+    // Slot em formação (o E2E de backend deixa um): o card mostra só quantas pessoas já entraram
+    if (venues.some((v) => v.openSlotMembers)) {
+      await expect(page.getByText(/(pessoa já entrou|pessoas já entraram)$/).first()).toBeVisible()
+    }
 
     const slotResponse = page.waitForResponse((r) => r.url().endsWith('/api/meetings/slots'))
     await enterSlot.click()

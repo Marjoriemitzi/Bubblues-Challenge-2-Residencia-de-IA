@@ -88,3 +88,11 @@ def test_cors_preflight(client: httpx.Client) -> None:
     )
     assert r.status_code == 200
     assert r.headers.get("access-control-allow-origin") == origin
+
+
+def test_regiao_do_perfil_aceita_ras_do_df_e_recusa_fora_do_df(client, member):
+    r = client.put("/api/profile", headers=member["headers"], json={"region": "sol nascente"})
+    assert r.status_code == 200
+    assert r.json()["region"] == "Sol Nascente/Pôr do Sol"
+    r = client.put("/api/profile", headers=member["headers"], json={"region": "Copacabana"})
+    assert r.status_code == 422
