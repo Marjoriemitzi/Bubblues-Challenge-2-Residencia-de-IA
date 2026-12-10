@@ -19,10 +19,12 @@ ETIQUETAS_DESCRITIVAS = (
 )
 
 
-def texto_do_lugar(nome, categoria, tags):
+def texto_do_lugar(nome, categoria, tags, reviews_resumo=None):
     """Monta o texto do lugar. Sempre com os mesmos campos, na mesma ordem."""
     partes = [f"nome: {nome}", f"categoria: {categoria}"]
     partes += [f"{c}: {tags[c]}" for c in ETIQUETAS_DESCRITIVAS if c in tags]
+    if reviews_resumo and str(reviews_resumo).strip():
+        partes.append(f"avaliacoes: {str(reviews_resumo).strip()}")
     return ". ".join(partes)
 
 
@@ -47,10 +49,19 @@ def main():
     parser.add_argument("--lote", type=int, default=64)
     args = parser.parse_args()
 
-    filtro = "" if args.todos else "WHERE embedding IS NULL"
+    filtro = "" if args.todos else "WHERE p.embedding IS NULL"
     with conectar() as conexao:
         linhas = conexao.execute(
-            f"SELECT place_id, nome, categoria, tags FROM places {filtro} ORDER BY place_id"
+            f"""
+            SELECT p.place_id, p.nome, p.categoria, p.tags, g.reviews_resumo
+            FROM places p
+            LEFT JOIN google_avaliacoes g
+              ON g.osm_type = p.osm_type
+             AND g.osm_id = p.osm_id
+             AND g.status = 'encontrado'
+            {filtro}
+            ORDER BY p.place_id
+            """
         ).fetchall()
         if not linhas:
             print("Nenhum lugar para processar.")
@@ -59,7 +70,10 @@ def main():
         modelo = carregar_modelo()
         for inicio in range(0, len(linhas), args.lote):
             lote = linhas[inicio:inicio + args.lote]
-            textos = [texto_do_lugar(nome, categoria, tags) for _, nome, categoria, tags in lote]
+            textos = [
+                texto_do_lugar(nome, categoria, tags, reviews_resumo)
+                for _, nome, categoria, tags, reviews_resumo in lote
+            ]
             vetores = modelo.encode(textos, normalize_embeddings=True, batch_size=args.lote)
             with conexao.transaction(), conexao.cursor() as cursor:
                 cursor.executemany(

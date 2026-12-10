@@ -41,7 +41,7 @@ SQL_CANDIDATOS = """
     SELECT
         p.place_id, p.nome, p.categoria, p.tipo_categoria,
         p.latitude, p.longitude, p.osm_id, p.osm_type,
-        p.tags, p.nota_google, p.nota_app,
+        p.tags, p.nota_google, p.total_avaliacoes_google, p.nota_app,
         ST_Distance(p.geom::geography, o.ponto) AS distancia_m,
         1 - (p.embedding <=> %(vetor)s::vector) AS similaridade
     FROM places p
@@ -130,6 +130,7 @@ def _pontuar(linha, etiquetas_desejadas):
         linha["nota_app"],
         linha["tags"],
         etiquetas_desejadas,
+        total_avaliacoes_google=linha.get("total_avaliacoes_google"),
     )
     return {"linha": linha, "fatores": fatores, "total": total}
 
