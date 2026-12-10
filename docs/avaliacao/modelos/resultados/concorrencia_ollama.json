@@ -1,0 +1,46 @@
+{
+ "qwen2.5:7b x1": {
+  "parede_s": 16.2,
+  "por_pedido_s": [
+   16.2
+  ]
+ },
+ "qwen2.5:7b x2": {
+  "parede_s": 22.8,
+  "por_pedido_s": [
+   10.5,
+   22.8
+  ]
+ },
+ "qwen2.5:7b x4": {
+  "parede_s": 56.4,
+  "por_pedido_s": [
+   23.7,
+   38.0,
+   11.9,
+   56.4
+  ]
+ },
+ "qwen2.5:14b x1": {
+  "parede_s": 34.7,
+  "por_pedido_s": [
+   34.7
+  ]
+ },
+ "qwen2.5:14b x2": {
+  "parede_s": 68.3,
+  "por_pedido_s": [
+   68.3,
+   36.6
+  ]
+ },
+ "qwen2.5:14b x4": {
+  "parede_s": 131.5,
+  "por_pedido_s": [
+   131.5,
+   32.4,
+   63.3,
+   93.8
+  ]
+ }
+}
