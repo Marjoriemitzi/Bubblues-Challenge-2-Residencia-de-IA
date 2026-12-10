@@ -1,0 +1,55 @@
+# Stack de testes E2E: Postgres + API reais, sem Airflow e sem LLM (modo deterministico).
+# Uso:
+#   docker compose -p bubbles-e2e -f docker-compose.yml -f docker-compose.e2e.yml up -d --build --wait postgres api
+#   ./tests/e2e/seed.sh
+# Portas isoladas (55432 / 18000) para nao conflitar com o ambiente de desenvolvimento.
+services:
+  postgres:
+    container_name: !reset null
+    environment:
+      POSTGRES_PASSWORD: e2e_password
+    ports: !override
+      - "127.0.0.1:55432:5432"
+    volumes: !override
+      - e2e_pgdata:/var/lib/postgresql/data
+      - ./data-pipeline/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/db/schema_backend.sql:/docker-entrypoint-initdb.d/02-schema-backend.sql:ro
+
+  db-migrate:
+    container_name: !reset null
+    environment:
+      PGPASSWORD: e2e_password
+
+  api:
+    container_name: !reset null
+    env_file: !reset []
+    environment:
+      APP_ENV: test
+      APP_DEBUG: "false"
+      DB_PASSWORD: e2e_password
+      JWT_SECRET_KEY: e2e-secret-not-for-production-0123456789
+      RETRIEVAL_MODE: deterministic
+      COMMUNICATION_MODE: deterministic
+      COMMUNICATION_AUDIO_ENABLED: "false"
+      DEEPSEEK_API_KEY: ""
+      WARMUP_EMBEDDINGS_ON_START: "false"
+      WARMUP_WHISPER_ON_START: "false"
+      WHISPER_MODEL: small
+      LANGFUSE_TRACING_ENABLED: "false"
+      CORS_ORIGINS: http://localhost:8081,http://localhost:4173,http://localhost:5173
+      HF_HOME: /hf-cache
+    ports: !override
+      - "127.0.0.1:18000:8000"
+    volumes: !override
+      - e2e_hf_cache:/hf-cache
+
+  airflow-init:
+    profiles: ["airflow"]
+  airflow-scheduler:
+    profiles: ["airflow"]
+  airflow-webserver:
+    profiles: ["airflow"]
+
+volumes:
+  e2e_pgdata:
+  e2e_hf_cache:

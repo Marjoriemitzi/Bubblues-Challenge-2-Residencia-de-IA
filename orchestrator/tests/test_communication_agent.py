@@ -2,7 +2,9 @@
 
 import pytest
 
-from orchestrator.communication_agent import CommunicationAgent, criar_comunicacao, montar_fatos, verificar
+from orchestrator.communication_agent import (
+    CommunicationAgent, criar_comunicacao, destaques_legiveis, montar_fatos, verificar,
+)
 from orchestrator.communication import resumo_do_pedido
 from orchestrator.llm_client import LLMError
 from orchestrator.llm_fake import LLMFalso, texto
@@ -232,3 +234,19 @@ def test_aviso_e_confirmacao_usam_o_mesmo_formato_de_km():
     resposta = communication_agent(s)["final_response"]
 
     assert "Distância máxima: 1,5 km." in resposta and "ampliado de 1,5 km para 3 km" in resposta
+
+
+def test_destaques_sem_notas_repetidas_e_sem_sintaxe_de_tag():
+    notas = ["Estabelecimento verificado e público no OpenStreetMap (https://www.openstreetmap.org/node/1).",
+             "Acessibilidade: wheelchair=não especificado.", "Nível de ruído: não informado.",
+             "Horário de funcionamento: Mo-Su 08:00-22:00 (compatível com o pedido)."]
+    d = destaques_legiveis(notas, ["amenity=cafe", "cuisine=coffee_shop;sandwich", "outdoor_seating=yes"])
+    assert d == ["Horário de funcionamento: Mo-Su 08:00-22:00 (compatível com o pedido).",
+                 "Tipo de lugar: café; culinária: cafeteria, sanduíches; mesas ao ar livre."]
+    assert not any("=" in x or "OpenStreetMap" in x for x in d)
+
+
+def test_destaques_mantem_acessibilidade_conhecida_e_ruido_registrado():
+    d = destaques_legiveis(["Acessibilidade: wheelchair=yes.", "Nível de ruído: baixo."], ["leisure=park", "wheelchair=yes"])
+    assert d == ["Acessível para cadeira de rodas.", "Nível de ruído: baixo.", "Tipo de lugar: parque."]
+    assert montar_fatos(estado())["lugares"][0]["destaques"] == ["Acessível para cadeira de rodas.", "Tipo de lugar: café."]

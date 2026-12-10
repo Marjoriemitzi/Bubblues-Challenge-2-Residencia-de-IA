@@ -12,7 +12,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt /app/backend/requirements.txt
-RUN pip install --no-cache-dir -r /app/backend/requirements.txt
+# torch CPU-only: evita baixar CUDA (~2 GB) em uma VM sem GPU.
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu \
+    -r /app/backend/requirements.txt
 
 COPY backend /app/backend
 COPY orchestrator /app/orchestrator

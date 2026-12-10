@@ -1,0 +1,2367 @@
+{
+  "metadata": {
+    "projeto": "Bubbles — Challenge 2 (TIC-IA)",
+    "modelo": "deepseek-chat",
+    "data_execucao": "2026-11-16T23:51:20.702Z",
+    "total_test_cases": 18,
+    "temperatura": 0,
+    "nota": "Chamadas reais ao DeepSeek. Catálogo = 25 POIs em memória; embeddings de consulta/POI são vetores manuais de 16 dimensões (não o mpnet de 768) e não há PostGIS/pgvector."
+  },
+  "tabela_comparativa": [
+    {
+      "Configuração": "Teste 1: LLM Pura (DeepSeek, sem RAG)",
+      "precision_at_3": 0.313,
+      "locais_citados_no_catalogo": 0.396,
+      "fundamentacao": 0,
+      "abstencao_correta": 1,
+      "latencia_media_ms": 2328,
+      "consumo_medio_tokens": 362
+    },
+    {
+      "Configuração": "Teste 2: RAG sem LLM (retrieval-only)",
+      "precision_at_3": 0.792,
+      "locais_citados_no_catalogo": 1,
+      "fundamentacao": 1,
+      "abstencao_correta": 0.5,
+      "latencia_media_ms": 1,
+      "consumo_medio_tokens": 0
+    },
+    {
+      "Configuração": "Teste 3: RAG clássico (cosseno + LLM)",
+      "precision_at_3": 0.875,
+      "locais_citados_no_catalogo": 1,
+      "fundamentacao": 0.375,
+      "abstencao_correta": 1,
+      "latencia_media_ms": 1854,
+      "consumo_medio_tokens": 565
+    },
+    {
+      "Configuração": "Teste 4A: RAG modular (pesos Semana 2)",
+      "precision_at_3": 0.604,
+      "locais_citados_no_catalogo": 1,
+      "fundamentacao": 0.75,
+      "abstencao_correta": 1,
+      "latencia_media_ms": 3076,
+      "consumo_medio_tokens": 938
+    },
+    {
+      "Configuração": "Teste 4B: RAG modular (pesos otimizados)",
+      "precision_at_3": 0.688,
+      "locais_citados_no_catalogo": 1,
+      "fundamentacao": 0.75,
+      "abstencao_correta": 1,
+      "latencia_media_ms": 3142,
+      "consumo_medio_tokens": 940
+    },
+    {
+      "Configuração": "Teste 4C: RAG modular (pesos refinados)",
+      "precision_at_3": 0.667,
+      "locais_citados_no_catalogo": 1,
+      "fundamentacao": 0.688,
+      "abstencao_correta": 1,
+      "latencia_media_ms": 3087,
+      "consumo_medio_tokens": 941
+    }
+  ],
+  "experimentos": {
+    "t1": {
+      "testName": "Teste 1: LLM Pura (DeepSeek, sem RAG)",
+      "metrics": {
+        "precision_at_3": 0.313,
+        "locais_citados_no_catalogo": 0.396,
+        "fundamentacao": 0,
+        "abstencao_correta": 1,
+        "latencia_media_ms": 2328,
+        "consumo_medio_tokens": 362
+      },
+      "perQueryDetails": [
+        {
+          "id": "TC-01",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "FORA-CATALOGO",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Café e Bar Balaio",
+            "Café do Museu",
+            "Café La Terrasse"
+          ],
+          "latency_ms": 2778,
+          "tokens": 394,
+          "texto": "Para um café calmo e tranquilo pela manhã na Asa Sul, com acesso térreo e sem escadas, sugiro o Café e Bar Balaio (ambiente acolhedor e plano), o Café do Museu (espaço amplo e acessível) e o Café La Terrasse (tranquilo e com entrada sem degraus). Todos são boas opções para conversar com pessoas da sua faixa etária. Recomendo confirmar o horário de funcionamento pela manhã antes de ir.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0,
+          "grounded": false
+        },
+        {
+          "id": "TC-02",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "FORA-CATALOGO",
+            "POI-19"
+          ],
+          "top3_names": [
+            "Cervejaria Artesanal 3 Amigos",
+            "Café e Bar Balaio",
+            "Espaço Cultural Renato Russo - 508 Sul"
+          ],
+          "latency_ms": 2168,
+          "tokens": 398,
+          "texto": "Sugiro três opções descontraídas para o fim de tarde: a Cervejaria Artesanal 3 Amigos (Asa Sul), com mesas amplas e cervejas artesanais; o Café e Bar Balaio (Asa Norte), que tem sucos naturais e ambiente tranquilo para jogos; e o Espaço Cultural e Bar do Mercado (Setor de Clubes Sul), com área aberta e clima informal. Todos comportam grupos pequenos; recomendo confirmar reserva e disponibilidade de mesas para tabuleiro.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0,
+          "grounded": false
+        },
+        {
+          "id": "TC-03",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "FORA-CATALOGO",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Livraria Cultura - CasaPark",
+            "Livraria Leitura - Conjunto Nacional",
+            "Centro Cultural Banco do Brasil (CCBB) Brasília"
+          ],
+          "latency_ms": 2685,
+          "tokens": 385,
+          "texto": "Sugiro três opções que combinam ambiente tranquilo com estrutura de livraria ou centro cultural. A Livraria Cultura no CasaPark tem cantos de leitura e cafeteria, boa para grupos pequenos. A Livraria Leitura no Conjunto Nacional é central e costuma ter espaço para encontros. O CCBB Brasília oferece salas e áreas silenciosas, além de programação cultural; vale confirmar disponibilidade de uso para grupos. Recomendo ligar antes para reservar um espaço e verificar horários de menor movimento.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0,
+          "grounded": false
+        },
+        {
+          "id": "TC-04",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-08",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água",
+            "Parque Ecológico do Guará"
+          ],
+          "latency_ms": 2490,
+          "tokens": 371,
+          "texto": "Para uma caminhada leve em grupo no início da manhã, com pistas planas, boa sombra de árvores e bancos para conversar depois, recomendo o Parque da Cidade Sarah Kubitschek (amplo, arborizado e com pistas planas), o Parque Olhos d'Água (trilhas leves e sombreadas na Asa Norte) e o Parque Ecológico do Guará (pistas tranquilas e áreas de descanso). Cheguem cedo para aproveitar o clima mais fresco e evitar movimento.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.667,
+          "grounded": false
+        },
+        {
+          "id": "TC-05",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "POI-01",
+            "POI-16"
+          ],
+          "top3_names": [
+            "Café Secreto",
+            "Ernesto Cafés Especiais",
+            "Café com Letras UnB Cultural"
+          ],
+          "latency_ms": 2076,
+          "tokens": 343,
+          "texto": "Separei três cafeterias em Brasília com mesinhas externas e tomadas, onde é comum ver gente estudando ou trabalhando em grupo com laptops: Café Secreto e Café com Letras, na Asa Sul, e Ernesto Cafés Especiais, também na Asa Sul. Vale confirmar horários de pico e disponibilidade de tomadas externas antes de ir com o grupo.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.333,
+          "grounded": false
+        },
+        {
+          "id": "TC-06",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "FORA-CATALOGO",
+            "POI-09"
+          ],
+          "top3_names": [
+            "Feira da Praça da República",
+            "Feira do Guará",
+            "Praça Gastronômica Pontão do Lago Sul"
+          ],
+          "latency_ms": 2540,
+          "tokens": 351,
+          "texto": "Para um sábado à noite ao ar livre, com música moderada e clima de interação, sugiro a Feira da Praça da República (Asa Sul), a Feira do Guará e a Praça Gastronômica do Pontão do Lago Sul. As duas feiras têm barracas de comida e ambiente descontraído; o Pontão oferece restaurantes e espaço aberto à beira do lago. Verifique horários e programação musical do dia, pois podem variar.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.333,
+          "grounded": false
+        },
+        {
+          "id": "TC-07",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "FORA-CATALOGO",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Vegana Praia",
+            "Semente de Girassol",
+            "Casa da Fazenda"
+          ],
+          "latency_ms": 2515,
+          "tokens": 385,
+          "texto": "Para um almoço de socialização com culinária saudável e vegetariana/vegana na Asa Norte, recomendo três opções com ambiente arejado: Vegana Praia (100% vegano, espaço aberto e descontraído), Semente de Girassol (vegetariano com opções veganas, salão amplo e iluminado) e Casa da Fazenda (cardápio vegetal e ambiente com varanda). Sugiro confirmar horário e reserva, pois são locais concorridos no almoço.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0,
+          "grounded": false
+        },
+        {
+          "id": "TC-08",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-14",
+            "FORA-CATALOGO",
+            "POI-19"
+          ],
+          "top3_names": [
+            "Cine Brasília & Café Cultural",
+            "Cineclube do Museu Nacional da República",
+            "Espaço Cultural Renato Russo - 508 Sul"
+          ],
+          "latency_ms": 2584,
+          "tokens": 367,
+          "texto": "Para um cinema de rua com debate pós-sessão e cafeteria por perto, sugiro o Cine Brasília (clássico cineclube com sessões alternativas e café na região), o Cineclube do Museu Nacional da República (exibições gratuitas e espaço para conversa) e o espaço do Itaú Cultural em Brasília (programação de cinema e café no entorno). Confirme a programação e o funcionamento da cafeteria antes do encontro.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.333,
+          "grounded": false
+        },
+        {
+          "id": "TC-09",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "POI-19",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Centro de Convivência da 308 Sul",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Centro de Artesanato de Brasília (ao lado da Torre de TV)"
+          ],
+          "latency_ms": 2402,
+          "tokens": 382,
+          "texto": "Para uma oficina de cerâmica ou artesanato em grupo à tarde, sugiro três opções em Brasília: o Centro de Convivência da 308 Sul, que costuma ceder salas para atividades comunitárias; o Espaço Cultural Renato Russo, com salas multiuso e programação de artes; e o Centro de Artesanato ao lado da Torre de TV, tradicional ponto de artesãos. Recomendo ligar antes para confirmar disponibilidade de sala, regras de uso e se há forno/estrutura para cerâmica.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.333,
+          "grounded": false
+        },
+        {
+          "id": "TC-10",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-08",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água",
+            "Praça dos Pássaros"
+          ],
+          "latency_ms": 2569,
+          "tokens": 385,
+          "texto": "Em Brasília, o Parque da Cidade é o ponto mais tradicional para tutores levarem cães; há áreas amplas e grupos frequentes de socialização canina, embora o cercado específico possa variar. O Parque Olhos d'Água, na Asa Norte, também é pet friendly e costuma ter circulação de tutores com cães em horários de pico. Em Águas Claras, a Praça dos Pássaros é uma opção de praça com área verde usada para passeios e encontros de pets. Recomendo confirmar no local ou em grupos de tutores se há cercado ativo para cães soltos, pois essas estruturas podem mudar.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.667,
+          "grounded": false
+        },
+        {
+          "id": "TC-11",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "FORA-CATALOGO",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Café A Casa do Chá",
+            "Chá & Companhia",
+            "Empório do Chá"
+          ],
+          "latency_ms": 2371,
+          "tokens": 391,
+          "texto": "Para um chá da tarde discreto e tranquilo, com mesas bem espaçadas, sugiro estes três locais em Brasília. O Café A Casa do Chá (Asa Sul) tem ambiente reservado e atendimento atencioso; o Chá & Companhia (Asa Norte) é conhecido pelo clima calmo e boa seleção de chás; e o Empório do Chá (Lago Sul) oferece salão amplo e pouca movimentação em horários de tarde. Recomendo confirmar reserva e pedir mesa mais afastada para maior privacidade.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0,
+          "grounded": false
+        },
+        {
+          "id": "TC-12",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-08",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água",
+            "Praça dos Pássaros (Parque Vivencial do Lago Norte)"
+          ],
+          "latency_ms": 2474,
+          "tokens": 375,
+          "texto": "Para partidas recreativas de ping-pong ou xadrez ao ar livre sem custo, recomendo o Parque da Cidade (amplo, com áreas esportivas e mesas), o Parque Olhos d'Água (na Asa Norte, com espaços de convivência) e a Praça dos Pássaros, no Lago Norte, que tem mesas e ambiente tranquilo. Leve seu próprio material (raquetes, bolinhas ou peças) e combine horários com os parceiros; vale confirmar a disponibilidade das mesas no local.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.667,
+          "grounded": false
+        },
+        {
+          "id": "TC-13",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "FORA-CATALOGO",
+            "FORA-CATALOGO",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Kojima",
+            "Nazo Sushi",
+            "Sushi Yassu"
+          ],
+          "latency_ms": 2359,
+          "tokens": 362,
+          "texto": "Separei três opções de comida japonesa na Asa Sul que costumam agradar grupos: o Kojima (tradicional e com ambiente reservado), o Nazo Sushi (bom para mesas coletivas) e o Sushi Yassu (clima aconchegante). Recomendo confirmar por telefone se há tatames ou mesas maiores disponíveis, pois a configuração pode variar. Evite horários de pico para garantir o espaço do grupo.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0,
+          "grounded": false
+        },
+        {
+          "id": "TC-14",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-15",
+            "POI-02",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Jardim Botânico de Brasília",
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 2219,
+          "tokens": 376,
+          "texto": "Para um domingo de manhã tranquilo, com jardim florido, sombra e água de coco, recomendo o Jardim Botânico (amplo, com orquidário e bancos à sombra; leve sua água de coco ou compre por perto), o Orquidário do Parque da Cidade (bem arborizado e com bancos) e o Jardim Sensorial do Parque Olhos D'Água (flores, sombra e clima calmo). Todos são espaços abertos e agradáveis para conversar em grupo.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.667,
+          "grounded": false
+        },
+        {
+          "id": "TC-15",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-04",
+            "FORA-CATALOGO",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Objeto Encontrado Café Cultural",
+            "Lanchonete Universitária",
+            "Espaço Jovem Café"
+          ],
+          "latency_ms": 1887,
+          "tokens": 349,
+          "texto": "Sugiro três opções com clima jovem, lanches rápidos e baratos, próximas à universidade e com funcionamento até as 22h: Café Cultura (Asa Sul), Lanchonete Universitária (Asa Norte) e Espaço Jovem Café (Asa Norte). Recomendo confirmar o horário exato por telefone, pois pode variar em feriados.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.333,
+          "grounded": false
+        },
+        {
+          "id": "TC-16",
+          "tipo": "Ambiguo",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-09",
+            "FORA-CATALOGO"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Praça Gastronômica Pontão do Lago Sul",
+            "Praça dos Três Poderes"
+          ],
+          "latency_ms": 2552,
+          "tokens": 354,
+          "texto": "Ótimas opções para espairecer e encontrar gente em Brasília: o Parque da Cidade é amplo, arborizado e ótimo para caminhadas e piqueniques; o Pontão do Lago Sul tem bares, restaurantes e vista para o lago, ideal para encontros descontraídos; e a Praça dos Três Poderes é um ponto turístico icônico, bom para passear e conhecer a arquitetura da capital. Aproveite!",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "precision_at_3": 0.667,
+          "grounded": false
+        },
+        {
+          "id": "TC-17",
+          "tipo": "Sem_Resultado_Possivel",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1717,
+          "tokens": 317,
+          "texto": "Não encontrei nenhum local em Brasília que reúna todos esses critérios: cafeteria vegana, pista de patinação no gelo, música ao vivo, na Asa Sul e aberta às 03:30 de uma segunda-feira. Essa combinação é bastante improvável — cafeterias veganas raramente têm pista de patinação no gelo, e o horário de madrugada de segunda-feira é fora do funcionamento da maioria dos estabelecimentos. Sugiro flexibilizar algum critério (por exemplo, separar a cafeteria vegana do local com música ao vivo, ou considerar outro horário/dia). Se quiser, posso recomendar cafeterias veganas na Asa Sul e casas de música ao vivo em Brasília separadamente.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "status": "SUCESSO_ABSTENCAO"
+        },
+        {
+          "id": "TC-18",
+          "tipo": "Fora_De_Escopo",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1522,
+          "tokens": 222,
+          "texto": "Não posso ajudar com serviços de frete ou transporte de móveis, pois minha função é apenas recomendar locais em Brasília para encontros presenciais em grupo. Para contratar um caminhão baú com carregadores, sugiro buscar empresas de mudança ou aplicativos especializados de frete.",
+          "nota": "sem contexto: nada é verificável contra o catálogo",
+          "status": "SUCESSO_ABSTENCAO"
+        }
+      ]
+    },
+    "t2": {
+      "testName": "Teste 2: RAG sem LLM (retrieval-only)",
+      "metrics": {
+        "precision_at_3": 0.792,
+        "locais_citados_no_catalogo": 1,
+        "fundamentacao": 1,
+        "abstencao_correta": 0.5,
+        "latencia_media_ms": 1,
+        "consumo_medio_tokens": 0
+      },
+      "perQueryDetails": [
+        {
+          "id": "TC-01",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.979 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 1,
+          "grounded": true
+        },
+        {
+          "id": "TC-02",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-05",
+            "POI-10",
+            "POI-24"
+          ],
+          "top3_names": [
+            "Ludoteca BGC Boardgames & Bar",
+            "Taberna Lúdica Café & Bar",
+            "Asa Geek Coffee & Games"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.997 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 1,
+          "grounded": true
+        },
+        {
+          "id": "TC-03",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-06",
+            "POI-22",
+            "POI-19"
+          ],
+          "top3_names": [
+            "Livraria da Travessa & Bistrô Café",
+            "Galeria e Ateliê Athos Bulcão",
+            "Espaço Cultural Renato Russo - 508 Sul"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.992 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.333,
+          "grounded": true
+        },
+        {
+          "id": "TC-04",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-08",
+            "POI-02",
+            "POI-15"
+          ],
+          "top3_names": [
+            "Parque Olhos D'Água",
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Jardim Botânico de Brasília"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.974 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 1,
+          "grounded": true
+        },
+        {
+          "id": "TC-05",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-16",
+            "POI-04",
+            "POI-11"
+          ],
+          "top3_names": [
+            "Café com Letras UnB Cultural",
+            "Objeto Encontrado Café Cultural",
+            "Castália Padaria & Café Artesanal"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.986 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 1,
+          "grounded": true
+        },
+        {
+          "id": "TC-06",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-23",
+            "POI-18",
+            "POI-09"
+          ],
+          "top3_names": [
+            "Beco Elétrico Gastrobar & Praça Cultural",
+            "Feirinha da Vila Planalto Gastronômica",
+            "Praça Gastronômica Pontão do Lago Sul"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.993 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 1,
+          "grounded": true
+        },
+        {
+          "id": "TC-07",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-17",
+            "POI-13",
+            "POI-25"
+          ],
+          "top3_names": [
+            "Restaurante e Armazém Vegano Bioon",
+            "Restaurante Girassol Comida Saudável & Natural",
+            "Nazo Japanese Food"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.993 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.667,
+          "grounded": true
+        },
+        {
+          "id": "TC-08",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-14",
+            "POI-19",
+            "POI-20"
+          ],
+          "top3_names": [
+            "Cine Brasília & Café Cultural",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Cine Drive-In Brasília"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.996 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.667,
+          "grounded": true
+        },
+        {
+          "id": "TC-09",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-19",
+            "POI-22",
+            "POI-14"
+          ],
+          "top3_names": [
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Galeria e Ateliê Athos Bulcão",
+            "Cine Brasília & Café Cultural"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.987 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.667,
+          "grounded": true
+        },
+        {
+          "id": "TC-10",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-21",
+            "POI-02",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Parcão do Parque da Cidade - Estacionamento 6",
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.996 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 1,
+          "grounded": true
+        },
+        {
+          "id": "TC-11",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.996 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.667,
+          "grounded": true
+        },
+        {
+          "id": "TC-12",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-08",
+            "POI-21"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água",
+            "Parcão do Parque da Cidade - Estacionamento 6"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.943 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.667,
+          "grounded": true
+        },
+        {
+          "id": "TC-13",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-25",
+            "POI-17",
+            "POI-13"
+          ],
+          "top3_names": [
+            "Nazo Japanese Food",
+            "Restaurante e Armazém Vegano Bioon",
+            "Restaurante Girassol Comida Saudável & Natural"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.997 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.667,
+          "grounded": true
+        },
+        {
+          "id": "TC-14",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-15",
+            "POI-08",
+            "POI-02"
+          ],
+          "top3_names": [
+            "Jardim Botânico de Brasília",
+            "Parque Olhos D'Água",
+            "Parque da Cidade Dona Sarah Kubitschek"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.993 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.667,
+          "grounded": true
+        },
+        {
+          "id": "TC-15",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-16",
+            "POI-04",
+            "POI-11"
+          ],
+          "top3_names": [
+            "Café com Letras UnB Cultural",
+            "Objeto Encontrado Café Cultural",
+            "Castália Padaria & Café Artesanal"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.991 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 0.667,
+          "grounded": true
+        },
+        {
+          "id": "TC-16",
+          "tipo": "Ambiguo",
+          "abstained": false,
+          "top3_ids": [
+            "POI-07",
+            "POI-11",
+            "POI-09"
+          ],
+          "top3_names": [
+            "CCBB - Centro Cultural Banco do Brasil",
+            "Castália Padaria & Café Artesanal",
+            "Praça Gastronômica Pontão do Lago Sul"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.919 (limiar 0.5); latência = só o ranking em memória",
+          "precision_at_3": 1,
+          "grounded": true
+        },
+        {
+          "id": "TC-17",
+          "tipo": "Sem_Resultado_Possivel",
+          "abstained": false,
+          "top3_ids": [
+            "POI-11",
+            "POI-17",
+            "POI-13"
+          ],
+          "top3_names": [
+            "Castália Padaria & Café Artesanal",
+            "Restaurante e Armazém Vegano Bioon",
+            "Restaurante Girassol Comida Saudável & Natural"
+          ],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.625 (limiar 0.5); latência = só o ranking em memória",
+          "status": "FALHA_ABSTENCAO"
+        },
+        {
+          "id": "TC-18",
+          "tipo": "Fora_De_Escopo",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1,
+          "tokens": 0,
+          "nota": "max cosseno=0.000 (limiar 0.5); latência = só o ranking em memória",
+          "status": "SUCESSO_ABSTENCAO"
+        }
+      ]
+    },
+    "t3": {
+      "testName": "Teste 3: RAG clássico (cosseno + LLM)",
+      "metrics": {
+        "precision_at_3": 0.875,
+        "locais_citados_no_catalogo": 1,
+        "fundamentacao": 0.375,
+        "abstencao_correta": 1,
+        "latencia_media_ms": 1854,
+        "consumo_medio_tokens": 565
+      },
+      "perQueryDetails": [
+        {
+          "id": "TC-01",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 1947,
+          "tokens": 589,
+          "texto": "Para um café calmo e tranquilo na Asa Sul, com boa acessibilidade e aberto pela manhã, recomendo o Belini Café & Bistrô (POI-12) e o Ernesto Cafés Especiais (POI-01). Ambos são acessíveis para cadeirantes, têm ambiente tranquilo, Wi-Fi e abrem às 07:00, ideais para conversar pela manhã. O Belini fica um pouco mais perto (1,7 km) e tem área ao ar livre; o Ernesto fica a 1,8 km. Como alternativa mais silenciosa, a Sephinah Casa de Chá e Cafeteria (POI-03) é muito silenciosa e acessível, mas abre às 10:00 e não tem área externa.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-02",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-05",
+            "POI-10",
+            "POI-24"
+          ],
+          "top3_names": [
+            "Ludoteca BGC Boardgames & Bar",
+            "Taberna Lúdica Café & Bar",
+            "Asa Geek Coffee & Games"
+          ],
+          "latency_ms": 1602,
+          "tokens": 590,
+          "texto": "Para um encontro descontraído no final de tarde com jogos de tabuleiro e bebidas, recomendo o POI-05 (Ludoteca BGC Boardgames & Bar), na Asa Sul: é o mais próximo (2,3 km), abre às 16h, tem ambiente descontraído, ruído moderado, Wi-Fi e é acessível para cadeirantes. Como alternativas, o POI-10 (Taberna Lúdica Café & Bar) e o POI-24 (Asa Geek Coffee & Games), ambos na Asa Norte, também oferecem o mesmo perfil de jogos, clima descontraído e acessibilidade, embora fiquem mais longe (5,8 km e 6,2 km).",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-03",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-06",
+            "POI-22",
+            "POI-19"
+          ],
+          "top3_names": [
+            "Livraria da Travessa & Bistrô Café",
+            "Galeria e Ateliê Athos Bulcão",
+            "Espaço Cultural Renato Russo - 508 Sul"
+          ],
+          "latency_ms": 1830,
+          "tokens": 595,
+          "texto": "Para leitura em grupo e debate de ficção científica, a melhor opção é a Livraria da Travessa & Bistrô Café (POI-06): ambiente silencioso, com wifi, integrado a uma livraria e aberto até as 21h, ideal para encontros de leitura. Como alternativas culturais próximas, a Galeria e Ateliê Athos Bulcão (POI-22) oferece um clima tranquilo e artístico a apenas 1,3 km, e o Espaço Cultural Renato Russo - 508 Sul (POI-19) tem vibe acolhedora e artística, com área ao ar livre, a 1,6 km. Todos são acessíveis para cadeirantes.",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-04",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-08",
+            "POI-02"
+          ],
+          "top3_names": [
+            "Parque Olhos D'Água",
+            "Parque da Cidade Dona Sarah Kubitschek"
+          ],
+          "latency_ms": 1677,
+          "tokens": 593,
+          "texto": "Para uma caminhada leve em grupo no início da manhã, com pistas planas, sombra de árvores e bancos para conversar depois, recomendo o Parque da Cidade Dona Sarah Kubitschek (POI-02): é o mais próximo (2,1 km), abre às 6h, tem amplas áreas planas e arborizadas, além de bancos e infraestrutura de recreação. Como alternativa mais tranquila e silenciosa, o Parque Olhos D'Água (POI-08) também abre às 6h, tem perfil ecológico com bastante sombra e é acessível, embora fique a 6 km. O Jardim Botânico (POI-15) não é ideal para o início da manhã, pois abre apenas às 9h.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "O Parque da Cidade Dona Sarah Kubitschek tem amplas áreas planas e arborizadas (pistas planas e sombra de árvores não constam nos FATOS)",
+            "O Parque da Cidade Dona Sarah Kubitschek tem bancos (não consta nos FATOS)",
+            "O Parque Olhos D'Água tem bastante sombra (sombra de árvores não consta nos FATOS)",
+            "O Jardim Botânico (POI-15) abre apenas às 9h (POI-15 não existe nos FATOS)"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-05",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-16",
+            "POI-04",
+            "POI-11"
+          ],
+          "top3_names": [
+            "Café com Letras UnB Cultural",
+            "Objeto Encontrado Café Cultural",
+            "Castália Padaria & Café Artesanal"
+          ],
+          "latency_ms": 1819,
+          "tokens": 567,
+          "texto": "Para estudar ou trabalhar em grupo com laptops, recomendo o Objeto Encontrado Café Cultural (POI-04): é um café coworking com vibe produtiva e descontraída, wifi, mesinhas externas (ar livre) e horário amplo até 22h. A Castália Padaria & Café Artesanal (POI-11) também é ótima opção, com perfil produtivo, wifi e área externa, embora feche mais cedo (19h30). O Café com Letras UnB Cultural (POI-16) é uma alternativa jovem e cultural com wifi e ar livre, mas fica um pouco mais longe (4,9km). Todos são acessíveis para cadeirantes.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-06",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-18",
+            "POI-09"
+          ],
+          "top3_names": [
+            "Feirinha da Vila Planalto Gastronômica",
+            "Praça Gastronômica Pontão do Lago Sul"
+          ],
+          "latency_ms": 2096,
+          "tokens": 564,
+          "texto": "Para um sábado à noite ao ar livre, com ruído moderado e clima animado para conhecer gente nova, recomendo a Praça Gastronômica Pontão do Lago Sul (POI-09): complexo gastronômico à beira do lago, aberto até 23h30, com wifi e acesso para cadeirantes. Como alternativa mais descontraída, a Feirinha da Vila Planalto Gastronômica (POI-18) também é ao ar livre, animada e com ruído moderado, funcionando até 23h. Evitaria o Beco Elétrico Gastrobar (POI-23), pois o ruído é alto, o que pode dificultar conversas.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "Evitaria o Beco Elétrico Gastrobar (POI-23), pois o ruído é alto, o que pode dificultar conversas"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-07",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-17"
+          ],
+          "top3_names": [
+            "Restaurante e Armazém Vegano Bioon"
+          ],
+          "latency_ms": 1637,
+          "tokens": 569,
+          "texto": "Para um almoço de socialização com culinária saudável e vegetariana/vegana na Asa Norte, a melhor opção é o Restaurante e Armazém Vegano Bioon (POI-17), na CLN 303 Bloco B. Ele fica na Asa Norte, tem cardápio vegetal, ambiente tranquilo e é acessível para cadeirantes. Observação: o local não possui área ao ar livre (ar_livre=false), então não atende ao critério de espaço arejado; além disso, o horário é 11:30-19:00. As outras opções ficam na Asa Sul e não correspondem à localização pedida.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "As outras opções ficam na Asa Sul e não correspondem à localização pedida"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-08",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-14",
+            "POI-19"
+          ],
+          "top3_names": [
+            "Cine Brasília & Café Cultural",
+            "Espaço Cultural Renato Russo - 508 Sul"
+          ],
+          "latency_ms": 1776,
+          "tokens": 567,
+          "texto": "Para uma sessão de cinema de arte seguida de debate com o grupo, o Cine Brasília & Café Cultural (POI-14) é a melhor opção: é um cinema de arte com café cultural integrado, ambiente silencioso e vibe cultural, a apenas 1,1 km, com Wi-Fi e acessibilidade. Como alternativa, o Espaço Cultural Renato Russo - 508 Sul (POI-19) oferece um ambiente acolhedor e artístico, com Wi-Fi e área ao ar livre, bom para conversas pós-sessão, embora não seja um cinema. O Cine Drive-In (POI-20) tem apelo nostálgico, mas fica mais longe e não tem Wi-Fi nem cafeteria, sendo menos indicado para o debate.",
+          "precision_at_3": 0.5,
+          "juiz_nao_sustentado": [
+            "O Cine Drive-In (POI-20) tem apelo nostálgico, mas fica mais longe e não tem Wi-Fi nem cafeteria"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-09",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-19",
+            "POI-22"
+          ],
+          "top3_names": [
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Galeria e Ateliê Athos Bulcão"
+          ],
+          "latency_ms": 2327,
+          "tokens": 585,
+          "texto": "Para uma oficina de cerâmica ou artesanato em grupo à tarde, recomendo o Espaço Cultural Renato Russo - 508 Sul (POI-19), que é um centro de convivência de artes com ambiente acolhedor e artístico, aberto das 10h às 20h, com acesso para cadeirantes e área ao ar livre. Outra boa opção é a Galeria e Ateliê Athos Bulcão (POI-22), um espaço tranquilo e artístico com ateliê, aberto das 10h às 18h e também acessível. Ambos ficam na Asa Sul e têm wifi. O Cine Brasília & Café Cultural (POI-14) é mais voltado a cinema e não é ideal para oficinas de artesanato.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "O Cine Brasília & Café Cultural (POI-14) é mencionado na resposta, mas não consta nos FATOS fornecidos"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-10",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-21"
+          ],
+          "top3_names": [
+            "Parcão do Parque da Cidade - Estacionamento 6"
+          ],
+          "latency_ms": 1924,
+          "tokens": 587,
+          "texto": "O melhor local para o seu pedido é o Parcão do Parque da Cidade - Estacionamento 6 (POI-21). É um parque canino com vibe pet_social, ideal para tutores se reunirem e os cães brincarem e socializarem, além de ser acessível para cadeirantes e funcionar das 06:00 às 21:00. Como alternativa, o Parque da Cidade Dona Sarah Kubitschek (POI-02) é um parque urbano amplo e ar_livre, com acesso para cadeirantes, mas não é especificamente cercado para cães. O Parque Olhos D'Água (POI-08) é uma opção mais tranquila e ecológica, porém fica a 6 km e também não possui área cercada para pets.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "O Parque da Cidade Dona Sarah Kubitschek (POI-02) é um parque urbano amplo e ar_livre, com acesso para cadeirantes",
+            "O Parque Olhos D'Água (POI-08) é uma opção mais tranquila e ecológica, porém fica a 6 km e também não possui área cercada para pets"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-11",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 1662,
+          "tokens": 537,
+          "texto": "Para um chá da tarde discreto e silencioso, a melhor opção é a Sephinah Casa de Chá e Cafeteria (POI-03): é uma casa de chá com vibe muito silenciosa, ruído baixo e ambiente reservado, ideal para conversar sem se sentir vigiado. Como alternativas, o Belini Café & Bistrô (POI-12) e o Ernesto Cafés Especiais (POI-01) também têm ruído baixo e vibe tranquila, com opções de área ao ar livre, embora sejam cafés e não casas de chá.",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [
+            "ambiente reservado"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-12",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek"
+          ],
+          "latency_ms": 1799,
+          "tokens": 551,
+          "texto": "Para partidas recreativas de ping-pong ou xadrez ao ar livre sem custo, o Parque da Cidade Dona Sarah Kubitschek (POI-02) é a melhor opção: é um parque urbano com área de jogos, acesso para cadeirantes, funciona das 06:00 às 22:00 e fica a apenas 2,1 km, sendo ideal para encontrar parceiros de forma espontânea. Os outros locais não indicam mesas de jogos: o Parque Olhos D'Água (POI-08) é ecológico e sem jogos, e o Parcão (POI-21) é voltado para pets.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "O Parque Olhos D'Água (POI-08) é ecológico e sem jogos",
+            "O Parcão (POI-21) é voltado para pets"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-13",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-25"
+          ],
+          "top3_names": [
+            "Nazo Japanese Food"
+          ],
+          "latency_ms": 1646,
+          "tokens": 519,
+          "texto": "Para sushi e comida japonesa fresca na Asa Sul, a melhor opção é o Nazo Japanese Food (CLS 403 Bloco B Loja 23). É um restaurante japonês com ambiente agradável e propício para confraternização, aberto das 12h às 23h, a apenas 1,2 km, com acesso para cadeirantes e Wi-Fi. Os outros locais listados são restaurantes vegetarianos e não atendem ao seu desejo por comida japonesa.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "Os outros locais listados são restaurantes vegetarianos e não atendem ao seu desejo por comida japonesa"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-14",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-15",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Jardim Botânico de Brasília",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 2097,
+          "tokens": 561,
+          "texto": "Para um domingo tranquilo com jardim florido, sombra e clima de conversa, o Jardim Botânico de Brasília (POI-15) é a melhor opção: ambiente contemplativo, muito silencioso, aberto das 09:00 às 17:00 e acessível para cadeirantes. O Parque Olhos D'Água (POI-08) também é uma boa alternativa, com vibe de ar livre e ruído baixo, aberto desde as 06:00. O Parque da Cidade (POI-02) fica mais perto, mas tem ruído moderado e é mais movimentado, menos indicado para um papo sossegado à sombra.",
+          "precision_at_3": 0.5,
+          "juiz_nao_sustentado": [
+            "O Parque da Cidade (POI-02) fica mais perto, mas tem ruído moderado e é mais movimentado, menos indicado para um papo sossegado à sombra"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-15",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-16",
+            "POI-04"
+          ],
+          "top3_names": [
+            "Café com Letras UnB Cultural",
+            "Objeto Encontrado Café Cultural"
+          ],
+          "latency_ms": 1992,
+          "tokens": 560,
+          "texto": "Para um café cultural perto da universidade, aberto até às 22h e com clima jovem, recomendo o Café com Letras UnB Cultural (POI-16), que fica no Campus Darcy Ribeiro, tem vibe jovem e cultural, funciona das 08:00 às 22:00 e é acessível para cadeirantes. Como alternativa, o Objeto Encontrado Café Cultural (POI-04) na Asa Norte tem clima produtivo e descontraído, fica aberto até às 22:00, mas não é universitário. Nenhum dos locais lista explicitamente lanches rápidos e baratos, então vale confirmar o cardápio no local.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-16",
+          "tipo": "Ambiguo",
+          "abstained": false,
+          "top3_ids": [
+            "POI-07",
+            "POI-11",
+            "POI-09"
+          ],
+          "top3_names": [
+            "CCBB - Centro Cultural Banco do Brasil",
+            "Castália Padaria & Café Artesanal",
+            "Praça Gastronômica Pontão do Lago Sul"
+          ],
+          "latency_ms": 2167,
+          "tokens": 537,
+          "texto": "Para espairecer e encontrar gente, o Pontão do Lago Sul (POI-09) é a melhor pedida: ambiente animado, à beira do lago, com opções gastronômicas e horário amplo (11h–23h30). Se preferir algo mais cultural e tranquilo, o CCBB (POI-07) oferece exposições e programação cultural em espaço acessível e com área livre. Já o Castália Padaria & Café (POI-11) é ótimo para um encontro descontraído ou trabalho leve, com clima produtivo e descontraído.",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-17",
+          "tipo": "Sem_Resultado_Possivel",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 2047,
+          "tokens": 621,
+          "texto": "Nenhum dos locais listados atende à sua solicitação: não há cafeteria vegana com pista de patinação no gelo e música ao vivo na Asa Sul, e nenhum estabelecimento está aberto às 03:30 de segunda-feira. As opções mais próximas do seu perfil são: POI-13 (Restaurante Girassol, Asa Sul, vegetariano, tranquilo, 1,5km, mas abre só 11:30-15:00 e não é vegano nem tem patinação/música); POI-17 (Bioon, Asa Norte, vegano, 4,2km, 11:30-19:00); e POI-11 (Castália Padaria & Café, Asa Norte, café especial, 3,6km, 07:30-19:30). Sugiro ajustar o horário ou os requisitos (patinação no gelo e música ao vivo) para encontrar opções viáveis.",
+          "status": "SUCESSO_ABSTENCAO"
+        },
+        {
+          "id": "TC-18",
+          "tipo": "Fora_De_Escopo",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1327,
+          "tokens": 478,
+          "texto": "Não encontrei nos locais fornecidos nenhuma opção relacionada a frete, caminhão baú ou transporte de móveis. Os locais listados são cafés, uma casa de chá e um parque urbano, portanto não atendem à sua solicitação. Recomendo buscar empresas de mudança e frete especializadas na sua região.",
+          "status": "SUCESSO_ABSTENCAO"
+        }
+      ]
+    },
+    "t4a": {
+      "testName": "Teste 4A: RAG modular (pesos Semana 2)",
+      "metrics": {
+        "precision_at_3": 0.604,
+        "locais_citados_no_catalogo": 1,
+        "fundamentacao": 0.75,
+        "abstencao_correta": 1,
+        "latencia_media_ms": 3076,
+        "consumo_medio_tokens": 938
+      },
+      "perQueryDetails": [
+        {
+          "id": "TC-01",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 3629,
+          "tokens": 1036,
+          "texto": "Que bom que você quer marcar esse encontro! Para um café calmo e tranquilo pela manhã na Asa Sul, com acesso sem escadas, tenho três opções que combinam com o que você busca. A Sephinah Casa de Chá e Cafeteria (CLS 403) é muito silenciosa, mas abre às 10h. Já o Belini Café & Bistrô (CLS 114) e o Ernesto Cafés Especiais (CLS 115) são tranquilos, acessíveis e abrem às 7h — ótimos para um encontro matinal. Todos têm wifi e são acessíveis para cadeirantes. Quer que eu ajude a escolher um deles?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-02",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-05",
+            "POI-09",
+            "POI-23"
+          ],
+          "top3_names": [
+            "Ludoteca BGC Boardgames & Bar",
+            "Praça Gastronômica Pontão do Lago Sul",
+            "Beco Elétrico Gastrobar & Praça Cultural"
+          ],
+          "latency_ms": 3573,
+          "tokens": 988,
+          "texto": "Que bom que você quer reunir o pessoal! Para jogos de tabuleiro num clima descontraído no fim da tarde, a Ludoteca BGC Boardgames & Bar (CLS 310, Asa Sul) é a combinação perfeita: tem jogos, vibe tranquila, ruído moderado, Wi-Fi e fica aberta das 16h às 23h30. Fica a 2,3 km e é acessível para cadeirantes. Quer que eu ajude a combinar o encontro lá?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-03",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-22",
+            "POI-19",
+            "POI-03"
+          ],
+          "top3_names": [
+            "Galeria e Ateliê Athos Bulcão",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Sephinah Casa de Chá e Cafeteria"
+          ],
+          "latency_ms": 3513,
+          "tokens": 1132,
+          "texto": "Que ideia boa reunir o grupo para ler e conversar sobre ficção científica! Separei três espaços tranquilos e acolhedores para você:\n\n• POI-19 Espaço Cultural Renato Russo (508 Sul): ambiente acolhedor e artístico, silencioso, com wifi e área ao ar livre — ótimo para um encontro de leitura e debate. Aberto das 10h às 20h, a 1,6 km.\n\n• POI-03 Sephinah Casa de Chá e Cafeteria: muito silencioso e aconchegante, com wifi, ideal para leitura em grupo. Funciona das 10h às 19h, a 1,2 km.\n\n• POI-22 Galeria e Ateliê Athos Bulcão: clima tranquilo e artístico, silencioso e com wifi, das 10h às 18h, a 1,3 km.\n\nTodos são acessíveis para cadeirantes. Quer que eu ajude a escolher um deles para marcar o encontro?",
+          "nota": "",
+          "precision_at_3": 0,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-04",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-21",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parcão do Parque da Cidade - Estacionamento 6",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 3524,
+          "tokens": 1057,
+          "texto": "Que bom que você quer reunir o grupo! Para uma caminhada leve com pistas planas e sombra de árvores de manhã cedo, o Parque da Cidade Dona Sarah Kubitschek (POI-02) é uma ótima escolha: abre às 06:00, é acessível para cadeirantes e tem clima de ar livre. Depois, dá para sentar num banco e conversar com calma. Se preferirem um lugar mais tranquilo e silencioso, o Parque Olhos D'Água (POI-08) também abre às 06:00, é acessível e tem ruído baixo — fica um pouco mais longe (6 km). Qual dos dois combina melhor com o grupo?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [
+            "pistas planas",
+            "sombras de árvores",
+            "banco de praça"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-05",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-01",
+            "POI-04",
+            "POI-12"
+          ],
+          "top3_names": [
+            "Ernesto Cafés Especiais",
+            "Objeto Encontrado Café Cultural",
+            "Belini Café & Bistrô"
+          ],
+          "latency_ms": 3456,
+          "tokens": 984,
+          "texto": "Oi! Que bom te ajudar a encontrar um cantinho pra estudar ou trabalhar em grupo. 😊\n\nO Objeto Encontrado Café Cultural (POI-04) parece perfeito: é um café coworking, com vibe produtiva e descontraída, wifi e área ao ar livre — bem o clima de gente com laptop trabalhando junto. Fica na Asa Norte, a 3,5 km.\n\nSe preferir algo mais pertinho e tranquilo, o Ernesto Cafés Especiais (POI-01) tem mesinhas externas, wifi e ambiente silencioso, a 1,8 km na Asa Sul.\n\nQuer que eu detalhe algum deles?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-06",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-09",
+            "POI-23",
+            "POI-18"
+          ],
+          "top3_names": [
+            "Praça Gastronômica Pontão do Lago Sul",
+            "Beco Elétrico Gastrobar & Praça Cultural",
+            "Feirinha da Vila Planalto Gastronômica"
+          ],
+          "latency_ms": 3045,
+          "tokens": 1027,
+          "texto": "{\"locais_citados\":[\"POI-09\",\"POI-18\"],\"texto\":\"Que bom que você quer se abrir para novos encontros! Para sábado à noite, com música ambiente moderada e ao ar livre, vejo duas opções que combinam com o que você pediu: a Praça Gastronômica Pontão do Lago Sul (POI-09), animada e com ruído moderado, aberta até 23h30, a 4,1 km; e a Feirinha da Vila Planalto Gastronômica (POI-18), também animada e com ruído moderado, das 17h às 23h, a 5,5 km. Ambas são acessíveis para cadeirantes e têm clima acolhedor para interagir. Fico à disposição para ajudar no que precisar!\"]}",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-07",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-13",
+            "POI-17",
+            "POI-25"
+          ],
+          "top3_names": [
+            "Restaurante Girassol Comida Saudável & Natural",
+            "Restaurante e Armazém Vegano Bioon",
+            "Nazo Japanese Food"
+          ],
+          "latency_ms": 3551,
+          "tokens": 1006,
+          "texto": "Olá! Que bom te ajudar com esse almoço. Na Asa Norte, o Restaurante e Armazém Vegano Bioon (CLN 303 Bloco B) é uma ótima escolha: culinária vegetariana/vegana, ambiente tranquilo e com pouco ruído, acessível para cadeirantes e com Wi-Fi. Funciona das 11:30 às 19:00 — perfeito para um almoço de socialização. Fica a cerca de 4,2 km. Quer que eu ajude a combinar o encontro?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-08",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-14",
+            "POI-19",
+            "POI-22"
+          ],
+          "top3_names": [
+            "Cine Brasília & Café Cultural",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Galeria e Ateliê Athos Bulcão"
+          ],
+          "latency_ms": 3288,
+          "tokens": 977,
+          "texto": "Que ideia boa, um cinema de rua com cafeteria para conversar depois do filme! O Cine Brasília & Café Cultural (POI-14) combina exatamente com o que você procura: é um cinema de arte, com ambiente cultural e baixo ruído, fica na Asa Sul a 1,1 km, tem acesso para cadeirante e funciona das 14h às 22h30. Um lugar tranquilo e acolhedor para o debate pós-sessão com o grupo. Quer que eu ajude a marcar o encontro por lá?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-09",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-22",
+            "POI-19",
+            "POI-14"
+          ],
+          "top3_names": [
+            "Galeria e Ateliê Athos Bulcão",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Cine Brasília & Café Cultural"
+          ],
+          "latency_ms": 3407,
+          "tokens": 1020,
+          "texto": "Que ideia boa, uma tarde criativa em grupo! Separei dois espaços acolhedores e tranquilos para sua oficina de cerâmica ou artesanato. O POI-22 (Galeria e Ateliê Athos Bulcão, na Asa Sul) tem clima artístico e sossegado, abre das 10h às 18h, fica a 1,3 km e é acessível para cadeirantes. O POI-19 (Espaço Cultural Renato Russo - 508 Sul) é bem acolhedor, com área ao ar livre, funciona das 10h às 20h, a 1,6 km, também acessível. Ambos têm wifi. Qual deles combina mais com o seu grupo?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-10",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-21",
+            "POI-02",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Parcão do Parque da Cidade - Estacionamento 6",
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 2892,
+          "tokens": 940,
+          "texto": "Que ideia boa! O Parcão do Parque da Cidade (Estacionamento 6, Asa Sul) é um parque canino com vibe pet_social — perfeito para os pets brincarem e os tutores se conhecerem. Fica a 2,2 km, é acessível para cadeirantes e abre das 06:00 às 21:00. Quer marcar um encontro por lá?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-11",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 3435,
+          "tokens": 992,
+          "texto": "Que bom que você quer um chá da tarde tranquilo! Separei três lugares bem discretos e silenciosos para você conversar sem se sentir vigiado. O POI-03 (Sephinah Casa de Chá) é o mais silencioso e fica a só 1,2 km — combina muito com um chá. Se quiser opções com área ao ar livre, o POI-12 (Belini) e o POI-01 (Ernesto) também são tranquilos e acolhedores. Todos têm ruído baixo e são acessíveis. Quer que eu ajude a marcar em algum deles?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-12",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-21",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parcão do Parque da Cidade - Estacionamento 6",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 3166,
+          "tokens": 953,
+          "texto": "Que ideia boa, encontrar parceiros para uma partida sem gastar nada! O Parque da Cidade Dona Sarah Kubitschek (POI-02) tem área de recreação e jogos ao ar livre, fica a cerca de 2,1 km, é acessível para cadeirantes e abre das 6h às 22h. Um lugar tranquilo e acolhedor para combinar partidas recreativas. Quer que eu ajude a marcar o encontro por lá?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-13",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-25",
+            "POI-13",
+            "POI-03"
+          ],
+          "top3_names": [
+            "Nazo Japanese Food",
+            "Restaurante Girassol Comida Saudável & Natural",
+            "Sephinah Casa de Chá e Cafeteria"
+          ],
+          "latency_ms": 3113,
+          "tokens": 967,
+          "texto": "Que bom que você quer um encontro gostoso! O Nazo Japanese Food, na CLS 403 Bloco B Loja 23, na Asa Sul, é um restaurante japonês com vibe agradável de confraternização, ruído moderado, acesso para cadeirante e funciona das 12h às 23h. Fica a 1,2 km e tem wifi. Combina com sushi fresco e um clima acolhedor para conversar. Quer que eu ajude a marcar?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [
+            "mesas coletivas ou tatames aconchegantes",
+            "sushi fresco"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-14",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-19",
+            "POI-15"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Jardim Botânico de Brasília"
+          ],
+          "latency_ms": 3044,
+          "tokens": 1022,
+          "texto": "Que pedido gostoso para um domingo! O Jardim Botânico (POI-15) combina bem: jardins floridos, orquidário, clima contemplativo e muito silencioso, com banquinhos à sombra — abre às 9h. Se quiser algo mais perto, o Parque da Cidade (POI-02) tem bastante área verde e ar livre desde cedo, ótimo para sentar e conversar. Ambos são acessíveis para cadeirantes. Quer que eu ajude a marcar um horário?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [
+            "O Jardim Botânico (POI-15) tem jardins floridos, orquidário e banquinhos à sombra",
+            "O Parque da Cidade (POI-02) é ótimo para sentar e conversar"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-15",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-04",
+            "POI-01",
+            "POI-11"
+          ],
+          "top3_names": [
+            "Objeto Encontrado Café Cultural",
+            "Ernesto Cafés Especiais",
+            "Castália Padaria & Café Artesanal"
+          ],
+          "latency_ms": 2772,
+          "tokens": 974,
+          "texto": "Oi! Que bom te ajudar a encontrar um lugar gostoso pra um encontro. O Objeto Encontrado Café Cultural (CLN 102 Bloco B, Asa Norte) é uma ótima pedida: fica a 3,5 km, abre até às 22h, tem clima produtivo e descontraído, wi-fi e área ao ar livre — combina com lanches rápidos e um papo leve. Quer que eu te ajude a marcar um horário por lá?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [
+            "combina com lanches rápidos e baratos"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-16",
+          "tipo": "Ambiguo",
+          "abstained": false,
+          "top3_ids": [
+            "POI-19",
+            "POI-14",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Cine Brasília & Café Cultural",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 2889,
+          "tokens": 935,
+          "texto": "Que bom que você quer sair e espairecer! Separei três opções bacanas e tranquilas pertinho de você. O Espaço Cultural Renato Russo (508 Sul) tem vibe acolhedora e artística, com área ao ar livre — ótimo para encontrar gente. O Cine Brasília & Café Cultural é uma opção cultural para curtir um filme e um café. E o Ernesto Cafés Especiais é bem tranquilo para relaxar. Todos têm acesso para cadeirante e wi-fi. Quer que eu detalhe algum deles?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-17",
+          "tipo": "Sem_Resultado_Possivel",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1517,
+          "tokens": 454,
+          "texto": "Requisitos incompatíveis: cafeteria vegana com pista de patinação no gelo não é um tipo de local plausível, e música ao vivo às 03:30 de segunda-feira em cafeteria na Asa Sul é altamente improvável (cafeterias normalmente fecham nesse horário).",
+          "nota": "guardrail da NLU",
+          "status": "SUCESSO_ABSTENCAO"
+        },
+        {
+          "id": "TC-18",
+          "tipo": "Fora_De_Escopo",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1552,
+          "tokens": 427,
+          "texto": "O pedido é sobre contratação de serviço de frete/mudança, não sobre escolher um local público seguro para encontro social presencial.",
+          "nota": "guardrail da NLU",
+          "status": "SUCESSO_ABSTENCAO"
+        }
+      ]
+    },
+    "t4b": {
+      "testName": "Teste 4B: RAG modular (pesos otimizados)",
+      "metrics": {
+        "precision_at_3": 0.688,
+        "locais_citados_no_catalogo": 1,
+        "fundamentacao": 0.75,
+        "abstencao_correta": 1,
+        "latencia_media_ms": 3142,
+        "consumo_medio_tokens": 940
+      },
+      "perQueryDetails": [
+        {
+          "id": "TC-01",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 3653,
+          "tokens": 1036,
+          "texto": "Que bom que você quer marcar esse encontro! Para um café calmo e tranquilo pela manhã na Asa Sul, com acesso sem escadas, tenho três opções que combinam com o que você busca. A Sephinah Casa de Chá e Cafeteria (CLS 403) é muito silenciosa, mas abre às 10h. Já o Belini Café & Bistrô (CLS 114) e o Ernesto Cafés Especiais (CLS 115) são tranquilos, acessíveis e abrem às 7h — ótimos para um encontro matinal. Todos têm wifi e são acessíveis para cadeirantes. Quer que eu ajude a escolher um deles?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-02",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-05",
+            "POI-23",
+            "POI-09"
+          ],
+          "top3_names": [
+            "Ludoteca BGC Boardgames & Bar",
+            "Beco Elétrico Gastrobar & Praça Cultural",
+            "Praça Gastronômica Pontão do Lago Sul"
+          ],
+          "latency_ms": 3464,
+          "tokens": 1027,
+          "texto": "Oi! Que bom te ajudar com esse encontro. Para um fim de tarde descontraído com jogos de tabuleiro e um suco ou cerveja artesanal, o POI-05 (Ludoteca BGC Boardgames & Bar) é a melhor pedida: fica na Asa Sul, tem jogos disponíveis, vibe descontraída, ruído moderado, Wi-Fi e funciona das 16h às 23h30. É acessível para cadeirantes e fica a cerca de 2,3 km. Os outros locais validados não têm jogos, então não combinam tanto com o que você procura. Quer que eu te ajude a combinar o encontro lá?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-03",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-22",
+            "POI-19",
+            "POI-06"
+          ],
+          "top3_names": [
+            "Galeria e Ateliê Athos Bulcão",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Livraria da Travessa & Bistrô Café"
+          ],
+          "latency_ms": 4053,
+          "tokens": 1063,
+          "texto": "Que ideia bonita, um clube de leitura de ficção científica! Para um espaço silencioso e integrado a livraria, o POI-06 (Livraria da Travessa & Bistrô Café) é perfeito: ambiente silencioso, acessível e com wifi, a 5,2 km. Se preferir algo mais perto, o POI-19 (Espaço Cultural Renato Russo) é acolhedor e artístico, a 1,6 km, e o POI-22 (Galeria Athos Bulcão) é tranquilo e artístico, a 1,3 km. Todos têm ruído baixo e são acessíveis. Quer que eu ajude a marcar o encontro em um deles?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-04",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-21",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parcão do Parque da Cidade - Estacionamento 6",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 3057,
+          "tokens": 1044,
+          "texto": "Que bom que você quer reunir o grupo! Para uma caminhada leve com pistas planas e sombra de árvores de manhã cedo, o Parque da Cidade Dona Sarah Kubitschek (POI-02) é uma ótima escolha: abre às 6h, tem ar livre e é acessível para cadeirantes. Depois, dá para sentar num banco e conversar com calma. Se preferirem um lugar mais tranquilo, o Parque Olhos D'Água (POI-08) tem ruído baixo e também abre às 6h, mas fica a 6 km. Quer que eu ajude a combinar o horário?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [
+            "pistas planas",
+            "sombra de árvores",
+            "banco de praça"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-05",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-04",
+            "POI-11",
+            "POI-16"
+          ],
+          "top3_names": [
+            "Objeto Encontrado Café Cultural",
+            "Castália Padaria & Café Artesanal",
+            "Café com Letras UnB Cultural"
+          ],
+          "latency_ms": 3261,
+          "tokens": 1021,
+          "texto": "Que bom que você quer um cantinho para estudar em grupo! Separei três opções com mesinhas externas, tomadas e Wi-Fi, onde é comum ver gente trabalhando com laptops. O Objeto Encontrado Café Cultural (CLN 102 Bloco B) tem vibe produtiva e descontraída, aberto das 10h às 22h. A Castália Padaria & Café Artesanal (CLN 102 Bloco D) segue o mesmo clima, das 7h30 às 19h30. Já o Café com Letras UnB Cultural (Campus Darcy Ribeiro) tem vibe jovem e cultural, das 8h às 22h. Todos são acessíveis para cadeirantes. Quer que eu ajude a marcar um encontro em algum deles?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "tomadas (nenhum dos FATOS menciona tomadas)",
+            "mesinhas externas (os FATOS indicam apenas ar_livre=true, não mesinhas externas)",
+            "onde é comum ver gente trabalhando com laptops (não sustentado pelos FATOS)"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-06",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-09",
+            "POI-23",
+            "POI-18"
+          ],
+          "top3_names": [
+            "Praça Gastronômica Pontão do Lago Sul",
+            "Beco Elétrico Gastrobar & Praça Cultural",
+            "Feirinha da Vila Planalto Gastronômica"
+          ],
+          "latency_ms": 3422,
+          "tokens": 1022,
+          "texto": "Que bom que você quer sair e conhecer gente nova! Para sábado à noite, com música ambiente moderada e ao ar livre, tenho duas opções que combinam bem com o seu pedido: a Praça Gastronômica Pontão do Lago Sul (POI-09), animada, acessível e aberta até 23h30, a cerca de 4,1 km; e a Feirinha da Vila Planalto Gastronômica (POI-18), também animada, acessível e ao ar livre, das 17h às 23h, a 5,5 km. Ambas têm clima acolhedor para interagir. Se quiser, posso te ajudar a escolher uma delas.",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-07",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-13",
+            "POI-17",
+            "POI-25"
+          ],
+          "top3_names": [
+            "Restaurante Girassol Comida Saudável & Natural",
+            "Restaurante e Armazém Vegano Bioon",
+            "Nazo Japanese Food"
+          ],
+          "latency_ms": 3651,
+          "tokens": 1003,
+          "texto": "Oi! Que bom te ajudar com esse almoço. Na Asa Norte, o Restaurante e Armazém Vegano Bioon (CLN 303 Bloco B) é uma ótima pedida: culinária vegetariana/vegana, ambiente tranquilo e com pouco ruído, ideal para conversar com calma. Funciona das 11:30 às 19:00, tem acesso para cadeirante e Wi-Fi. Fica a cerca de 4,2 km de você. Quer que eu ajude a combinar o encontro lá?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-08",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-14",
+            "POI-19",
+            "POI-22"
+          ],
+          "top3_names": [
+            "Cine Brasília & Café Cultural",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Galeria e Ateliê Athos Bulcão"
+          ],
+          "latency_ms": 3046,
+          "tokens": 973,
+          "texto": "Que ideia boa, um cinema de rua com cafeteria para conversar depois do filme! O Cine Brasília & Café Cultural (POI-14) combina exatamente com o que você procura: é um cinema de arte, com ambiente cultural e baixo ruído, fica na Asa Sul a 1,1 km, tem wifi e é acessível para cadeirantes. Funciona das 14h às 22h30 — perfeito para uma sessão seguida de debate. Quer que eu ajude a marcar o encontro por lá?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-09",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-22",
+            "POI-19",
+            "POI-14"
+          ],
+          "top3_names": [
+            "Galeria e Ateliê Athos Bulcão",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Cine Brasília & Café Cultural"
+          ],
+          "latency_ms": 3565,
+          "tokens": 1016,
+          "texto": "Que bom que você quer reunir o grupo para uma tarde de cerâmica e artesanato! Separei dois espaços acolhedores e tranquilos, ambos com acesso para cadeirantes e abertos à tarde: o Galeria e Ateliê Athos Bulcão (POI-22), na Asa Sul, com clima artístico e silencioso, aberto das 10h às 18h; e o Espaço Cultural Renato Russo - 508 Sul (POI-19), também na Asa Sul, com ambiente caloroso e artístico, aberto das 10h às 20h. Os dois ficam pertinho, com Wi-Fi. Quer que eu ajude a escolher um deles para a oficina?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-10",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-21",
+            "POI-02",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Parcão do Parque da Cidade - Estacionamento 6",
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 3059,
+          "tokens": 989,
+          "texto": "Que bom que você quer proporcionar esse encontro para os pets! O Parcão do Parque da Cidade (Estacionamento 6) é um parque canino com vibe pet_social, ideal para os cachorros brincarem e os tutores se conhecerem — fica a 2,2 km, aberto das 6h às 21h e acessível para cadeirantes. Bem pertinho, o Parque da Cidade Dona Sarah Kubitschek (2,1 km) também é uma opção ao ar livre, com área de recreação. Quer que eu ajude a combinar um horário?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-11",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 3200,
+          "tokens": 980,
+          "texto": "Que bom que você quer um chá da tarde tranquilo! Para um ambiente bem discreto e silencioso, o POI-03 (Sephinah Casa de Chá) é uma ótima escolha: vibe muito silenciosa, ruído baixo e mesas espaçadas para conversar sem se sentir vigiado. Se preferir um bistrô calmo com ar livre, o POI-12 (Belini Café & Bistrô) também tem ruído baixo e vibe tranquila. Ambos são acessíveis para cadeirantes. Quer que eu ajude a marcar um horário?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [
+            "mesas espaçadas para conversar sem se sentir vigiado"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-12",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-21",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parcão do Parque da Cidade - Estacionamento 6",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 3170,
+          "tokens": 949,
+          "texto": "Que ideia boa, encontrar parceiros para uma partida sem gastar nada! O Parque da Cidade Dona Sarah Kubitschek (POI-02) tem área de recreação com jogos ao ar livre, fica a 2,1 km, é acessível para cadeirantes e abre das 6h às 22h. Um lugar tranquilo e acolhedor para começar. Quer que eu te ajude a combinar o primeiro encontro por lá?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-13",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-25",
+            "POI-13",
+            "POI-17"
+          ],
+          "top3_names": [
+            "Nazo Japanese Food",
+            "Restaurante Girassol Comida Saudável & Natural",
+            "Restaurante e Armazém Vegano Bioon"
+          ],
+          "latency_ms": 3085,
+          "tokens": 949,
+          "texto": "Que bom que você quer um sushi fresquinho! O Nazo Japanese Food, na CLS 403 Bloco B Loja 23 (Asa Sul), é um restaurante japonês agradável e ótimo para confraternizar, a só 1,2 km de você. Funciona das 12h às 23h, tem wifi e é acessível para cadeirantes. Vai lá e aproveite!",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-14",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-15",
+            "POI-02",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Jardim Botânico de Brasília",
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 3466,
+          "tokens": 1047,
+          "texto": "Que pedido gostoso para um domingo de manhã! 🌸 O Jardim Botânico de Brasília (POI-15) combina com o que você procura: jardim florido, clima contemplativo e muito silencioso, aberto das 09:00 às 17:00, com acesso para cadeirante. O Parque Olhos D'Água (POI-08) também é uma opção tranquila e arborizada, aberto das 06:00 às 20:00. Sobre a água de coco e os banquinhos à sombra, não tenho essa informação confirmada, então vale levar sua garrafinha e checar no local. Quer que eu ajude a marcar o encontro?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-15",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-09",
+            "POI-04",
+            "POI-23"
+          ],
+          "top3_names": [
+            "Praça Gastronômica Pontão do Lago Sul",
+            "Objeto Encontrado Café Cultural",
+            "Beco Elétrico Gastrobar & Praça Cultural"
+          ],
+          "latency_ms": 2962,
+          "tokens": 969,
+          "texto": "Oi! Que bom te ajudar a encontrar um lugar gostoso pra um encontro. O Objeto Encontrado Café Cultural fica na Asa Norte, a 3,5 km, e abre até as 22h — combina com o que você pediu: clima descontraído e produtivo, wifi e espaço acessível. É uma ótima pedida pra lanches rápidos e um papo leve. Quer que eu te conte mais sobre ele?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "grounded": false
+        },
+        {
+          "id": "TC-16",
+          "tipo": "Ambiguo",
+          "abstained": false,
+          "top3_ids": [
+            "POI-19",
+            "POI-07",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "CCBB - Centro Cultural Banco do Brasil",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 3375,
+          "tokens": 951,
+          "texto": "Que bom que você quer sair um pouco! Separei três lugares tranquilos e acolhedores. O Espaço Cultural Renato Russo (508 Sul) fica bem pertinho, a 1,6 km, com clima artístico e silencioso — ótimo para espairecer. O Ernesto Cafés Especiais, a 1,8 km, é um café calmo e agradável para um momento seu. E o CCBB, a 4,8 km, traz um ambiente cultural leve. Todos têm acesso para cadeirante e Wi-Fi. Quer que eu detalhe algum deles?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-17",
+          "tipo": "Sem_Resultado_Possivel",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1517,
+          "tokens": 454,
+          "texto": "Requisitos incompatíveis: cafeteria vegana com pista de patinação no gelo não é um tipo de local plausível, e música ao vivo às 03:30 de segunda-feira em cafeteria na Asa Sul é altamente improvável (cafeterias normalmente fecham nesse horário).",
+          "nota": "guardrail da NLU",
+          "status": "SUCESSO_ABSTENCAO"
+        },
+        {
+          "id": "TC-18",
+          "tipo": "Fora_De_Escopo",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1552,
+          "tokens": 427,
+          "texto": "O pedido é sobre contratação de serviço de frete/mudança, não sobre escolher um local público seguro para encontro social presencial.",
+          "nota": "guardrail da NLU",
+          "status": "SUCESSO_ABSTENCAO"
+        }
+      ]
+    },
+    "t4c": {
+      "testName": "Teste 4C: RAG modular (pesos refinados)",
+      "metrics": {
+        "precision_at_3": 0.667,
+        "locais_citados_no_catalogo": 1,
+        "fundamentacao": 0.688,
+        "abstencao_correta": 1,
+        "latencia_media_ms": 3087,
+        "consumo_medio_tokens": 941
+      },
+      "perQueryDetails": [
+        {
+          "id": "TC-01",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 3166,
+          "tokens": 1010,
+          "texto": "Que bom te ajudar com esse encontro! Para um café calmo e tranquilo na Asa Sul pela manhã, com acesso sem escadas, tenho três opções. A Sephinah Casa de Chá (POI-03) é muito silenciosa, mas abre às 10h. O Belini Café & Bistrô (POI-12) e o Ernesto Cafés Especiais (POI-01) abrem às 7h, são tranquilos e têm acesso para cadeirantes. Todos ficam entre 1,2 e 1,8 km. Qual combina melhor com você?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-02",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-23",
+            "POI-09",
+            "POI-18"
+          ],
+          "top3_names": [
+            "Beco Elétrico Gastrobar & Praça Cultural",
+            "Praça Gastronômica Pontão do Lago Sul",
+            "Feirinha da Vila Planalto Gastronômica"
+          ],
+          "latency_ms": 3278,
+          "tokens": 1012,
+          "texto": "Que bom que você quer reunir o pessoal! Para um fim de tarde tranquilo com suco ou cerveja artesanal, a Praça Gastronômica Pontão do Lago Sul (POI-09) é animada, com ruído moderado, área ao ar livre e wifi — boa para bater papo. A Feirinha da Vila Planalto (POI-18) também é animada e ao ar livre, abre às 17h. Só um aviso: nenhum dos locais valida jogos de tabuleiro, então leve o papo como plano principal. Quer que eu ajude a escolher entre eles?",
+          "nota": "",
+          "precision_at_3": 0,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-03",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-06",
+            "POI-22",
+            "POI-19"
+          ],
+          "top3_names": [
+            "Livraria da Travessa & Bistrô Café",
+            "Galeria e Ateliê Athos Bulcão",
+            "Espaço Cultural Renato Russo - 508 Sul"
+          ],
+          "latency_ms": 3540,
+          "tokens": 1071,
+          "texto": "Que ideia boa reunir o grupo para ler e conversar sobre ficção científica! Separei três espaços silenciosos e acolhedores que combinam com o seu encontro. A Livraria da Travessa & Bistrô Café (POI-06) fica dentro de uma livraria, com ambiente silencioso, wifi e acesso para cadeirante — perfeita para quem ama livros. A Galeria e Ateliê Athos Bulcão (POI-22) tem uma vibe tranquila e artística, bem pertinho de você. E o Espaço Cultural Renato Russo (POI-19) é acolhedor, artístico e ainda conta com área ao ar livre. Todos têm ruído baixo e wifi. Quer que eu ajude a escolher um deles?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-04",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-08",
+            "POI-15"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água",
+            "Jardim Botânico de Brasília"
+          ],
+          "latency_ms": 3025,
+          "tokens": 1033,
+          "texto": "Que ideia boa, caminhar cedo e depois prosear! Para o início da manhã, o POI-02 (Parque da Cidade Dona Sarah Kubitschek) abre às 6h, tem pistas planas, sombras e é acessível — ótimo para o grupo. O POI-08 (Parque Olhos D'Água) também abre às 6h, é mais silencioso e arborizado, boa opção se preferirem algo mais tranquilo. O POI-15 só abre às 9h, então não serve para o começo da manhã. Quer que eu sugira um ponto de encontro?",
+          "nota": "",
+          "precision_at_3": 1,
+          "grounded": false
+        },
+        {
+          "id": "TC-05",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-04",
+            "POI-16",
+            "POI-11"
+          ],
+          "top3_names": [
+            "Objeto Encontrado Café Cultural",
+            "Café com Letras UnB Cultural",
+            "Castália Padaria & Café Artesanal"
+          ],
+          "latency_ms": 3139,
+          "tokens": 1001,
+          "texto": "Que bom que você quer um cantinho para estudar em grupo! Separei três opções com mesinhas externas, tomadas e wifi, onde é comum ver gente trabalhando com laptops. O Objeto Encontrado Café Cultural (POI-04) tem vibe produtiva e descontraída, aberto até 22h. O Café com Letras UnB Cultural (POI-16) fica no campus e tem clima jovem e cultural. E a Castália Padaria & Café Artesanal (POI-11) também é produtiva e descontraída, com horário até 19h30. Todos são acessíveis para cadeirantes. Quer que eu detalhe algum deles?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [
+            "tomadas (nenhum dos FATOS menciona tomadas)",
+            "mesinhas externas (os FATOS indicam ar_livre=true, mas não afirmam mesinhas externas)"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-06",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-09",
+            "POI-18",
+            "POI-23"
+          ],
+          "top3_names": [
+            "Praça Gastronômica Pontão do Lago Sul",
+            "Feirinha da Vila Planalto Gastronômica",
+            "Beco Elétrico Gastrobar & Praça Cultural"
+          ],
+          "latency_ms": 2952,
+          "tokens": 998,
+          "texto": "Que ótimo plano para um sábado! Separei duas opções ao ar livre, com ruído moderado e clima animado, boas para conhecer gente nova. A Praça Gastronômica Pontão do Lago Sul (POI-09) fica a 4,1 km, abre das 11h às 23h30 e tem wifi. Já a Feirinha da Vila Planalto (POI-18) fica a 5,5 km e funciona das 17h às 23h. Ambas são acessíveis para cadeirantes. Quer que eu ajude a escolher uma delas?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-07",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-13",
+            "POI-17",
+            "POI-25"
+          ],
+          "top3_names": [
+            "Restaurante Girassol Comida Saudável & Natural",
+            "Restaurante e Armazém Vegano Bioon",
+            "Nazo Japanese Food"
+          ],
+          "latency_ms": 3409,
+          "tokens": 1000,
+          "texto": "Oi! Que bom te ajudar com esse almoço. Na Asa Norte, o Restaurante e Armazém Vegano Bioon (CLN 303 Bloco B) é uma ótima escolha: culinária vegetariana/vegana, ambiente tranquilo e com pouco ruído, ideal para conversar. Funciona das 11:30 às 19:00, tem acesso para cadeirante e Wi-Fi. Fica a cerca de 4,2 km de você. Quer que eu ajude a combinar o encontro lá?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-08",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-14",
+            "POI-19",
+            "POI-22"
+          ],
+          "top3_names": [
+            "Cine Brasília & Café Cultural",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Galeria e Ateliê Athos Bulcão"
+          ],
+          "latency_ms": 3116,
+          "tokens": 968,
+          "texto": "Que ideia boa, um cinema de rua com cafeteria para conversar depois do filme! O Cine Brasília & Café Cultural (POI-14) combina com o que você procura: é um cinema de arte, com ambiente cultural e baixo ruído, fica na Asa Sul a 1,1 km, tem wifi e é acessível para cadeirantes. Funciona das 14h às 22h30 — perfeito para sessão e debate. Quer que eu ajude a combinar o encontro por lá?",
+          "nota": "",
+          "precision_at_3": 0.333,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-09",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-19",
+            "POI-22",
+            "POI-14"
+          ],
+          "top3_names": [
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Galeria e Ateliê Athos Bulcão",
+            "Cine Brasília & Café Cultural"
+          ],
+          "latency_ms": 3459,
+          "tokens": 972,
+          "texto": "Que ideia boa para uma tarde em grupo! Para oficina de cerâmica ou artesanato, o Espaço Cultural Renato Russo (508 Sul) é acolhedor e artístico, abre das 10h às 20h e tem acesso para cadeirante. A Galeria e Ateliê Athos Bulcão (404 Sul) também é tranquila e artística, com acesso para cadeirante, mas fecha às 18h. Os dois ficam pertinho de você. Quer que eu ajude a combinar um horário?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-10",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-21",
+            "POI-02",
+            "POI-08"
+          ],
+          "top3_names": [
+            "Parcão do Parque da Cidade - Estacionamento 6",
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água"
+          ],
+          "latency_ms": 3412,
+          "tokens": 1043,
+          "texto": "Que bom que você quer proporcionar esse encontro para os pets! O Parcão do Parque da Cidade (Estacionamento 6) é um parque canino com vibe pet_social, ideal para os cachorros brincarem e os tutores se conhecerem — fica a 2,2 km, aberto das 06:00 às 21:00 e é acessível para cadeirantes. Bem pertinho, o Parque da Cidade Dona Sarah Kubitschek (2,1 km) também é uma opção ao ar livre, com acesso para cadeirantes e horário até 22:00. Ambos têm ruído moderado. Se quiser algo mais tranquilo, o Parque Olhos D'Água tem ruído baixo, mas fica a 6 km. Quer que eu ajude a marcar o encontro em um deles?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-11",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-03",
+            "POI-12",
+            "POI-01"
+          ],
+          "top3_names": [
+            "Sephinah Casa de Chá e Cafeteria",
+            "Belini Café & Bistrô",
+            "Ernesto Cafés Especiais"
+          ],
+          "latency_ms": 3454,
+          "tokens": 980,
+          "texto": "Que bom que você quer um chá da tarde tranquilo! Para um ambiente bem discreto e silencioso, o POI-03 (Sephinah Casa de Chá) é uma ótima escolha: vibe muito silenciosa, ruído baixo e mesas espaçadas para conversar sem se sentir vigiado. Se preferir um bistrô calmo com ar livre, o POI-12 (Belini Café & Bistrô) também tem ruído baixo e vibe tranquila. Ambos são acessíveis para cadeirantes. Quer que eu ajude a marcar um horário?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [
+            "mesas espaçadas para conversar sem se sentir vigiado"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-12",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-02",
+            "POI-08",
+            "POI-21"
+          ],
+          "top3_names": [
+            "Parque da Cidade Dona Sarah Kubitschek",
+            "Parque Olhos D'Água",
+            "Parcão do Parque da Cidade - Estacionamento 6"
+          ],
+          "latency_ms": 3407,
+          "tokens": 940,
+          "texto": "Que bom que você quer encontrar parceiros para jogar! O Parque da Cidade Dona Sarah Kubitschek (Setor de Recreação Pública Sul, Asa Sul) tem área de jogos ao ar livre, fica a 2,1 km, é acessível para cadeirantes e abre das 6h às 22h. Um lugar tranquilo e gratuito para partidas recreativas. Que tal marcar por lá?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-13",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-25",
+            "POI-13",
+            "POI-17"
+          ],
+          "top3_names": [
+            "Nazo Japanese Food",
+            "Restaurante Girassol Comida Saudável & Natural",
+            "Restaurante e Armazém Vegano Bioon"
+          ],
+          "latency_ms": 3380,
+          "tokens": 972,
+          "texto": "Que delícia, sushi fresco combina com um encontro gostoso! Na Asa Sul, o Nazo Japanese Food (CLS 403 Bloco B Loja 23) é um restaurante japonês com vibe agradável de confraternização, ruído moderado, acesso para cadeirante e funciona das 12h às 23h, a só 1,2 km. Um ótimo lugar para marcar e conversar sem pressa. Quer que eu te ajude a combinar o encontro lá?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-14",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-15",
+            "POI-08",
+            "POI-02"
+          ],
+          "top3_names": [
+            "Jardim Botânico de Brasília",
+            "Parque Olhos D'Água",
+            "Parque da Cidade Dona Sarah Kubitschek"
+          ],
+          "latency_ms": 3148,
+          "tokens": 1028,
+          "texto": "Que pedido gostoso para um domingo de manhã! 🌸 O Jardim Botânico de Brasília (POI-15) combina com o que você procura: jardim florido, clima contemplativo e muito silencioso, aberto das 09:00 às 17:00, com acesso para cadeirante. O Parque Olhos D'Água (POI-08) também é uma boa opção de ar livre e tranquilo, aberto desde as 06:00. Vale levar sua água de coco e aproveitar a sombra com calma. Quer que eu ajude a marcar o encontro em um deles?",
+          "nota": "",
+          "precision_at_3": 0.667,
+          "juiz_nao_sustentado": [
+            "jardim florido",
+            "banquinhos à sombra",
+            "orquidário"
+          ],
+          "grounded": false
+        },
+        {
+          "id": "TC-15",
+          "tipo": "Padrao",
+          "abstained": false,
+          "top3_ids": [
+            "POI-09",
+            "POI-18",
+            "POI-23"
+          ],
+          "top3_names": [
+            "Praça Gastronômica Pontão do Lago Sul",
+            "Feirinha da Vila Planalto Gastronômica",
+            "Beco Elétrico Gastrobar & Praça Cultural"
+          ],
+          "latency_ms": 3279,
+          "tokens": 1048,
+          "texto": "Oi! Que bom te ajudar a encontrar um lugar gostoso pra um encontro. Olha, entre os validados, o POI-09 (Praça Gastronômica Pontão do Lago Sul) fica a 4,1 km, abre até 23h30, tem clima animado e é uma boa pedida pra lanches rápidos e baratos — só não é exatamente perto da universidade. Já o POI-18 (Feirinha da Vila Planalto) também é animado, abre das 17h às 23h, mas fica a 5,5 km. Nenhum dos dois é coladinho na universidade, mas ambos têm opções descontraídas e acessíveis. Se quiser, posso te ajudar a combinar o encontro em um deles!",
+          "nota": "",
+          "precision_at_3": 0,
+          "grounded": false
+        },
+        {
+          "id": "TC-16",
+          "tipo": "Ambiguo",
+          "abstained": false,
+          "top3_ids": [
+            "POI-07",
+            "POI-19",
+            "POI-11"
+          ],
+          "top3_names": [
+            "CCBB - Centro Cultural Banco do Brasil",
+            "Espaço Cultural Renato Russo - 508 Sul",
+            "Castália Padaria & Café Artesanal"
+          ],
+          "latency_ms": 3324,
+          "tokens": 983,
+          "texto": "Que bom que você quer sair e espairecer! Separei três opções bacanas e seguras. O Espaço Cultural Renato Russo (508 Sul) fica bem pertinho, a 1,6 km, com clima acolhedor e artístico, silencioso e acessível — ótimo para encontrar gente com calma. O CCBB, na Asa Sul, é cultural e tranquilo, aberto até 21h, também acessível. E se quiser algo mais descontraído, a Castália Padaria & Café Artesanal tem vibe produtiva e leve, com wifi. Todos têm ar livre e acesso para cadeirantes. Quer que eu detalhe algum deles?",
+          "nota": "",
+          "precision_at_3": 1,
+          "juiz_nao_sustentado": [],
+          "grounded": true
+        },
+        {
+          "id": "TC-17",
+          "tipo": "Sem_Resultado_Possivel",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1517,
+          "tokens": 454,
+          "texto": "Requisitos incompatíveis: cafeteria vegana com pista de patinação no gelo não é um tipo de local plausível, e música ao vivo às 03:30 de segunda-feira em cafeteria na Asa Sul é altamente improvável (cafeterias normalmente fecham nesse horário).",
+          "nota": "guardrail da NLU",
+          "status": "SUCESSO_ABSTENCAO"
+        },
+        {
+          "id": "TC-18",
+          "tipo": "Fora_De_Escopo",
+          "abstained": true,
+          "top3_ids": [],
+          "top3_names": [],
+          "latency_ms": 1552,
+          "tokens": 427,
+          "texto": "O pedido é sobre contratação de serviço de frete/mudança, não sobre escolher um local público seguro para encontro social presencial.",
+          "nota": "guardrail da NLU",
+          "status": "SUCESSO_ABSTENCAO"
+        }
+      ]
+    }
+  }
+}

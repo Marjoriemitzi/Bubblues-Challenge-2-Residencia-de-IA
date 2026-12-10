@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -19,6 +20,7 @@ from .routers import auth as auth_router
 from .routers import discovery as discovery_router
 from .routers import meetings as meetings_router
 from .routers import profile as profile_router
+from .tracing import rastrear_requisicao
 
 ensure_repo_paths()
 
@@ -52,8 +54,27 @@ async def lifespan(_app: FastAPI):
         except Exception as exc:
             logger.warning("Não foi possível aquecer modelo de embeddings: %s", type(exc).__name__)
 
+    if settings.whisper_enabled and settings.warmup_whisper_on_start:
+        # Em segundo plano: a API já responde enquanto o modelo (~10 s) carrega.
+        def _aquecer_whisper() -> None:
+            try:
+                from orchestrator.audio_input import preload_model  # noqa: PLC0415
+
+                preload_model()
+                logger.info("Modelo Whisper carregado.")
+            except Exception as exc:
+                logger.warning("Não foi possível aquecer o Whisper: %s", type(exc).__name__)
+
+        threading.Thread(target=_aquecer_whisper, name="whisper-warmup", daemon=True).start()
+
     yield
 
+    try:
+        from orchestrator.observabilidade import descarregar  # noqa: PLC0415
+
+        descarregar()  # envia traces pendentes do Langfuse antes de encerrar
+    except Exception:  # noqa: BLE001
+        pass
     close_pool()
     logger.info("Backend Bubbles encerrado.")
 
@@ -86,7 +107,8 @@ def create_app() -> FastAPI:
         request.state.request_id = request_id
         start = time.perf_counter()
         try:
-            response = await call_next(request)
+            # Rotas /api sem trace próprio (auth, perfil, encontros, zero-turn) ganham um trace no Langfuse.
+            response = await rastrear_requisicao(request, call_next, request_id)
         except Exception as exc:
             # RNF02: loga apenas o tipo da exceção, nunca o body/raw_query do usuário.
             logger.error(

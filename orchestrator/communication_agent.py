@@ -21,7 +21,8 @@ import re
 from typing import Any, Callable, Dict, List, Optional
 
 from .communication import (
-    _get, _get_profile, calcular_avisos, communication_agent as formatador, incluir_resumo, raios_da_busca,
+    _CATEGORIAS, _get, _get_profile, calcular_avisos, communication_agent as formatador, incluir_resumo,
+    raios_da_busca,
 )
 from .state import AgentState
 
@@ -32,15 +33,21 @@ SISTEMA = """Voce e o Communication do Bubbles, um sistema que recomenda ESPACOS
 
 REGRAS (inviolaveis)
 1. Use SOMENTE os dados do JSON recebido. Nunca invente nome, endereco, horario, nota, preco ou caracteristica.
-2. Cite TODOS os lugares recebidos, na ordem dada, cada um com nome, distancia (km, como veio) e o motivo da
-   recomendacao tirado de `destaques`, e termine cada lugar com o link OSM exatamente como veio.
-3. Se um dado nao veio (ex.: endereco nulo), nao fale dele; nao diga "nao informado" para tudo, so quando for relevante.
+2. Cite TODOS os lugares recebidos, na ordem dada, cada um com nome, distancia (km, como veio) e o que `destaques`
+   diz dele, e termine cada lugar com o link OSM exatamente como veio. Diga so o que esta em `destaques`: se ali so
+   ha o tipo do lugar, diga o tipo e pare. Nao complete com uso, clima ou qualidade ("boa opcao para uma pausa",
+   "tranquilo", "ideal para criancas", "com aulas"): isso e inventar.
+3. Se um dado nao veio (ex.: endereco nulo), nao fale dele. Nunca escreva "nao informado", "nao especificado" nem que
+   o lugar e "verificado no OpenStreetMap".
 4. Os `avisos` sao obrigatorios: incorpore cada um ao texto com clareza, sem minimizar. Para o aviso de raio use a palavra
    "raio"; para o de horario use a palavra "horário".
 5. Tom conforme `perfil`: "helena" = calmo e simples, frases curtas; "carla" = objetivo e direto; "neutro" = cordial.
 6. Comece DIRETO no primeiro lugar. Nao escreva saudacao, introducao, resumo nem descricao do pedido ou da busca:
    o sistema ja abre a resposta dizendo o que entendeu do pedido.
-7. Seja breve (ate ~150 palavras no total, alem dos links). Nao faca perguntas e nao prometa nada que o sistema nao fez."""
+7. Seja breve (ate ~150 palavras no total, alem dos links). Nao faca perguntas e nao prometa nada que o sistema nao fez.
+8. Escreva para ser lido em voz alta: nada de sintaxe tecnica (como "amenity=cafe" ou "Mo-Fr 08:00-18:00"; diga
+   "de segunda a sexta, das 8h as 18h"), nada de rotulo antes do link (como "Link:") e nao repita a mesma frase
+   em cada lugar. Se um aviso vale para todos os lugares, diga-o uma vez so, no fim."""
 
 _RE_URL = re.compile(r"https?://[^\s)\]>\"']+")
 _RE_KM = re.compile(r"(\d+(?:[.,]\d+)?)\s*km", re.I)
@@ -48,6 +55,47 @@ _RE_KM = re.compile(r"(\d+(?:[.,]\d+)?)\s*km", re.I)
 
 class ComunicacaoReprovada(Exception):
     """O texto do modelo violou as regras de fundamentacao dentro do limite de tentativas."""
+
+
+# Notas do Validation_Tool que valem para todo lugar aprovado ou so dizem que o dado falta: no texto viram repeticao.
+_NOTAS_SEM_INFORMACAO = ("Estabelecimento verificado", "Acessibilidade: wheelchair=não especificado",
+                         "Nível de ruído: não informado")
+_CADEIRA = {"yes": "Acessível para cadeira de rodas.", "limited": "Acesso parcial para cadeira de rodas.",
+            "no": "Sem acesso para cadeira de rodas."}
+_CULINARIA = {"coffee_shop": "cafeteria", "sandwich": "sanduíches", "breakfast": "café da manhã",
+              "dessert": "sobremesas", "crepe": "crepes", "japanese": "japonesa", "sushi": "sushi",
+              "pizza": "pizza", "burger": "hambúrguer", "brazilian": "brasileira", "italian": "italiana",
+              "regional": "regional", "ice_cream": "sorvete", "chinese": "chinesa", "arab": "árabe"}
+
+
+def destaques_legiveis(notas: List[Any], tags: List[Any]) -> List[str]:
+    """`grounding_notes` + `matched_tags` em frases simples, sem as notas que nao informam nada sobre o lugar.
+
+    Nao acrescenta fato: so traduz a tag (amenity/leisure -> categoria, cuisine -> culinaria) e omite o que falta.
+    """
+    out: List[str] = []
+    for n in (str(x) for x in notas if x):
+        if n.startswith(_NOTAS_SEM_INFORMACAO):
+            continue
+        if n.startswith("Acessibilidade: wheelchair="):
+            valor = n.split("=", 1)[1].rstrip(".")
+            out.append(_CADEIRA.get(valor, f"Acesso para cadeira de rodas: {valor}."))
+            continue
+        out.append(n)
+    tipos, extras = [], []
+    for t in (str(x) for x in tags):
+        chave, _, valor = t.partition("=")
+        if chave in ("amenity", "leisure", "shop") and valor:
+            tipos.append(_CATEGORIAS.get(valor, valor.replace("_", " ")))
+        elif chave == "cuisine" and valor:
+            extras.append("culinária: " + ", ".join(_CULINARIA.get(c.strip(), c.strip().replace("_", " "))
+                                                       for c in valor.split(";") if c.strip()))
+        elif chave == "outdoor_seating" and valor == "yes":
+            extras.append("mesas ao ar livre")
+    partes = ([", ".join(tipos)] if tipos else []) + extras
+    if partes:
+        out.append("Tipo de lugar: " + "; ".join(partes) + ".")
+    return out
 
 
 def montar_fatos(state: AgentState) -> Optional[Dict[str, Any]]:
@@ -69,10 +117,7 @@ def montar_fatos(state: AgentState) -> Optional[Dict[str, Any]]:
         nome = _get(e, "place_name")
         if item is None or not nome or not link:
             continue
-        destaques = [str(n) for n in (_get(e, "grounding_notes", []) or []) if n]
-        tags = _get(e, "matched_tags", []) or []
-        if tags:
-            destaques.append("Caracteristicas registradas no OpenStreetMap: " + ", ".join(str(t) for t in tags))
+        destaques = destaques_legiveis(_get(e, "grounding_notes", []) or [], _get(e, "matched_tags", []) or [])
         lugares.append({
             "posicao": len(lugares) + 1, "nome": nome, "distancia_km": round(float(_get(item, "distance_km", 0) or 0), 2),
             "endereco": _get(item, "address"), "destaques": destaques, "link_osm": link,

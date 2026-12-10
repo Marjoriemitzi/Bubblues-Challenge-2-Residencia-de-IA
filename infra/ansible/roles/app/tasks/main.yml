@@ -1,0 +1,149 @@
+- name: Conferir segredos obrigatórios do vault
+  ansible.builtin.assert:
+    that:
+      - vault_db_password is defined and vault_db_password | length >= 16
+      - vault_jwt_secret_key is defined and vault_jwt_secret_key | length >= 32
+      - vault_airflow_admin_password is defined and vault_airflow_admin_password | length >= 12
+      - "'TROQUE' not in (vault_db_password ~ vault_jwt_secret_key ~ vault_airflow_admin_password)"
+    fail_msg: "Preencha infra/ansible/group_vars/all/vault.yml (veja vault.yml.example)."
+  no_log: true
+
+- name: Diretório da aplicação
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+
+- name: Sincronizar código (sem segredos, dependências ou dados locais)
+  become: false
+  ansible.posix.synchronize:
+    src: "{{ repo_root }}/"
+    dest: "{{ app_dir }}/"
+    delete: true
+    rsync_opts:
+      - "--exclude=.git/"
+      - "--exclude=.env"
+      - "--exclude=**/.env"
+      - "--exclude=**/node_modules/"
+      - "--exclude=**/.venv/"
+      - "--exclude=**/__pycache__/"
+      - "--exclude=audio_outputs/"
+      - "--exclude=deploy/web/"
+      - "--exclude=infra/"
+      - "--exclude=mobile/"
+      - "--exclude=docs/"
+      - "--exclude=**/playwright-report/"
+      - "--exclude=**/test-results/"
+      - "--exclude=**/dist-e2e/"
+      - "--exclude=frontend/dist/"
+  register: app_code_sync
+
+- name: Gerar .env de produção
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_dir }}/.env"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+  register: app_env_file
+
+- name: Build do web Vite em container Node (a VM não precisa de Node instalado)  # noqa: no-handler
+  ansible.builtin.command:
+    cmd: >-
+      docker run --rm -e VITE_API_BASE_URL=/api
+      -v {{ app_dir }}/frontend:/app -w /app node:22
+      sh -c "npm ci --no-audit --no-fund && npm run build"
+  when: app_code_sync.changed
+  changed_when: true
+
+- name: Publicar build do web para o Caddy
+  ansible.builtin.copy:
+    src: "{{ app_dir }}/frontend/dist/"
+    dest: "{{ app_dir }}/deploy/web/"
+    remote_src: true
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Subir stack (postgres, api, caddy, airflow-scheduler + one-shots)
+  ansible.builtin.command:
+    cmd: >-
+      docker compose -p {{ compose_project }} {{ compose_files }}
+      up -d --build --remove-orphans --wait {{ compose_services }}
+    chdir: "{{ app_dir }}"
+  when: app_code_sync.changed or app_env_file.changed
+  changed_when: true
+  async: 2400   # primeiro build baixa torch CPU (~1 GB)
+  poll: 15
+
+- name: Aguardar /ready dentro da VM (banco + IA)
+  ansible.builtin.command:
+    cmd: >-
+      docker compose -p {{ compose_project }} {{ compose_files }}
+      exec -T api curl -fsS http://localhost:8000/ready
+    chdir: "{{ app_dir }}"
+  register: app_ready
+  retries: 30
+  delay: 10
+  until: app_ready.rc == 0
+  changed_when: false
+
+- name: Ativar DAGs de produção (agendamento de encontros)
+  ansible.builtin.command:
+    cmd: >-
+      docker compose -p {{ compose_project }} {{ compose_files }}
+      exec -T airflow-scheduler airflow dags unpause {{ item }}
+    chdir: "{{ app_dir }}"
+  loop: "{{ airflow_dags_active }}"
+  register: app_dag_unpause
+  # O scheduler leva alguns ciclos para registrar as DAGs no banco
+  retries: 12
+  delay: 15
+  until: app_dag_unpause.rc == 0
+  changed_when: false  # unpause é idempotente
+
+- name: Manter pausadas as DAGs que rodam só no ambiente local
+  ansible.builtin.command:
+    cmd: >-
+      docker compose -p {{ compose_project }} {{ compose_files }}
+      exec -T airflow-scheduler airflow dags pause {{ item }}
+    chdir: "{{ app_dir }}"
+  loop: "{{ airflow_dags_paused }}"
+  register: app_dag_pause
+  retries: 12
+  delay: 15
+  until: app_dag_pause.rc == 0
+  changed_when: false
+
+- name: Verificar HTTPS público (certificado emitido pelo Caddy)
+  become: false
+  delegate_to: localhost
+  ansible.builtin.uri:
+    url: "https://{{ bubbles_domain }}/ready"
+    status_code: 200
+    validate_certs: true
+  register: app_public_ready
+  retries: 20
+  delay: 15
+  until: app_public_ready.status == 200
+
+- name: Limpar imagens substituídas e limitar o cache de build (disco de 30 GB)
+  ansible.builtin.shell: |
+    set -e
+    docker image prune -f
+    docker builder prune -f --max-used-space {{ docker_build_cache_max }}
+  args:
+    executable: /bin/bash
+  register: app_docker_prune
+  # "Total reclaimed space: 1.6GB" (imagens) / "Total: 2.4GB" (cache): mudou se algum valor for > 0
+  changed_when: app_docker_prune.stdout is search(':\\s+0*\\.?0*[1-9]')
+
+- name: Resumo
+  ansible.builtin.debug:
+    msg:
+      - "API:  https://{{ bubbles_domain }}/api  (docs: /docs)"
+      - "Web:  https://{{ bubbles_domain }}/"
+      - "Locais no catálogo: {{ (app_ready.stdout | from_json).database.places_total }}"
+      - "Locais com embedding: {{ (app_ready.stdout | from_json).database.places_with_embedding }}"
+      - "Airflow: DAGs ativas {{ airflow_dags_active | join(', ') }}; logs: docker compose -p {{ compose_project }} logs -f airflow-scheduler"

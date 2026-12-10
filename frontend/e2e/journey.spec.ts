@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test'
+
+test('web: cadastro → onboarding → pedido → recomendações → slot → sair → login', async ({ page }) => {
+  const email = `web-e2e-${Date.now()}@example.com`
+  const password = 'SenhaForte#2026'
+
+  await page.goto('/')
+  await page.getByRole('button', { name: /Criar minha conta/ }).click()
+
+  await page.getByPlaceholder('Como você gosta de ser chamado?').fill('Membro Web E2E')
+  await page.getByPlaceholder('voce@exemplo.com').fill(email)
+  await page.locator('input[type="date"]').fill('1995-05-15')
+  await page.getByPlaceholder('Mínimo de 8 caracteres').fill(password)
+  await page.locator('.signup-terms input[type="checkbox"]').check()
+  const signup = page.waitForResponse((r) => r.url().endsWith('/api/auth/signup'))
+  await page.getByRole('button', { name: /Criar minha conta/ }).click()
+  expect((await signup).status()).toBe(201)
+
+  await page.getByRole('button', { name: 'Pular por agora' }).click()
+  const saved = page.waitForResponse((r) => r.url().endsWith('/api/profile') && r.request().method() === 'PUT')
+  await page.getByRole('button', { name: /Salvar Perfil Base e começar/ }).click()
+  expect((await saved).status()).toBe(200)
+
+  await page
+    .getByPlaceholder(/Quero um café tranquilo na Asa Sul/)
+    .fill('Quero um café tranquilo na Asa Sul no sábado à tarde')
+  await page.getByRole('button', { name: /Encontrar meu grupo/ }).click()
+  await page.getByRole('button', { name: /Está certinho/ }).click()
+
+  const enter = page.getByRole('button', { name: /Entrar no Slot de Pareamento/ }).first()
+  await expect(enter).toBeVisible({ timeout: 90_000 })
+  const slot = page.waitForResponse((r) => r.url().endsWith('/api/meetings/slots'))
+  await enter.click()
+  expect((await slot).status()).toBe(201)
+  await expect(page.getByRole('button', { name: 'Desistência prévia (sem penalidade)' }).first()).toBeVisible()
+
+  // Sessão persiste no reload (token em localStorage → GET /api/profile)
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Encontrar meu grupo/ })).toBeVisible()
+
+  // Sair e entrar de novo
+  await page.evaluate(() => window.localStorage.clear())
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Já tenho conta (Entrar)' }).click()
+  await page.getByPlaceholder('voce@exemplo.com').fill(email)
+  await page.getByPlaceholder('Sua senha').fill(password)
+  const login = page.waitForResponse((r) => r.url().endsWith('/api/auth/login'))
+  await page.getByRole('button', { name: /^Entrar/ }).last().click()
+  expect((await login).status()).toBe(200)
+  await expect(page.getByRole('button', { name: /Encontrar meu grupo/ })).toBeVisible()
+})

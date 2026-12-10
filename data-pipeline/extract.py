@@ -1,12 +1,23 @@
 
 import json
+import os
+import time
 from pathlib import Path
 import requests
 
 # 1. Configuração da coleta
 cidade = "Brasília"
 
-url = "https://overpass-api.de/api/interpreter"
+# Servidor principal + espelhos (o principal costuma responder 502/504 sob carga).
+# OVERPASS_URL força um servidor específico.
+ENDPOINTS = (
+    (os.environ["OVERPASS_URL"],) if os.getenv("OVERPASS_URL") else (
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+    )
+)
+TENTATIVAS = 3
 
 # Criar as pastas antes de salvar qualquer arquivo
 pasta_raw = Path("data/raw")
@@ -45,31 +56,33 @@ headers = {
     "User-Agent": "pipeline-brasilia/1.0 (projeto-estudo)"
 }
 
+def consultar(query: str) -> dict:
+    """POST na Overpass, tentando os espelhos em sequência com backoff."""
+    espera = 10
+    for tentativa in range(1, TENTATIVAS + 1):
+        for url in ENDPOINTS:
+            try:
+                r = requests.post(url, data={"data": query}, headers=headers, timeout=150)
+                if r.status_code == 200:
+                    return r.json()
+                print(f"{url}: HTTP {r.status_code}")
+            except (requests.RequestException, ValueError) as erro:
+                print(f"{url}: {type(erro).__name__}")
+        print(f"Tentativa {tentativa}/{TENTATIVAS} falhou; aguardando {espera}s")
+        time.sleep(espera)
+        espera *= 2
+    raise RuntimeError("Overpass indisponível em todos os servidores")
+
+
 # 4. Realizar a coleta
 print(f"Iniciando coleta de dados em {cidade}...")
 
-resposta = requests.post(
-    url,
-    data={"data": consulta},
-    headers=headers,
-    timeout=150
-)
-
-resposta.raise_for_status()
-dados = resposta.json()
+dados = consultar(consulta)
 
 print("Estabelecimentos coletados!")
 
 # 5. Coletar o limite geográfico do DF
-resposta_limite = requests.post(
-    url,
-    data={"data": consulta_limite},
-    headers=headers,
-    timeout=150
-)
-
-resposta_limite.raise_for_status()
-dados_limite = resposta_limite.json()
+dados_limite = consultar(consulta_limite)
 
 print("Limite do Distrito Federal coletado!")
 

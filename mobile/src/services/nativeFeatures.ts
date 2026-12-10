@@ -1,4 +1,5 @@
 import * as Clipboard from 'expo-clipboard'
+import Constants, { ExecutionEnvironment } from 'expo-constants'
 import * as Linking from 'expo-linking'
 import * as Location from 'expo-location'
 import * as Notifications from 'expo-notifications'
@@ -39,7 +40,18 @@ export function configureNotificationHandler(): void {
   }
 }
 
+/**
+ * Expo Go (SDK 53+) não suporta push remoto no Android, e o navegador não gera
+ * Expo Push Token. Nesses ambientes o registro é ignorado; lembretes locais
+ * (scheduleLocalCheckinReminder) continuam funcionando.
+ */
+export function supportsRemotePush(): boolean {
+  if (Platform.OS === 'web') return false
+  return Constants.executionEnvironment !== ExecutionEnvironment.StoreClient
+}
+
 export async function registerForPushNotifications(): Promise<string | null> {
+  if (!supportsRemotePush()) return null
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('bubbles-default', {
@@ -58,7 +70,11 @@ export async function registerForPushNotifications(): Promise<string | null> {
       return null
     }
 
-    const tokenData = await Notifications.getExpoPushTokenAsync()
+    const projectId =
+      Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId
+    const tokenData = await Notifications.getExpoPushTokenAsync(
+      projectId ? { projectId } : undefined,
+    )
     return tokenData.data
   } catch {
     // Em Expo Go ou simulador sem projectId EAS, o token remoto pode não estar disponível
