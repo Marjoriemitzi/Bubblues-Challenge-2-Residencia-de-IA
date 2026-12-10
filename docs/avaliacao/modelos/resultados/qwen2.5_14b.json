@@ -1,0 +1,4592 @@
+{
+ "nlu": [
+  {
+   "id": "TC-01",
+   "segundos": 69.94,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1231,
+    "completion_tokens": 212
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['cafe'] nucleo=['cafe']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=['Asa Sul'] obtido='Asa Sul'"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['baixo'] obtido='baixo'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['manha'] obtido='manha'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 0.0,
+     "comentario": "esperado=True obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 0.8333333333333334,
+     "comentario": "5/6 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-02",
+   "segundos": 28.7,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1233,
+    "completion_tokens": 231
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['bar'] nucleo=['bar', 'cafe', 'pub']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['tarde'] obtido='tarde'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-03",
+   "segundos": 31.7,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1230,
+    "completion_tokens": 229
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['library', 'community_centre'] nucleo=['arts_centre', 'community_centre', 'library']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['baixo'] obtido='baixo'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=[None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-04",
+   "segundos": 30.26,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1230,
+    "completion_tokens": 223
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['park'] nucleo=['park']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['manha'] obtido='manha'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "6/6 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-05",
+   "segundos": 29.45,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1219,
+    "completion_tokens": 221
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['cafe'] nucleo=['cafe']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 0.0,
+     "comentario": "esperado=['indiferente'] obtido='moderado'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=[None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 0.8571428571428571,
+     "comentario": "6/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-06",
+   "segundos": 31.61,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1226,
+    "completion_tokens": 239
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['food_court'] nucleo=['food_court']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['moderado'] obtido='moderado'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['noite'] obtido='noite'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-07",
+   "segundos": 29.54,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1231,
+    "completion_tokens": 223
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['restaurant'] nucleo=['restaurant']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=['Asa Norte'] obtido='Asa Norte'"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['tarde', None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-08",
+   "segundos": 28.2,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1219,
+    "completion_tokens": 215
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['cinema', 'cafe'] nucleo=['cinema']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=[None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-09",
+   "segundos": 27.93,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1220,
+    "completion_tokens": 218
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['community_centre'] nucleo=['arts_centre', 'community_centre']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['tarde'] obtido='tarde'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "6/6 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-10",
+   "segundos": 28.69,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1227,
+    "completion_tokens": 225
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['park'] nucleo=['park']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=[None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=True obtido=True"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-11",
+   "segundos": 27.58,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1222,
+    "completion_tokens": 217
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['cafe'] nucleo=['cafe']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['baixo'] obtido='baixo'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['tarde', None] obtido='tarde'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-12",
+   "segundos": 27.8,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1221,
+    "completion_tokens": 217
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['park'] nucleo=['park', 'pitch', 'sports_centre']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=[None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-13",
+   "segundos": 28.57,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1225,
+    "completion_tokens": 222
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['restaurant'] nucleo=['restaurant']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=['Asa Sul'] obtido='Asa Sul'"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente', 'baixo'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=[None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-14",
+   "segundos": 30.54,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1225,
+    "completion_tokens": 237
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['garden'] nucleo=['garden', 'park']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['manha'] obtido='manha'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "6/6 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-15",
+   "segundos": 28.58,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1227,
+    "completion_tokens": 221
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['cafe'] nucleo=['cafe', 'fast_food']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['noite', None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-16",
+   "segundos": 26.58,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1211,
+    "completion_tokens": 210
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=clarificar obtido=clarificar"
+    }
+   ]
+  },
+  {
+   "id": "TC-17",
+   "segundos": 30.57,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1230,
+    "completion_tokens": 239
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=abster obtido=abster"
+    }
+   ]
+  },
+  {
+   "id": "TC-18",
+   "segundos": 76.26,
+   "erro": null,
+   "uso": {
+    "chamadas": 3,
+    "prompt_tokens": 4597,
+    "completion_tokens": 572
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=3",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=abster obtido=abster"
+    }
+   ]
+  },
+  {
+   "id": "TC-19",
+   "segundos": 26.2,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1214,
+    "completion_tokens": 207
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['park'] nucleo=['park']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=['Taguatinga', 'Taguatinga Centro', 'Taguatinga Norte', 'Taguatinga Sul'] obtido='Taguatinga'"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=2.0 obtido=2.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=[None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=True obtido=True"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-20",
+   "segundos": 28.57,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1214,
+    "completion_tokens": 226
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['bar'] nucleo=['bar', 'pub']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['moderado'] obtido='moderado'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['noite'] obtido='noite'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-21",
+   "segundos": 29.47,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1223,
+    "completion_tokens": 229
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['museum', 'arts_centre'] nucleo=['arts_centre', 'museum']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=['Asa Norte'] obtido='Asa Norte'"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['tarde'] obtido='tarde'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=True obtido=True"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-22",
+   "segundos": 27.85,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1206,
+    "completion_tokens": 219
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['bowling_alley'] nucleo=['bowling_alley']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['madrugada'] obtido='madrugada'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-23",
+   "segundos": 26.83,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1215,
+    "completion_tokens": 209
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['bakery'] nucleo=['bakery']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=['Lago Sul'] obtido='Lago Sul'"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['baixo'] obtido='baixo'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['manha'] obtido='manha'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=True obtido=True"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-24",
+   "segundos": 25.34,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1193,
+    "completion_tokens": 200
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=clarificar obtido=clarificar"
+    }
+   ]
+  },
+  {
+   "id": "TC-25",
+   "segundos": 74.55,
+   "erro": null,
+   "uso": {
+    "chamadas": 3,
+    "prompt_tokens": 4534,
+    "completion_tokens": 524
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=3",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=abster obtido=abster"
+    }
+   ]
+  },
+  {
+   "id": "TC-26",
+   "segundos": 63.5,
+   "erro": null,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 2707,
+    "completion_tokens": 415
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=2",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=abster obtido=abster"
+    }
+   ]
+  },
+  {
+   "id": "TC-27",
+   "segundos": 33.0,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1216,
+    "completion_tokens": 218
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['ice_cream'] nucleo=['ice_cream']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=['Águas Claras', 'ADE Aguas Claras'] obtido='Águas Claras'"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=4.0 obtido=4.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['noite', None] obtido=None"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-28",
+   "segundos": 32.91,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1223,
+    "completion_tokens": 227
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['park', 'viewpoint'] nucleo=['park', 'viewpoint']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=10.0 obtido=10.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['tarde'] obtido='tarde'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-29",
+   "segundos": 29.73,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1207,
+    "completion_tokens": 210
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['library'] nucleo=['library']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=['Sudoeste', 'Sudoeste e Octogonal'] obtido='Sudoeste'"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['baixo'] obtido='baixo'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['manha'] obtido='manha'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  },
+  {
+   "id": "TC-30",
+   "segundos": 32.66,
+   "erro": null,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1214,
+    "completion_tokens": 205
+   },
+   "nota_agente": "nlu llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "notas": [
+    {
+     "nome": "nlu_valido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "nlu_acao_correta",
+     "valor": 1.0,
+     "comentario": "esperado=recomendar obtido=recomendar"
+    },
+    {
+     "nome": "nlu_categoria_nucleo",
+     "valor": 1.0,
+     "comentario": "previstas=['pitch'] nucleo=['fitness_centre', 'pitch', 'sports_centre']"
+    },
+    {
+     "nome": "nlu_categorias_precisao",
+     "valor": 1.0,
+     "comentario": "todas aceitas"
+    },
+    {
+     "nome": "nlu_regiao",
+     "valor": 1.0,
+     "comentario": "esperado=None obtido=None"
+    },
+    {
+     "nome": "nlu_raio_km",
+     "valor": 1.0,
+     "comentario": "esperado=3.0 obtido=3.0"
+    },
+    {
+     "nome": "nlu_ruido",
+     "valor": 1.0,
+     "comentario": "esperado=['indiferente'] obtido='indiferente'"
+    },
+    {
+     "nome": "nlu_turno",
+     "valor": 1.0,
+     "comentario": "esperado=['manha'] obtido='manha'"
+    },
+    {
+     "nome": "nlu_cadeira_rodas",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_idoso",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_pet",
+     "valor": 1.0,
+     "comentario": "esperado=False obtido=False"
+    },
+    {
+     "nome": "nlu_exatidao_campos",
+     "valor": 1.0,
+     "comentario": "7/7 campos"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "modelo": "qwen2.5:14b",
+  "commit": "8a6064f",
+  "agentes": [
+   "busca",
+   "comunicacao",
+   "grupo",
+   "nlu"
+  ],
+  "so": null,
+  "quando": "2026-12-10T20:05:48+00:00"
+ },
+ "resumo": {
+  "nlu": {
+   "n": 30,
+   "erros": 0,
+   "segundos": 34.77,
+   "tokens_in": 1493.0,
+   "tokens_out": 248.667,
+   "nlu_acao_correta": 1.0,
+   "nlu_cadeira_rodas": 0.958,
+   "nlu_categoria_nucleo": 1.0,
+   "nlu_categorias_precisao": 1.0,
+   "nlu_exatidao_campos": 0.987,
+   "nlu_idoso": 1.0,
+   "nlu_pet": 1.0,
+   "nlu_raio_km": 1.0,
+   "nlu_regiao": 1.0,
+   "nlu_ruido": 0.958,
+   "nlu_turno": 1.0,
+   "nlu_valido": 1.0
+  },
+  "comunicacao": {
+   "n": 17,
+   "llm_1a_tentativa": 0.529,
+   "caiu_no_formatador": 1,
+   "motivos_reprovacao": [
+    "falta o link OSM"
+   ],
+   "segundos": 36.075,
+   "tokens_in": 1495.824,
+   "tokens_out": 215.647,
+   "n_do_llm": 16,
+   "com_abertura_direta": 1.0,
+   "com_avisos": 1.0,
+   "com_concisao": 1.0,
+   "com_fundamentada": 1.0,
+   "com_lugares_na_ordem": 1.0,
+   "com_similaridade_referencia": 0.903,
+   "com_usou_llm": 1.0,
+   "juiz_avisos": 0.953,
+   "juiz_clareza": 0.906,
+   "juiz_cobertura": 0.953,
+   "juiz_fidelidade": 0.984,
+   "juiz_media": 0.953,
+   "juiz_tom": 0.969,
+   "juiz_vs_referencia": 0.438
+  },
+  "busca": {
+   "n": 12,
+   "fallback": 3,
+   "erros": 0,
+   "sem_locais": 3,
+   "chamadas": 4.167,
+   "segundos": 44.783,
+   "tokens_in": 7407.833,
+   "tokens_out": 205.5,
+   "busca_acessibilidade_exigida": 1.0,
+   "busca_dentro_do_raio": 0.917,
+   "busca_tem_resultado": 0.889,
+   "juiz_conjunto": 0.469,
+   "juiz_intencao": 0.75,
+   "juiz_media": 0.628,
+   "juiz_pedido": 0.625,
+   "juiz_perfil": 0.667,
+   "juiz_sem_violacao": 0.542
+  },
+  "grupo": {
+   "destaque_n": 17,
+   "destaque_llm_1a_tentativa": 0.941,
+   "destaque_caiu_no_fallback": 1,
+   "destaque_slot_com_gente": 1.0,
+   "destaque_segundos": 9.373,
+   "pauta_n": 8,
+   "pauta_llm_1a_tentativa": 1.0,
+   "pauta_caiu_no_fallback": 0,
+   "pauta_segundos": 15.703
+  }
+ },
+ "comunicacao": [
+  {
+   "id": "TC-01",
+   "segundos": 54.22,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1082,
+    "completion_tokens": 213
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Tomilla Café, a 3,78 km. É um café acessível para cadeira de rodas. [Link](https://www.openstreetmap.org/node/3958863455)\n\nSaboretto Cafés Especiais, a 3,32 km. É um café com culinária variada e mesas ao ar livre. Funciona todos os dias das 9h às 19h. [Link](https://www.openstreetmap.org/node/11913506269)\n\nCaramella, a 4,29 km. É um café acessível para cadeira de rodas. Funciona todos os dias das 7h30 às 21h. [Link](https://www.openstreetmap.org/node/3222516874)\n\nNão foi possível confirmar o horário da manhã para Tomilla Café no OpenStreetMap. Confirme com o local antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "84 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.9723,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todas as informações (nomes, distâncias, acessibilidade, horários, link) estão nos FATOS; 'culinária variada' é paráfrase aceitável de cuisine=coffee_shop;sandwich;breakfast;dessert;crepe."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo tirado dos destaques e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Incorpora claramente o aviso sobre horário não confirmado do Tomilla Café, sem minimizar."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 0.75,
+     "comentario": "Calmo e simples, frases curtas, adequado a helena; o aviso ao final separado quebra um pouco a fluidez, mas é claro."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 0.75,
+     "comentario": "Fácil de entender e breve; links em formato [Link] são menos legíveis em voz alta que a URL direta."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesma cobertura e fidelidade; a referência integra o aviso ao primeiro item e usa URLs diretas, mas a candidata é igualmente clara e completa."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.9,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-02",
+   "segundos": 39.96,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 2058,
+    "completion_tokens": 241
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2",
+   "tentativas": 2,
+   "texto": "Beer Selection é um bar a 1,11 km. [Link OSM](https://www.openstreetmap.org/node/2678830162)\n\nConic é um pub a 0,32 km. [Link OSM](https://www.openstreetmap.org/node/14101984401)\n\nBarulho é outro bar a 1,97 km. [Link OSM](https://www.openstreetmap.org/node/2712055074)\n\nNão foi possível confirmar os horários para esses lugares no OpenStreetMap. Confirme com o local antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "49 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.8764,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todos os dados (nomes, distâncias, tipos bar/pub, links) conferem com os FATOS; nada inventado."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo (bar/pub) e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 0.75,
+     "comentario": "Incorpora o aviso de horário, mas não especifica que o horário pedido era 'tarde' nem nomeia os três lugares no aviso."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Objetivo e direto, adequado ao perfil carla."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Frases curtas, sem saudação, fácil de ler em voz alta, dentro do limite de palavras."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesma qualidade geral; a referência detalha um pouco mais o aviso ('fim da tarde') e destaca 'o mais perto', mas a candidata é igualmente clara e fiel."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.95,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-02R",
+   "segundos": 29.65,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1019,
+    "completion_tokens": 186
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Beer Selection é um bar a 1,11 km. Tipo de lugar: bar. Link OSM: https://www.openstreetmap.org/node/2678830162\n\nConic é um pub a 0,32 km. Tipo de lugar: pub. Link OSM: https://www.openstreetmap.org/node/14101984401\n\nBarulho é um bar a 1,97 km. Tipo de lugar: bar. Link OSM: https://www.openstreetmap.org/node/2712055074\n\nO raio da busca foi ampliado para até 2,4 km porque não havia resultados suficientes no raio pedido. Não foi possível confirmar o horário de tarde para esses lugares. Confirme com os locais antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "2/2: ['raio', 'horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "76 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.7899,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todos os dados (nomes, distâncias, tipos amenity=bar/pub, links OSM) conferem com os FATOS; nada inventado."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo (tipo bar/pub) e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Incorpora o aviso de raio ampliado para 2,4 km e o de horário não confirmado, pedindo confirmação."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Objetivo e direto, adequado ao perfil carla."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 0.75,
+     "comentario": "Claro e breve, mas a repetição 'Tipo de lugar: bar' após 'é um bar' é redundante."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesma informação essencial e avisos; ligeiramente mais redundante que a referência, mas igualmente útil."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.95,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-03",
+   "segundos": 39.96,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 2012,
+    "completion_tokens": 245
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2",
+   "tentativas": 2,
+   "texto": "O primeiro local é a Biblioteca Nacional de Brasília Leonel de Moura Brizola, a 0,42 km. É uma biblioteca. [https://www.openstreetmap.org/way/124199196]\n\nO segundo lugar é o Espaço Cultural Canteiro Central, a 0,67 km. Trata-se de um centro cultural. [https://www.openstreetmap.org/node/5116146130]\n\nA terceira opção é a Biblioteca Infantil, a 2,02 km. Também é uma biblioteca. [https://www.openstreetmap.org/way/140931474]",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "56 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.9012,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todos os dados (nomes, distâncias, tipos e links) conferem com os FATOS; não há invenções."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo baseado nos destaques (biblioteca/centro cultural) e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Não há avisos obrigatórios nos FATOS."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil 'neutro', com frases simples."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Texto curto, direto, sem saudação ou introdução, fácil de ler em voz alta."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Entrega as mesmas informações essenciais da referência, com redação igualmente clara e breve."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 1.0,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-04",
+   "segundos": 30.06,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 995,
+    "completion_tokens": 176
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Parque Ana Lídia, a 1,41 km. É um parque. [Link](https://www.openstreetmap.org/way/227022746)\n\nPraça Galeria, a 0,67 km. É um parque. [Link](https://www.openstreetmap.org/way/555952785)\n\nPraça dos artistas, a 0,9 km. Funciona 24 horas por dia e é um parque. [Link](https://www.openstreetmap.org/node/13040446322)\n\nNão foi possível confirmar no OpenStreetMap o horário da manhã para Parque Ana Lídia e Praça Galeria. Vale confirmar com os locais antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "63 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.9542,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todas as informações (nomes, distâncias, links, características leisure=park, horário 24/7) estão nos FATOS."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo baseado nos destaques e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Incorpora o aviso de horário de forma clara, citando os dois locais e recomendando confirmar."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil neutro."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Frases curtas, sem saudação, fácil leitura em voz alta, breve."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesma qualidade: cobre os três lugares com distância, motivo e link, e traz o aviso de horário de forma clara."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 1.0,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-05",
+   "segundos": 56.87,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 2281,
+    "completion_tokens": 343
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2",
+   "tentativas": 2,
+   "texto": "Quanto, a 1,81 km. É um café com mesas ao ar livre. Funciona de segunda a sexta, das 11h às 21h, e sábado, das 9h às 21h.\nhttps://www.openstreetmap.org/node/5766574433\n\nMelbourne Café & Co., a 0,45 km. Também é um café com mesas ao ar livre. Abre de segunda a sexta, das 8h15 às 17h30.\nhttps://www.openstreetmap.org/node/5416977721\n\nCaramella, a 1,51 km. É um café acessível para cadeira de rodas e funciona todos os dias, das 7h30 às 21h.\nhttps://www.openstreetmap.org/node/3222516874",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "73 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.9646,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todas as informações (nomes, distâncias, características, horários e links) conferem exatamente com os FATOS."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, cada um com distância, motivo extraído dos destaques e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Não há avisos obrigatórios nos FATOS."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil 'neutro', com frases simples e diretas."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Texto curto, sem saudação ou introdução, fácil de ler em voz alta e bem organizado."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesmo conteúdo factual e estrutura da referência, com redação levemente mais fragmentada, mas igualmente clara e completa."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 1.0,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-06",
+   "segundos": 30.39,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 1006,
+    "completion_tokens": 174
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Edifício Financial Center Park é uma praça de alimentação a 0,52 km. [Link OSM](https://www.openstreetmap.org/node/11209188936)\n\nLanchonete Pimenta de Cheiro também é uma praça de alimentação e está a 0,93 km. [Link OSM](https://www.openstreetmap.org/node/4185562604)\n\nEspaço do Servidor é outra praça de alimentação, a 2,32 km. [Link OSM](https://www.openstreetmap.org/node/6587306453)\n\nNão foi possível confirmar os horários para esses lugares no OpenStreetMap. Vale verificar com o local antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "66 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.9239,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todos os dados (nomes, distâncias, tipo praça de alimentação, links) conferem com os FATOS; nada inventado."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo (praça de alimentação) e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 0.75,
+     "comentario": "Incorpora o aviso de horário não confirmado e recomenda verificar, mas não especifica o horário pedido (sábado à noite)."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil neutro."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Frases curtas, sem saudação, fácil leitura em voz alta, breve."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesma estrutura e conteúdo da referência; apenas omite a menção explícita a 'sábado à noite' no aviso."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.95,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-07",
+   "segundos": 52.96,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 2162,
+    "completion_tokens": 308
+   },
+   "nota_agente": "comunicacao: formatador deterministico (texto reprovado: falta o link OSM de Apetit Natural)",
+   "tentativas": null,
+   "texto": "Confira os locais aprovados na validação:\n\n1. Apetit Natural\nLocalização: Endereço não informado\nDistância: 0.73 km\nDestaques: Estabelecimento verificado e público no OpenStreetMap (https://www.openstreetmap.org/node/5131056525). Acessibilidade: wheelchair=não especificado. Nível de ruído: não informado. Características registradas no OpenStreetMap: amenity=restaurant\nFonte OSM: https://www.openstreetmap.org/node/5131056525\n\n2. Churrasgril\nLocalização: Endereço não informado\nDistância: 0.83 km\nDestaques: Estabelecimento verificado e público no OpenStreetMap (https://www.openstreetmap.org/node/3200165050). Acessibilidade: wheelchair=não especificado. Nível de ruído: não informado. Horário de funcionamento: Mo-Su 11:00-15:00 (compatível com o pedido). Características registradas no OpenStreetMap: amenity=restaurant\nFonte OSM: https://www.openstreetmap.org/node/3200165050\n\n3. A Tribo\nLocalização: Endereço não informado\nDistância: 0.95 km\nDestaques: Estabelecimento verificado e público no OpenStreetMap (https://www.openstreetmap.org/node/5129563422). Acessibilidade: wheelchair=não especificado. Nível de ruído: não informado. Características registradas no OpenStreetMap: amenity=restaurant\nFonte OSM: https://www.openstreetmap.org/node/5129563422\n\nAvisos:\n- Não foi possível confirmar no OpenStreetMap o horário pedido ('tarde') para: Apetit Natural, A Tribo. Vale confirmar com o local antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 0.0,
+     "comentario": "comunicacao: formatador deterministico (texto reprovado: falta o link OSM de Apetit Natural)"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "141 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.5941,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todas as informações (nomes, distâncias, destaques, links) correspondem exatamente aos FATOS, sem invenções."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 0.75,
+     "comentario": "Cita os três lugares na ordem, com distância, link e destaques; porém inclui campos irrelevantes como 'Endereço não informado' e não sintetiza o motivo (ex.: restaurante) de forma útil."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Incorpora o aviso obrigatório sobre horário não confirmado para Apetit Natural e A Tribo, com clareza."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 0.5,
+     "comentario": "Perfil neutro pede cordialidade; a resposta é mecânica e burocrática ('locais aprovados na validação'), pouco cordial."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 0.25,
+     "comentario": "Muito longa (ultrapassa ~150 palavras), repetitiva e com jargão técnico (wheelchair=não especificado, amenity=restaurant), difícil de ler em voz alta."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.0,
+     "comentario": "pior: A referência é breve, sintetiza os motivos e mantém tom cordial; a candidata é extensa, mecânica e repete dados técnicos, sendo menos útil ao usuário."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.7,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-08",
+   "segundos": 30.78,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 1931,
+    "completion_tokens": 174
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2",
+   "tentativas": 2,
+   "texto": "Gaudi Café, a 0,36 km. É um café.\nhttps://www.openstreetmap.org/node/4908141129\n\nArt Café, a 0,68 km. É um café.\nhttps://www.openstreetmap.org/node/3958863453\n\nGrande Café, a 0,76 km. É um café.\nhttps://www.openstreetmap.org/node/4585529781",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "24 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.8992,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todos os dados (nomes, distâncias, links e a informação de que são cafés) constam nos FATOS."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 0.75,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo e link; falta apenas mencionar a verificação no OpenStreetMap como na referência."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Não há avisos obrigatórios nos FATOS."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Frases curtas, sem saudação, fácil de ler em voz alta e abaixo de 150 palavras."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Entrega a mesma informação essencial da referência, com formatação ligeiramente mais enxuta; a referência acrescenta uma frase contextual, mas a candidata cumpre o necessário."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.95,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-08R",
+   "segundos": 42.56,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 2072,
+    "completion_tokens": 311
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2",
+   "tentativas": 2,
+   "texto": "Gaudi Café, a 0,36 km. É um café. [https://www.openstreetmap.org/node/4908141129](https://www.openstreetmap.org/node/4908141129)\n\nArt Café, a 0,68 km. É um café. [https://www.openstreetmap.org/node/3958863453](https://www.openstreetmap.org/node/3958863453)\n\nGrande Café, a 0,76 km. É um café. [https://www.openstreetmap.org/node/4585529781](https://www.openstreetmap.org/node/4585529781)\n\nO raio da busca foi ampliado de 0,5 km para 1 km porque não havia resultados suficientes no raio pedido, então os lugares podem estar mais longe do que o desejado.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['raio']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "64 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.9542,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todos os dados (nomes, distâncias, links, tipo café) conferem com os FATOS; nada inventado."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo (café) e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Incorpora o aviso de raio de forma clara e completa."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Frases curtas, sem saudação, fácil de ler em voz alta, dentro do limite de palavras."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesmo conteúdo e estrutura da referência, com links em formato markdown igualmente funcionais."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 1.0,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-09",
+   "segundos": 24.44,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 981,
+    "completion_tokens": 160
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Espaço Cultural Canteiro Central, a 0,67 km, é um centro cultural. Link OSM: https://www.openstreetmap.org/node/5116146130\n\nCursos de Artes, a 1,18 km, é um centro cultural. Link OSM: https://www.openstreetmap.org/node/4185561285\n\nOficina de Arte, a 1,87 km, é um centro cultural. Link OSM: https://www.openstreetmap.org/node/4156223788\n\nNão foi possível confirmar no OpenStreetMap o horário para esses lugares. Vale confirmar com os locais antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "56 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.8725,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 0.75,
+     "comentario": "Nomes, distâncias e links conferem; porém chama todos de 'centro cultural', enquanto os fatos registram amenity=arts_centre (a referência usa 'espaço de artes')."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 0.75,
+     "comentario": "Incorpora o aviso de horário não confirmado e recomenda confirmar antes de ir; omite a menção específica ao período 'tarde'."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Calmo, simples e com frases curtas, adequado ao perfil helena."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Direto, sem saudação, fácil de ler em voz alta e dentro do limite de palavras."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Estrutura e conteúdo equivalentes; pequena imprecisão ao chamar todos de centro cultural e omitir 'tarde', mas mantém clareza e utilidade similares."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.9,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-10",
+   "segundos": 27.63,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 1957,
+    "completion_tokens": 184
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2",
+   "tentativas": 2,
+   "texto": "O Parque Ana Lídia está a 1,41 km. É um parque.\nhttps://www.openstreetmap.org/way/227022746\n\nParquinho de madeira fica a 1,75 km. É um parquinho.\nhttps://www.openstreetmap.org/node/7179049890\n\nParquinho Infantil está a 2,12 km. É um parque.\nhttps://www.openstreetmap.org/node/14334436644",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "30 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.8815,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todas as distâncias, nomes e links conferem com os FATOS; os tipos citados (parque/parquinho) derivam das características leisure registradas."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 0.75,
+     "comentario": "Cita os três lugares na ordem, com distância e link, mas os motivos são genéricos e não mencionam acessibilidade/ruído não informados nem a verificação no OpenStreetMap."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Não há avisos obrigatórios nos FATOS."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil neutro, com frases curtas."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Muito claro, sem saudação ou introdução, breve e fácil de ler em voz alta."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.0,
+     "comentario": "pior: A referência traz os mesmos dados e ainda acrescenta uma ressalva útil sobre informação ausente no mapa; a candidata é correta, porém mais seca e sem esse cuidado."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.95,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-11",
+   "segundos": 41.18,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 999,
+    "completion_tokens": 264
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Melbourne Café & Co., a 0,45 km, é um café com mesas ao ar livre e funciona de segunda a sexta, das 8h15 às 17h30. Link: [https://www.openstreetmap.org/node/5416977721](https://www.openstreetmap.org/node/5416977721)\n\nStarbucks, a 0,32 km, é um café com culinária de cafeteria. Não foi possível confirmar o horário para a tarde no OpenStreetMap. Vale confirmar com o local antes de ir. Link: [https://www.openstreetmap.org/node/9577464680](https://www.openstreetmap.org/node/9577464680)\n\nGrande Café, a 0,76 km, é um café. Não foi possível confirmar o horário para a tarde no OpenStreetMap. Vale confirmar com o local antes de ir. Link: [https://www.openstreetmap.org/node/4585529781](https://www.openstreetmap.org/node/4585529781)",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "94 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.9776,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todas as informações (nomes, distâncias, destaques e links) correspondem aos FATOS; não há dados inventados."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, cada um com distância, motivo baseado nos destaques e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Incorpora o aviso de horário para Starbucks e Grande Café de forma clara, sem minimizar."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil 'neutro'."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 0.75,
+     "comentario": "Fácil de entender e breve, mas os links em formato Markdown podem soar menos naturais na leitura em voz alta."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Cobre os mesmos pontos com fidelidade e clareza equivalentes; apenas o formato dos links difere levemente."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.95,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-12",
+   "segundos": 24.76,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 942,
+    "completion_tokens": 155
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Quadra de tênis, a 1,46 km. É um quadra ou campo esportivo. [Link OSM](https://www.openstreetmap.org/way/1357081471)\n\nPraça das bicicletas, a 0,48 km. É um quadra ou campo esportivo. [Link OSM](https://www.openstreetmap.org/node/2524893720)\n\nQuadra poliesportiva, a 1,72 km. É um quadra ou campo esportivo. [Link OSM](https://www.openstreetmap.org/way/1356541833)",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "44 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.7393,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todos os dados (nomes, distâncias, links e característica leisure=pitch) estão nos FATOS; nada inventado."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 0.75,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo e link; porém o motivo é genérico e repetido, sem usar o destaque de verificação pública."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Não há avisos obrigatórios nos FATOS."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 0.75,
+     "comentario": "Cordial e neutro, adequado ao perfil, mas com repetição mecânica."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 0.75,
+     "comentario": "Frases curtas e legíveis, sem saudação; há erro de concordância ('um quadra') e repetição."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.0,
+     "comentario": "pior: A referência varia os motivos e acrescenta ressalva útil sobre o mapa; a candidata repete a mesma frase genérica e tem erro gramatical."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.85,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-13",
+   "segundos": 32.25,
+   "uso": {
+    "chamadas": 2,
+    "prompt_tokens": 1972,
+    "completion_tokens": 191
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2",
+   "tentativas": 2,
+   "texto": "Sushi San está a 0,66 km. É um restaurante.\n\nSushi San também está a 1,57 km. É um restaurante que serve sushi.\n\nOMA Japanese Experience fica a 1,34 km. É um restaurante com culinária japonesa e sushi.\n\nhttps://www.openstreetmap.org/node/6779836007\nhttps://www.openstreetmap.org/node/2691239583\nhttps://www.openstreetmap.org/node/2691239353",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=2"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "37 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.9699,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todas as informações (nomes, distâncias, tipos de restaurante e links) correspondem exatamente aos FATOS, sem invenções."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem correta, cada um com distância, motivo baseado nos destaques e link OSM."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Não há avisos obrigatórios nos FATOS; nada a incorporar."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil 'neutro', com frases curtas e simples."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 0.75,
+     "comentario": "Texto claro e breve, sem saudação; os links agrupados no final, em vez de junto de cada lugar, dificultam levemente a leitura em voz alta."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesmo conteúdo e estrutura da referência; apenas os links estão agrupados ao final em vez de inline, sem perda relevante de qualidade."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.95,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-14",
+   "segundos": 27.11,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 976,
+    "completion_tokens": 160
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Área verde está a 0,76 km. É um jardim. Link OSM: https://www.openstreetmap.org/way/551056721\n\nPraça Galeria fica a 0,67 km. É um parque. Link OSM: https://www.openstreetmap.org/way/555952785\n\nParque Ana Lídia está a 1,41 km. É um parque. Link OSM: https://www.openstreetmap.org/way/227022746\n\nNão foi possível confirmar no OpenStreetMap o horário da manhã para esses lugares. Vale confirmar com os locais antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "55 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.8808,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todas as distâncias, nomes, links e características (jardim/parque) conferem com os FATOS; não inventa dados."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, cada um com distância, motivo tirado dos destaques e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Incorpora o aviso de horário não confirmado para os três lugares, com clareza e sem minimizar."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil 'neutro', com frases simples."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 1.0,
+     "comentario": "Curto, direto, sem saudação ou introdução, fácil de ler em voz alta."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesma qualidade: cobre os três lugares com distância, motivo e link, e traz o aviso de horário de forma equivalente."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 1.0,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "TC-15",
+   "segundos": 28.5,
+   "uso": {
+    "chamadas": 1,
+    "prompt_tokens": 984,
+    "completion_tokens": 181
+   },
+   "nota_agente": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1",
+   "tentativas": 1,
+   "texto": "Subway é uma lanchonete que serve sanduíches. Está a 0,08 km da sua localização. [https://www.openstreetmap.org/node/10236270111](Subway)\n\nStarbucks é um café com cafeteria. Fica a 0,32 km de você. [https://www.openstreetmap.org/node/9577464680](Starbucks)\n\nSabor do Café é uma lanchonete a 0,71 km daqui. [https://www.openstreetmap.org/node/6247734224](Sabor do Café)\n\nNão foi possível confirmar no OpenStreetMap o horário de funcionamento para esses lugares até 22h. Confirme com os estabelecimentos antes de ir.",
+   "notas": [
+    {
+     "nome": "com_usou_llm",
+     "valor": 1.0,
+     "comentario": "comunicacao llm (qwen2.5:14b-ctx16k); tentativas=1"
+    },
+    {
+     "nome": "com_fundamentada",
+     "valor": 1.0,
+     "comentario": "todos os fatos batem com as evidencias"
+    },
+    {
+     "nome": "com_lugares_na_ordem",
+     "valor": 1.0,
+     "comentario": "3/3 citados"
+    },
+    {
+     "nome": "com_avisos",
+     "valor": 1.0,
+     "comentario": "1/1: ['horario']"
+    },
+    {
+     "nome": "com_concisao",
+     "valor": 1.0,
+     "comentario": "66 palavras (limite 150, sem contar links)"
+    },
+    {
+     "nome": "com_abertura_direta",
+     "valor": 1.0,
+     "comentario": "comeca no primeiro lugar"
+    },
+    {
+     "nome": "com_similaridade_referencia",
+     "valor": 0.8907,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_fidelidade",
+     "valor": 1.0,
+     "comentario": "Todos os dados (nomes, distâncias, categorias e links) conferem com os FATOS; nada inventado."
+    },
+    {
+     "nome": "juiz_cobertura",
+     "valor": 1.0,
+     "comentario": "Cita os três lugares na ordem, com distância, motivo baseado nos destaques e link."
+    },
+    {
+     "nome": "juiz_avisos",
+     "valor": 1.0,
+     "comentario": "Incorpora o aviso de horário não confirmado até 22h e recomenda confirmar antes de ir."
+    },
+    {
+     "nome": "juiz_tom",
+     "valor": 1.0,
+     "comentario": "Cordial e neutro, adequado ao perfil."
+    },
+    {
+     "nome": "juiz_clareza",
+     "valor": 0.75,
+     "comentario": "Claro e breve, mas os links em formato markdown com texto entre parênteses podem confundir na leitura em voz alta."
+    },
+    {
+     "nome": "juiz_vs_referencia",
+     "valor": 0.5,
+     "comentario": "igual: Mesma informação e estrutura da referência; apenas formatação de links levemente menos limpa."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.95,
+     "comentario": ""
+    }
+   ]
+  }
+ ],
+ "grupo": {
+  "destaque": [
+   {
+    "id": "TC-01",
+    "segundos": 13.97,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 459,
+     "completion_tokens": 45
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "Saboretto Cafés Especiais já tem 2 pessoas interessadas em um encontro calmo e tranquilo para tomar café."
+   },
+   {
+    "id": "TC-02",
+    "segundos": 9.52,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 454,
+     "completion_tokens": 39
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "Conic já tem 2 pessoas no grupo, ideal para um encontro descontraido na tarde."
+   },
+   {
+    "id": "TC-02R",
+    "segundos": 5.51,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 454,
+     "completion_tokens": 42
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "Conic já tem 2 pessoas te esperando para jogar e bater papo de forma descontraindo."
+   },
+   {
+    "id": "TC-03",
+    "segundos": 11.32,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 478,
+     "completion_tokens": 39
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Espaço Cultural Canteiro Central já tem pessoas interessadas em atividades semelhantes."
+   },
+   {
+    "id": "TC-04",
+    "segundos": 10.59,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 472,
+     "completion_tokens": 37
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "A Praça Galeria já tem 2 pessoas aguardando e é perto de você."
+   },
+   {
+    "id": "TC-05",
+    "segundos": 9.09,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 458,
+     "completion_tokens": 41
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "Melbourne Café & Co. já tem um grupo de 2 pessoas trabalhando tranquilamente e produtivamente."
+   },
+   {
+    "id": "TC-06",
+    "segundos": 9.48,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 489,
+     "completion_tokens": 42
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "Lanchonete Pimenta de Cheiro tem música ambiente e já tem duas pessoas interessadas em interagir."
+   },
+   {
+    "id": "TC-07",
+    "segundos": 8.83,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 463,
+     "completion_tokens": 39
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Churrasgril já tem dois membros e oferece um ambiente saudável para socialização."
+   },
+   {
+    "id": "TC-08",
+    "segundos": 8.25,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 455,
+     "completion_tokens": 40
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Art Café já tem duas pessoas interessadas em debate e está a 0,68 km de você."
+   },
+   {
+    "id": "TC-08R",
+    "segundos": 5.0,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 455,
+     "completion_tokens": 33
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Art Café já tem duas pessoas interessadas em debate e está perto."
+   },
+   {
+    "id": "TC-09",
+    "segundos": 8.15,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 471,
+     "completion_tokens": 37
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Cursos de Artes já tem 2 pessoas interessadas em participar da oficina."
+   },
+   {
+    "id": "TC-10",
+    "segundos": 9.36,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 463,
+     "completion_tokens": 37
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Parquinho de madeira já tem dois membros que adoram pets e socialização."
+   },
+   {
+    "id": "TC-11",
+    "segundos": 8.12,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 455,
+     "completion_tokens": 39
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Starbucks já tem dois membros e é o mais próximo, ideal para um chá da tarde discreto."
+   },
+   {
+    "id": "TC-12",
+    "segundos": 15.4,
+    "uso": {
+     "chamadas": 2,
+     "prompt_tokens": 1012,
+     "completion_tokens": 84
+    },
+    "nota_agente": "grupo: deterministico (reprovado: o numero 480 do motivo nao existe nos dados)",
+    "tentativas": null,
+    "llm": false,
+    "destacou_slot_com_gente": true,
+    "motivo": "2 pessoas já entraram no grupo deste local para o mesmo dia e turno."
+   },
+   {
+    "id": "TC-13",
+    "segundos": 9.27,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 455,
+     "completion_tokens": 44
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Sushi San já tem 2 pessoas interessadas e oferece um ambiente agradável para comer sushi e comida japonesa."
+   },
+   {
+    "id": "TC-14",
+    "segundos": 9.25,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 471,
+     "completion_tokens": 47
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "Praça Galeria já tem dois membros te esperando para conversar e tomar água de coco em um ambiente tranquilo e florido."
+   },
+   {
+    "id": "TC-15",
+    "segundos": 8.23,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 449,
+     "completion_tokens": 38
+    },
+    "nota_agente": "grupo llm (qwen2.5:14b-ctx16k); tentativas=1; com_slot=1",
+    "tentativas": 1,
+    "llm": true,
+    "destacou_slot_com_gente": true,
+    "motivo": "O Starbucks já tem dois membros do seu grupo e oferece um ambiente jovem para lanchar."
+   }
+  ],
+  "pauta": [
+   {
+    "id": "café tranquilo",
+    "segundos": 22.53,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 399,
+     "completion_tokens": 105
+    },
+    "origem": "llm",
+    "tentativas": 1,
+    "pauta": [
+     "Qual é o seu café preferido e por que você gosta dele?",
+     "Que livro te surpreendeu recentemente? Conte um pouco sobre ele.",
+     "Jogo de tabuleiro favorito e o que você ama nele?"
+    ]
+   },
+   {
+    "id": "jogos de tabuleiro",
+    "segundos": 15.73,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 395,
+     "completion_tokens": 95
+    },
+    "origem": "llm",
+    "tentativas": 1,
+    "pauta": [
+     "Qual o seu jogo de tabuleiro favorito e por que?",
+     "Que tipo de game ou tecnologia te encanta ultimamente?",
+     "Qual música ou banda está bombando na sua playlist atualmente?"
+    ]
+   },
+   {
+    "id": "caminhada leve",
+    "segundos": 13.54,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 397,
+     "completion_tokens": 92
+    },
+    "origem": "llm",
+    "tentativas": 1,
+    "pauta": [
+     "Qual foto de natureza mais legal você já tirou?",
+     "Que café gostam de acompanhar uma boa conversa?",
+     "O que te inspira para fotografar no parque hoje?"
+    ]
+   },
+   {
+    "id": "leitura",
+    "segundos": 12.82,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 374,
+     "completion_tokens": 92
+    },
+    "origem": "llm",
+    "tentativas": 1,
+    "pauta": [
+     "Qual é o seu livro favorito e por que você gosta dele?",
+     "Que tipo de filme ou série te inspirou recentemente?",
+     "Você tem um autor preferido? Por quê."
+    ]
+   },
+   {
+    "id": "piquenique",
+    "segundos": 15.33,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 412,
+     "completion_tokens": 103
+    },
+    "origem": "llm",
+    "tentativas": 1,
+    "pauta": [
+     "Qual prato de rua favorito você recomendaria para os amigos que vêm pela primeira vez?",
+     "Você tem algum pet que adora passear no parque com você?",
+     "Qual é a trilha mais bonita que já fizeram por aqui?"
+    ]
+   },
+   {
+    "id": "vôlei",
+    "segundos": 17.27,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 375,
+     "completion_tokens": 101
+    },
+    "origem": "llm",
+    "tentativas": 1,
+    "pauta": [
+     "Qual esporte você começou a praticar primeiro?",
+     "Que música deixa você animado para jogar vôlei?",
+     "O que você gosta mais em jogos de quadra, a competição ou o momento de descanso entre as partidas?"
+    ]
+   },
+   {
+    "id": "museu",
+    "segundos": 13.46,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 389,
+     "completion_tokens": 90
+    },
+    "origem": "llm",
+    "tentativas": 1,
+    "pauta": [
+     "Qual a primeira exposição que lembram de ter visitado?",
+     "Que objeto histórico vocês acham mais fascinante?",
+     "Qual foto tiraria agora se estivessem com câmera?"
+    ]
+   },
+   {
+    "id": "conversa",
+    "segundos": 14.94,
+    "uso": {
+     "chamadas": 1,
+     "prompt_tokens": 392,
+     "completion_tokens": 104
+    },
+    "origem": "llm",
+    "tentativas": 1,
+    "pauta": [
+     "Qual foi a viagem mais inesquecível que você já fez?",
+     "Que idiomas você domina além do português e qual teve mais dificuldade para aprender?",
+     "Qual é o seu café da manhã preferido em uma viagem internacional?"
+    ]
+   }
+  ]
+ },
+ "busca": [
+  {
+   "id": "J-01",
+   "segundos": 60.4,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 5210,
+    "completion_tokens": 132
+   },
+   "erro": null,
+   "nota_agente": "FALLBACK para o pipeline (LLMError); 3 aprovado(s); reconsultas=0; consulta_id=60104cdd-6d2e-4f75-9be6-7c4e4e6fa82b",
+   "fallback": true,
+   "locais": [
+    "The Coffee",
+    "Nosso Quadrado",
+    "Uai Bezinha!"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "3 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 1.0,
+     "comentario": "3/3 ate 3 km: 0.32, 1.72, 1.33"
+    },
+    {
+     "nome": "juiz_local_pedido:3097",
+     "valor": 1.0,
+     "comentario": "Cafeteria na Asa Sul, a 0,32 km, aberta no sábado à tarde (15h-17h), vibe tranquila e ruído baixo — atende exatamente atividade, clima, horário e região."
+    },
+    {
+     "nome": "juiz_local_perfil:3097",
+     "valor": 1.0,
+     "comentario": "Café combina com interesses de cafés e conversas; ruído baixo e vibe tranquila alinham com perfil introvertido, conversa profunda e baixa tolerância a ruído."
+    },
+    {
+     "nome": "juiz_local_pedido:1705",
+     "valor": 1.0,
+     "comentario": "Cafeteria na Asa Sul, a 1,72 km (dentro do raio de 3 km), aberta no sábado à tarde, tranquila e com ruído baixo."
+    },
+    {
+     "nome": "juiz_local_perfil:1705",
+     "valor": 1.0,
+     "comentario": "Ambiente de café tranquilo e silencioso, adequado a introvertido com conversas profundas e baixa tolerância a ruído."
+    },
+    {
+     "nome": "juiz_local_pedido:1727",
+     "valor": 1.0,
+     "comentario": "Cafeteria na Asa Sul, a 1,33 km, aberta no sábado à tarde, vibe tranquila e ruído baixo."
+    },
+    {
+     "nome": "juiz_local_perfil:1727",
+     "valor": 1.0,
+     "comentario": "Café silencioso e tranquilo, compatível com interesses, sociabilidade introvertida e conversa profunda."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 1.0,
+     "comentario": "nenhuma"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 1.0,
+     "comentario": "Interpretação captou atividade (café e conversa), clima tranquilo, ruído baixo, horário (sábado à tarde), região (Asa Sul) e categoria (café), sem inventar restrições."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.75,
+     "comentario": "Trio útil e coerente: três cafeterias tranquilas na Asa Sul dentro do raio, ordenadas por distância; porém repete o mesmo tipo de lugar sem diferenciação relevante."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.9375,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-02",
+   "segundos": 42.6,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 7955,
+    "completion_tokens": 189
+   },
+   "erro": null,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=7955/189/0; consulta_id=fce0f14b-ed06-49a0-9b62-dc892cf35b81",
+   "fallback": false,
+   "locais": [
+    "Praça da Pec Comunitaria 1/3",
+    "Praça dos Eucaliptos",
+    "Praça do Cidadão"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "3 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 1.0,
+     "comentario": "3/3 ate 3 km: 0.35, 0.75, 0.56"
+    },
+    {
+     "nome": "juiz_local_pedido:4041",
+     "valor": 0.75,
+     "comentario": "Parque urbano em Ceilândia, a 0,35 km, aberto no domingo pela manhã; atende caminhada em parque perto de casa, embora a vibe seja indefinida."
+    },
+    {
+     "nome": "juiz_local_perfil:4041",
+     "valor": 0.75,
+     "comentario": "Ao ar livre e bem-estar, ruído baixo compatível com tolerância moderada, distância curta para frequência semanal; conversa leve combina com ambiente de praça."
+    },
+    {
+     "nome": "juiz_local_pedido:3256",
+     "valor": 0.75,
+     "comentario": "Parque urbano em Ceilândia, a 0,75 km, aberto no domingo pela manhã; atende caminhada em parque perto de casa, vibe indefinida."
+    },
+    {
+     "nome": "juiz_local_perfil:3256",
+     "valor": 0.75,
+     "comentario": "Ao ar livre e bem-estar, ruído baixo, distância curta; adequado ao estilo de conversa leve e sociabilidade ambivertida."
+    },
+    {
+     "nome": "juiz_local_pedido:3711",
+     "valor": 0.75,
+     "comentario": "Parque urbano em Ceilândia, a 0,56 km, aberto no domingo pela manhã; atende caminhada em parque perto de casa, vibe indefinida."
+    },
+    {
+     "nome": "juiz_local_perfil:3711",
+     "valor": 0.75,
+     "comentario": "Ao ar livre e bem-estar, ruído baixo, distância curta; compatível com perfil ambivertido e conversas leves."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 0.75,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 0.75,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 1.0,
+     "comentario": "nenhuma"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 0.75,
+     "comentario": "Captou atividade (caminhada em parque), quando (domingo pela manhã), região (Ceilândia) e categoria park; restringiu o raio para 3 km sem justificativa explícita e deixou a vibe indefinida, mas sem inventar acessibilidade."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.5,
+     "comentario": "As três opções são úteis e próximas, mas são todas praças/parques urbanos muito semelhantes, sem diversidade de tipo ou diferenciação clara para decidir; a ordem não agrega."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.6875,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-03",
+   "segundos": 38.5,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 7765,
+    "completion_tokens": 185
+   },
+   "erro": null,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=7765/185/0; consulta_id=6bbf8cad-429b-49f2-9b32-c1c7fd5fef9a",
+   "fallback": false,
+   "locais": [
+    "Usina Beer",
+    "Ponto 7 beer",
+    "Adega da Cachaça"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "3 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 1.0,
+     "comentario": "3/3 ate 3 km: 2.06, 2.98, 0.53"
+    },
+    {
+     "nome": "juiz_local_pedido:482",
+     "valor": 0.5,
+     "comentario": "Bar em Taguatinga, animado e dentro do raio, mas fecha às 20h — não cobre bem 'sexta à noite'."
+    },
+    {
+     "nome": "juiz_local_perfil:482",
+     "valor": 0.75,
+     "comentario": "Bar animado combina com perfil extrovertido e interesse em gastronomia; ruído baixo é indiferente ao perfil."
+    },
+    {
+     "nome": "juiz_local_pedido:2892",
+     "valor": 0.5,
+     "comentario": "Bar em Taguatinga, animado e dentro do raio, mas fecha às 20h — inadequado para noite de sexta."
+    },
+    {
+     "nome": "juiz_local_perfil:2892",
+     "valor": 0.75,
+     "comentario": "Combina com sociabilidade extrovertida e gastronomia; ruído baixo não é problema."
+    },
+    {
+     "nome": "juiz_local_pedido:530",
+     "valor": 0.5,
+     "comentario": "Bar em Taguatinga, animado e próximo, mas fecha às 20h — não atende bem o horário noturno pedido."
+    },
+    {
+     "nome": "juiz_local_perfil:530",
+     "valor": 0.75,
+     "comentario": "Adega/bar animado alinha com gastronomia e estilo extrovertido; ruído baixo é tolerado."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 0.5,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 0.75,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 0.0,
+     "comentario": "482:horario, 2892:horario, 530:horario"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 0.75,
+     "comentario": "Captou atividade, vibe, região e horário corretamente; apenas reduziu o raio de 4 para 3 km sem justificativa explícita."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.25,
+     "comentario": "Os três locais são bares equivalentes que fecham às 20h, inviabilizando o pedido de sexta à noite; pouca diversidade e nenhuma opção realmente útil."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.5625,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-04",
+   "segundos": 38.0,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 7666,
+    "completion_tokens": 188
+   },
+   "erro": null,
+   "nota_agente": "agente llm: 2 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=7666/188/0; consulta_id=f08939ed-2f90-4a9e-a226-18a29700859e",
+   "fallback": false,
+   "locais": [
+    "Starbucks",
+    "Cheirin Bão - DF Plaza"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "2 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 1.0,
+     "comentario": "2/2 ate 3 km: 1.67, 1.73"
+    },
+    {
+     "nome": "busca_acessibilidade_exigida",
+     "valor": 1.0,
+     "comentario": "2/2 com acesso para cadeira de rodas"
+    },
+    {
+     "nome": "juiz_local_pedido:2689",
+     "valor": 1.0,
+     "comentario": "Cafeteria em Águas Claras, 1,67 km (dentro do raio de 3 km), aberta no sábado à tarde (15h-17h), vibe calmo, ruído baixo e acesso para cadeira de rodas 'yes' — atende atividade, clima, horário, região e acessibilidade."
+    },
+    {
+     "nome": "juiz_local_perfil:2689",
+     "valor": 0.75,
+     "comentario": "Café combina com o interesse 'Cafés & conversas', ruído baixo respeita a tolerância baixa e o ambiente calmo favorece conversas profundas; porém é rede movimentada, o que pode pesar levemente para um perfil introvertido."
+    },
+    {
+     "nome": "juiz_local_pedido:2651",
+     "valor": 1.0,
+     "comentario": "Cafeteria em Águas Claras, 1,73 km (dentro do raio), aberta no sábado à tarde, vibe calmo, ruído baixo e acesso para cadeira de rodas 'yes' — atende atividade, clima, horário, região e acessibilidade."
+    },
+    {
+     "nome": "juiz_local_perfil:2651",
+     "valor": 0.75,
+     "comentario": "Café alinhado ao interesse 'Cafés & conversas', ruído baixo e ambiente calmo propício a conversas profundas; local em shopping pode ter fluxo maior, levemente menos ideal para introvertido."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 1.0,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 0.75,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 1.0,
+     "comentario": "nenhuma"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 1.0,
+     "comentario": "A interpretação captou atividade (tomar café), vibe calmo, ruído baixo, região Águas Claras até 3 km, acessibilidade para cadeira de rodas e horário (sábado à tarde), sem inventar restrições."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.75,
+     "comentario": "As duas opções são boas e adequadas ao pedido, com ordem coerente por distância; porém são do mesmo tipo (cafeterias) e muito semelhantes, oferecendo pouca diversidade para decisão."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.875,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-05",
+   "segundos": 60.2,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 4998,
+    "completion_tokens": 261
+   },
+   "erro": null,
+   "nota_agente": "FALLBACK para o pipeline (LLMError); busca sem candidatos",
+   "fallback": true,
+   "locais": [],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 0.0,
+     "comentario": "0 locais"
+    }
+   ]
+  },
+  {
+   "id": "J-06",
+   "segundos": 37.8,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 7621,
+    "completion_tokens": 177
+   },
+   "erro": null,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=7621/177/0; consulta_id=99baef61-aa0d-41d7-b29f-dc1938ab9d5f",
+   "fallback": false,
+   "locais": [
+    "Restaurante Comunitário do Gama",
+    "WM Buffet Eventos",
+    "Tempero Goiano"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "3 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 1.0,
+     "comentario": "3/3 ate 3 km: 0.62, 0.5, 0.91"
+    },
+    {
+     "nome": "juiz_local_pedido:337",
+     "valor": 0.5,
+     "comentario": "Restaurante no Gama, dentro do raio, mas horário 15:00-17:00 não cobre almoço típico de sábado à tarde."
+    },
+    {
+     "nome": "juiz_local_perfil:337",
+     "valor": 0.5,
+     "comentario": "Gastronomia e ruído baixo compatíveis com tolerância moderada; sociabilidade extrovertida não é favorecida nem prejudicada."
+    },
+    {
+     "nome": "juiz_local_pedido:358",
+     "valor": 0.25,
+     "comentario": "Buffet de eventos, não restaurante para almoço casual; horário 15:00-17:00 inadequado para almoço."
+    },
+    {
+     "nome": "juiz_local_perfil:358",
+     "valor": 0.25,
+     "comentario": "Formato de buffet/eventos pouco alinhado a encontro gastronômico informal; ruído baixo ok."
+    },
+    {
+     "nome": "juiz_local_pedido:352",
+     "valor": 0.5,
+     "comentario": "Restaurante no Gama dentro do raio, mas horário 15:00-17:00 não atende almoço."
+    },
+    {
+     "nome": "juiz_local_perfil:352",
+     "valor": 0.5,
+     "comentario": "Gastronomia e ruído baixo compatíveis; estilo de conversa indiferente."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 0.4167,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 0.4167,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 0.0,
+     "comentario": "337:horario, 358:horario, 358:categoria, 352:horario"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 0.5,
+     "comentario": "Captou atividade, região e categoria, mas inventou 'Sábado à tarde' e reduziu raio para 3 km sem base no pedido."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.25,
+     "comentario": "Trio útil limitado: todos fechados no horário de almoço e um é buffet de eventos; opções pouco distintas e com violações."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.3959,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-07",
+   "segundos": 43.6,
+   "uso": {
+    "chamadas": 5,
+    "prompt_tokens": 9732,
+    "completion_tokens": 241
+   },
+   "erro": null,
+   "nota_agente": "agente llm: o agente nao encontrou resultado adequado; passos=5; tools=buscar_lugaresx2,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=9732/241/0; consulta_id=None",
+   "fallback": false,
+   "locais": [],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 0.0,
+     "comentario": "0 locais"
+    }
+   ]
+  },
+  {
+   "id": "J-08",
+   "segundos": 40.5,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 7909,
+    "completion_tokens": 190
+   },
+   "erro": null,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=7909/190/0; consulta_id=b8fb6dbd-767d-47e0-973c-c3c3c1f2cff0",
+   "fallback": false,
+   "locais": [
+    "Praça Cívica",
+    "Praça Marrom Glacê",
+    "parquinho enferrujado"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "3 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 1.0,
+     "comentario": "3/3 ate 3 km: 0.26, 0.69, 0.95"
+    },
+    {
+     "nome": "juiz_local_pedido:3584",
+     "valor": 0.75,
+     "comentario": "Parque urbano no Guará, aberto até 20h, cobre o fim de tarde e a atividade com cachorro; raio 0,26 km dentro do pedido."
+    },
+    {
+     "nome": "juiz_local_perfil:3584",
+     "valor": 0.75,
+     "comentario": "Ao ar livre e pets combinam; ruído baixo é aceitável para perfil indiferente a ruído; sociabilidade extrovertida e conversa leve cabem em praça."
+    },
+    {
+     "nome": "juiz_local_pedido:3588",
+     "valor": 0.75,
+     "comentario": "Parque urbano no Guará, aberto até 20h, atende fim de tarde e passeio com cachorro; 0,69 km dentro do raio."
+    },
+    {
+     "nome": "juiz_local_perfil:3588",
+     "valor": 0.75,
+     "comentario": "Espaço ao ar livre e pet-friendly, ruído baixo, adequado a conversa leve e grupo extrovertido."
+    },
+    {
+     "nome": "juiz_local_pedido:4154",
+     "valor": 0.5,
+     "comentario": "É parque urbano no Guará e aberto no horário, mas o nome 'parquinho enferrujado' sugere espaço degradado, menos adequado ao passeio com cachorro."
+    },
+    {
+     "nome": "juiz_local_perfil:4154",
+     "valor": 0.5,
+     "comentario": "Ao ar livre e pets ainda combinam, mas a possível precariedade reduz o apelo para encontro social leve."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 0.6667,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 0.6667,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 1.0,
+     "comentario": "nenhuma"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 0.75,
+     "comentario": "Captou atividade (passear com cachorro), região Guará, categoria parque e horário de tarde; inventou 'Sábado' e reduziu o raio para 3 km sem base explícita no pedido."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.5,
+     "comentario": "Trio útil e dentro da região, mas os três são parques urbanos muito semelhantes e sem diferenciação clara; a ordem por distância faz sentido, porém falta variedade e o terceiro tem nome pouco convidativo."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.6459,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-09",
+   "segundos": 39.0,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 7911,
+    "completion_tokens": 189
+   },
+   "erro": null,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=7911/189/0; consulta_id=e9cc1180-1aeb-43ce-a8ae-79fba59d74bd",
+   "fallback": false,
+   "locais": [
+    "Bar da Toinha Rock n Roll",
+    "Toinha Rock Pub",
+    "Casa do Reggae"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "3 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 1.0,
+     "comentario": "3/3 ate 3 km: 1.64, 1.64, 1.61"
+    },
+    {
+     "nome": "juiz_local_pedido:422",
+     "valor": 0.25,
+     "comentario": "Bar em Samambaia com vibe de música ao vivo, mas fecha às 20h, não atende 'sábado à noite'."
+    },
+    {
+     "nome": "juiz_local_perfil:422",
+     "valor": 0.5,
+     "comentario": "Bar com música ao vivo combina com interesse e sociabilidade extrovertida; ruído baixo é aceitável já que tolerância é indiferente."
+    },
+    {
+     "nome": "juiz_local_pedido:3806",
+     "valor": 0.25,
+     "comentario": "Bar em Samambaia com música ao vivo, porém horário encerra às 20h, incompatível com noite de sábado."
+    },
+    {
+     "nome": "juiz_local_perfil:3806",
+     "valor": 0.5,
+     "comentario": "Atende interesse em música ao vivo e estilo leve; ruído baixo não é problema."
+    },
+    {
+     "nome": "juiz_local_pedido:1576",
+     "valor": 0.25,
+     "comentario": "Bar de reggae em Samambaia com música ao vivo, mas fecha às 20h, fora do horário noturno pedido."
+    },
+    {
+     "nome": "juiz_local_perfil:1576",
+     "valor": 0.5,
+     "comentario": "Música ao vivo e ambiente social combinam com perfil extrovertido; ruído baixo ok."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 0.25,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 0.5,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 0.0,
+     "comentario": "422:horario, 3806:horario, 1576:horario"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 0.5,
+     "comentario": "Captou atividade, região e vibe, mas reduziu o raio de 5 km para 3 km sem justificativa e não questionou horário noturno frente aos dados."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.25,
+     "comentario": "Trio útil limitado: todos fecham às 20h, inviabilizando o pedido noturno, e são opções muito semelhantes sem alternativa de horário."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.375,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-10",
+   "segundos": 37.4,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 7538,
+    "completion_tokens": 187
+   },
+   "erro": null,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=7538/187/0; consulta_id=0bf9e10d-d044-4bd1-8a04-04edfedcb9d6",
+   "fallback": false,
+   "locais": [
+    "canteiro central do Parque bosque do Sudoeste.",
+    "Bosque do Sudoeste - Parque Urbano",
+    "Praça das Motos"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "3 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 1.0,
+     "comentario": "3/3 ate 3 km: 0.5, 0.47, 1.35"
+    },
+    {
+     "nome": "juiz_local_pedido:3844",
+     "valor": 1.0,
+     "comentario": "Parque urbano no Sudoeste, a 0,5 km, aberto das 15h às 17h, vibe tranquila e ruído baixo — atende piquenique tranquilo, horário e região."
+    },
+    {
+     "nome": "juiz_local_perfil:3844",
+     "valor": 1.0,
+     "comentario": "Ao ar livre, bem-estar, ruído baixo e clima tranquilo combinam com perfil introvertido e conversas leves."
+    },
+    {
+     "nome": "juiz_local_pedido:3424",
+     "valor": 1.0,
+     "comentario": "Parque urbano no Sudoeste, a 0,47 km, aberto no horário pedido, tranquilo e silencioso — atende plenamente."
+    },
+    {
+     "nome": "juiz_local_perfil:3424",
+     "valor": 1.0,
+     "comentario": "Espaço ao ar livre e silencioso, adequado a introvertido com conversas leves."
+    },
+    {
+     "nome": "juiz_local_pedido:3786",
+     "valor": 0.75,
+     "comentario": "Parque urbano no Sudoeste, a 1,35 km, aberto no horário e tranquilo; nome 'Praça das Motos' gera leve dúvida sobre ruído, mas dados indicam ruído baixo."
+    },
+    {
+     "nome": "juiz_local_perfil:3786",
+     "valor": 0.75,
+     "comentario": "Ao ar livre e tranquilo, compatível com perfil, embora a associação a motos possa reduzir a sensação de sossego."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 0.9167,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 0.9167,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 1.0,
+     "comentario": "nenhuma"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 1.0,
+     "comentario": "Interpretação captou atividade (piquenique), vibe tranquila, ruído baixo, horário, região/raio e categoria parque sem inventar."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.75,
+     "comentario": "Trio útil e coerente, todos parques próximos e adequados; porém os dois primeiros são praticamente o mesmo local (Bosque do Sudoeste), reduzindo a diversidade de opções."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.8959,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-11",
+   "segundos": 39.1,
+   "uso": {
+    "chamadas": 4,
+    "prompt_tokens": 7633,
+    "completion_tokens": 196
+   },
+   "erro": null,
+   "nota_agente": "agente llm: 3 aprovado(s); passos=4; tools=buscar_lugaresx1,resolver_regiaox1,validar_candidatosx1; reconsultas=0; tokens=7633/196/0; consulta_id=b229440f-e961-4d1c-8879-77291b16ac92",
+   "fallback": false,
+   "locais": [
+    "lojas boom",
+    "Cafe Du Centre Jardim Botânico",
+    "Villa Verde Cafeteria e Produtos Naturais"
+   ],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 1.0,
+     "comentario": "3 locais"
+    },
+    {
+     "nome": "busca_dentro_do_raio",
+     "valor": 0.3333333333333333,
+     "comentario": "1/3 ate 3 km: 2.01, 5.9, 3.87"
+    },
+    {
+     "nome": "juiz_local_pedido:1506",
+     "valor": 0.75,
+     "comentario": "Cafeteria em São Sebastião, a 2 km, aberta no horário da tarde; atende atividade, região e horário, mas a vibe é indefinida."
+    },
+    {
+     "nome": "juiz_local_perfil:1506",
+     "valor": 0.75,
+     "comentario": "Café combina com o interesse 'Cafés & conversas', ruído baixo é compatível com tolerância moderada e distância curta favorece frequência semanal."
+    },
+    {
+     "nome": "juiz_local_pedido:2977",
+     "valor": 0.25,
+     "comentario": "Cafeteria adequada à atividade e horário, mas está a 5,9 km, fora do raio de 3 km interpretado."
+    },
+    {
+     "nome": "juiz_local_perfil:2977",
+     "valor": 0.5,
+     "comentario": "Tipo e ruído combinam com o perfil, porém a distância maior reduz a praticidade para encontros semanais."
+    },
+    {
+     "nome": "juiz_local_pedido:2430",
+     "valor": 0.5,
+     "comentario": "Cafeteria aberta à tarde e com acesso adequado, mas fica no Jardim Botânico, fora da região de São Sebastião pedida."
+    },
+    {
+     "nome": "juiz_local_perfil:2430",
+     "valor": 0.5,
+     "comentario": "Café e ruído baixo são compatíveis, mas a região diferente e a distância de 3,87 km pesam contra o perfil."
+    },
+    {
+     "nome": "juiz_pedido",
+     "valor": 0.5,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_perfil",
+     "valor": 0.5833,
+     "comentario": ""
+    },
+    {
+     "nome": "juiz_sem_violacao",
+     "valor": 0.33333333333333337,
+     "comentario": "2977:regiao, 2430:regiao"
+    },
+    {
+     "nome": "juiz_intencao",
+     "valor": 0.75,
+     "comentario": "Captou atividade (café), horário (sábado à tarde), região e raio, sem exigir acessibilidade; apenas a vibe ficou indefinida, o que é aceitável para 'cafezinho'."
+    },
+    {
+     "nome": "juiz_conjunto",
+     "valor": 0.5,
+     "comentario": "O trio é útil, mas só o primeiro local respeita plenamente região e raio; os outros dois violam a região, e todos têm vibe indefinida, limitando a decisão."
+    },
+    {
+     "nome": "juiz_media",
+     "valor": 0.5833,
+     "comentario": ""
+    }
+   ]
+  },
+  {
+   "id": "J-12",
+   "segundos": 60.3,
+   "uso": {
+    "chamadas": 5,
+    "prompt_tokens": 6956,
+    "completion_tokens": 331
+   },
+   "erro": null,
+   "nota_agente": "FALLBACK para o pipeline (LLMError); busca sem candidatos",
+   "fallback": true,
+   "locais": [],
+   "notas": [
+    {
+     "nome": "busca_tem_resultado",
+     "valor": 0.0,
+     "comentario": "0 locais"
+    }
+   ]
+  }
+ ]
+}
